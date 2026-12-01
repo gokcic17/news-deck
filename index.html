@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>News Deep Study &amp; Reporting Deck</title>
+<style>
+  :root {
+    --bg-body: #faf8f6;
+    --bg-card: #ffffff;
+    --bg-sub: #f8f5f2;
+    --text-main: #1c1917;
+    --text-muted: #78716c;
+    --primary: #ea580c;
+    --primary-light: #fff7ed;
+    --primary-border: #fed7aa;
+    --primary-shadow: rgba(234, 88, 12, 0.25);
+    --accent: #0f766e;
+    --accent-light: #f0fdfa;
+    --accent-border: #ccfbf1;
+    --warn: #b45309;
+    --warn-light: #fffbeb;
+    --warn-border: #fde68a;
+    --border: #e7e5e4;
+    --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+    --radius: 14px;
+    --hl-bg: rgba(234, 88, 12, 0.13);
+    --hl-border: #fb923c;
+  }
+
+  /* テーマカラーバリエーション */
+  [data-theme="navy"] {
+    --bg-body: #f4f6f9;
+    --bg-card: #ffffff;
+    --bg-sub: #f8fafc;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-light: #eff6ff;
+    --primary-border: #bfdbfe;
+    --primary-shadow: rgba(29, 78, 216, 0.25);
+    --border: #e2e8f0;
+    --hl-bg: rgba(29, 78, 216, 0.11);
+    --hl-border: #60a5fa;
+  }
+
+  [data-theme="forest"] {
+    --bg-body: #f4f7f5;
+    --bg-card: #ffffff;
+    --bg-sub: #f6f9f7;
+    --text-main: #14261c;
+    --text-muted: #5c7065;
+    --primary: #15803d;
+    --primary-light: #f0fdf4;
+    --primary-border: #bbf7d0;
+    --primary-shadow: rgba(21, 128, 61, 0.25);
+    --border: #dce5df;
+    --hl-bg: rgba(21, 128, 61, 0.12);
+    --hl-border: #4ade80;
+  }
+
+  [data-theme="dark"] {
+    --bg-body: #0f1115;
+    --bg-card: #181b20;
+    --bg-sub: #22262e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #f97316;
+    --primary-light: rgba(249, 115, 22, 0.15);
+    --primary-border: rgba(249, 115, 22, 0.35);
+    --primary-shadow: rgba(249, 115, 22, 0.3);
+    --accent: #2dd4bf;
+    --accent-light: rgba(45, 212, 191, 0.12);
+    --accent-border: rgba(45, 212, 191, 0.3);
+    --warn: #fbbf24;
+    --warn-light: rgba(251, 191, 36, 0.12);
+    --warn-border: rgba(251, 191, 36, 0.3);
+    --border: #2e3440;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    --hl-bg: rgba(249, 115, 22, 0.24);
+    --hl-border: #f97316;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.68;
+    padding-bottom: 84px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* フラットSVGアイコン共通 */
+  .svg-icon {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .svg-icon-lg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* パスコードロック画面 */
+  #lockOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg-body);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #lockOverlay.show {
+    display: flex;
+  }
+  .lock-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .lock-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 6px 0;
+  }
+  .lock-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0 0 16px 0;
+  }
+  .lock-input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 18px;
+    text-align: center;
+    letter-spacing: 0.25em;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-sub);
+    color: var(--text-main);
+    margin-bottom: 12px;
+  }
+  .lock-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .lock-btn {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lock-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 8px;
+    min-height: 18px;
+  }
+
+  /* ヘッダー（1行完結・折り返し完全禁止） */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .app-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .date-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+    padding: 1px 5px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  /* カラーテーマスイッチャー */
+  .theme-dots {
+    display: flex;
+    align-items: center;
+    gap: 3.5px;
+    background: var(--bg-sub);
+    padding: 4px 5px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .theme-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+  }
+  .theme-dot.active {
+    transform: scale(1.22);
+    border-color: var(--text-main);
+  }
+
+  .icon-btn {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .icon-btn.primary-outline {
+    border-color: var(--primary-border);
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .icon-btn:active {
+    opacity: 0.75;
+  }
+
+  /* 1位〜10位 横スクロールチップ */
+  .rank-scroller {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .rank-scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rank-chip {
+    flex: 0 0 auto;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .rank-chip.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px var(--primary-shadow);
+  }
+
+  .rank-chip.done::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+  }
+  .rank-chip.active.done::after {
+    background: #ffffff;
+  }
+
+  /* メインコンテナ */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px;
+    touch-action: pan-y;
+  }
+
+  /* スワイプヒントバー */
+  .swipe-hint {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  .swipe-nav-btn {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .swipe-nav-btn:disabled {
+    color: var(--border);
+    cursor: default;
+  }
+
+  /* ニュースタイトルヘッダーカード */
+  .hero-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+
+  .rank-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .cat-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--bg-sub);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .hero-title {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.42;
+    margin: 0 0 10px 0;
+    color: var(--text-main);
+  }
+
+  .hero-summary {
+    font-size: 13.5px;
+    color: var(--text-main);
+    opacity: 0.9;
+    margin: 0;
+    background: var(--bg-sub);
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+
+  /* 重要キーワードハイライト装飾 */
+  mark.kw-hl {
+    background: var(--hl-bg);
+    color: inherit;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 4px;
+    border-bottom: 1.5px solid var(--hl-border);
+  }
+
+  /* セクションカード */
+  .section-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+
+  /* 行間分析アイテム */
+  .analysis-item {
+    margin-bottom: 14px;
+  }
+  .analysis-item:last-child {
+    margin-bottom: 0;
+  }
+  .analysis-heading {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 0 0 5px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .analysis-bullet {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--primary);
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+  .analysis-text {
+    font-size: 14px;
+    color: var(--text-main);
+    opacity: 0.92;
+    margin: 0;
+    padding-left: 12px;
+  }
+
+  /* 有機的コネクト */
+  .connect-box {
+    background: var(--accent-light);
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+  .connect-box:last-child {
+    margin-bottom: 0;
+  }
+  .connect-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 0 0 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .connect-law {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    background: var(--bg-card);
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .connect-detail {
+    font-size: 13.5px;
+    color: var(--text-main);
+    opacity: 0.9;
+    margin: 0;
+  }
+
+  /* 小論文アコーディオン */
+  .essay-block {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: var(--bg-sub);
+  }
+  .essay-block.main-essay {
+    border-color: var(--primary-border);
+    background: var(--primary-light);
+  }
+  .essay-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .essay-prompt {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 10px 0;
+  }
+
+  .toggle-btn {
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .toggle-btn.open {
+    background: var(--primary-light);
+    border-color: var(--primary);
+  }
+
+  .answer-drawer {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--bg-card);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--text-main);
+    white-space: pre-line;
+  }
+  .answer-drawer.show {
+    display: block;
+    animation: fadeIn 0.18s ease;
+  }
+
+  .keyword-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .kw-tag {
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .deep-point-box {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .deep-point-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 0 0 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .deep-point-text {
+    font-size: 13px;
+    color: var(--text-main);
+    opacity: 0.9;
+    margin: 0;
+  }
+
+  /* 取材パッケージ */
+  .prep-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.5px;
+    color: var(--text-main);
+  }
+  .prep-list li {
+    margin-bottom: 6px;
+  }
+
+  .policy-box {
+    background: var(--primary-light);
+    border: 1px solid var(--primary-border);
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: var(--text-main);
+    font-weight: 500;
+  }
+
+  .q-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: var(--bg-card);
+  }
+  .q-card.deep {
+    border-left: 4px solid var(--primary);
+  }
+  .q-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 8px 0;
+  }
+  .intent-drawer {
+    display: none;
+    margin-top: 8px;
+    padding: 9px 11px;
+    background: var(--warn-light);
+    border: 1px solid var(--warn-border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-main);
+  }
+  .intent-drawer.show {
+    display: block;
+    animation: fadeIn 0.18s ease;
+  }
+
+  /* メモ欄 */
+  .memo-area {
+    width: 100%;
+    min-height: 76px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13.5px;
+    font-family: inherit;
+    resize: vertical;
+    background: var(--bg-sub);
+    color: var(--text-main);
+  }
+  .memo-area:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: var(--bg-card);
+  }
+  .memo-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .check-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .save-status {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* 下部固定タブバー（親指操作用） */
+  nav.bottom-tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    color: var(--primary);
+    background: var(--primary-light);
+  }
+
+  /* モーダル共通 */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 23, 42, 0.65);
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .modal-backdrop.show {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    width: 100%;
+    max-width: 600px;
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 16px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+  .modal-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .close-btn {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 一覧モーダル内アイテム */
+  .overview-item {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .overview-item:last-child {
+    border-bottom: none;
+  }
+  .overview-item:active {
+    background: var(--bg-sub);
+  }
+  .overview-rank {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .overview-done-badge {
+    font-size: 10px;
+    background: #10b981;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .overview-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-top: 2px;
+  }
+
+  /* データ管理モーダル内フォーム */
+  .dm-group {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dm-group:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .dm-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text-main);
+  }
+  .dm-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .dm-input, .dm-select {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    background: var(--bg-sub);
+    color: var(--text-main);
+    font-family: inherit;
+  }
+  .dm-textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--bg-sub);
+    color: var(--text-main);
+    resize: vertical;
+    margin-bottom: 8px;
+  }
+  .dm-btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-sub);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dm-btn.primary {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+  .dm-btn.danger {
+    color: #dc2626;
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+  [data-theme="dark"] .dm-btn.danger {
+    background: rgba(220, 38, 38, 0.15);
+    border-color: rgba(220, 38, 38, 0.35);
+    color: #f87171;
+  }
+  .dm-msg {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 6px;
+    min-height: 18px;
+    color: var(--primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- 簡易パスコードロック画面（UI_CONFIG.passcode が空文字以外の場合に有効） -->
+<div id="lockOverlay">
+  <div class="lock-card">
+    <h2 class="lock-title" id="lockTitle">DECK LOCKED</h2>
+    <p class="lock-desc">閲覧するにはパスコードを入力してください</p>
+    <input type="password" inputmode="numeric" id="lockInput" class="lock-input" placeholder="••••" onkeydown="if(event.key==='Enter') unlockApp()">
+    <button class="lock-btn" onclick="unlockApp()">ロック解除</button>
+    <div class="lock-error" id="lockError"></div>
+  </div>
+</div>
+
+<header>
+  <div class="header-top">
+    <div class="app-title">
+      <svg class="svg-icon" style="color: var(--primary);" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="13" y2="16"/></svg>
+      <span id="uiSiteTitle">DECK</span>
+      <span class="date-badge" id="uiDateBadge">11/30</span>
+    </div>
+    <div class="header-actions">
+      <div class="theme-dots" title="テーマカラー変更">
+        <button class="theme-dot active" data-theme-btn="orange" style="background:#ea580c;" onclick="setTheme('orange')" aria-label="オレンジ"></button>
+        <button class="theme-dot" data-theme-btn="navy" style="background:#1d4ed8;" onclick="setTheme('navy')" aria-label="ネイビー"></button>
+        <button class="theme-dot" data-theme-btn="forest" style="background:#15803d;" onclick="setTheme('forest')" aria-label="フォレスト"></button>
+        <button class="theme-dot" data-theme-btn="dark" style="background:#1e293b;" onclick="setTheme('dark')" aria-label="ダーク"></button>
+      </div>
+      <button class="icon-btn primary-outline" onclick="openDataModal()">
+        <svg class="svg-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <span id="uiBtnData">データ</span>
+      </button>
+      <button class="icon-btn" onclick="openOverviewModal()">
+        <svg class="svg-icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span id="uiBtnList">一覧</span>
+      </button>
+      <button class="icon-btn" onclick="toggleAllDrawers()" id="expandAllBtn">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="expandAllLabel">全開</span>
+      </button>
+    </div>
+  </div>
+  <div class="rank-scroller" id="rankScroller"></div>
+</header>
+
+<main id="mainContent"></main>
+
+<nav class="bottom-tabs">
+  <button class="tab-btn active" data-tab="analysis" onclick="switchTab('analysis')">
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <span id="uiTabAnalysis">行間・構造</span>
+  </button>
+  <button class="tab-btn" data-tab="connect" onclick="switchTab('connect')">
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    <span id="uiTabConnect">有機コネクト</span>
+  </button>
+  <button class="tab-btn" data-tab="essay" onclick="switchTab('essay')">
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    <span id="uiTabEssay">多視点・論文</span>
+  </button>
+  <button class="tab-btn" data-tab="journalism" onclick="switchTab('journalism')">
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    <span id="uiTabJournalism">取材カンペ</span>
+  </button>
+</nav>
+
+<!-- 一覧モーダル -->
+<div class="modal-backdrop" id="overviewModal" onclick="if(event.target===this) closeOverviewModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">TOP10 クイック一覧</h3>
+      <button class="close-btn" onclick="closeOverviewModal()">閉じる</button>
+    </div>
+    <div id="overviewList"></div>
+  </div>
+</div>
+
+<!-- データ管理モーダル -->
+<div class="modal-backdrop" id="dataModal" onclick="if(event.target===this) closeDataModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">データ管理（端末内ストレージ保存）</h3>
+      <button class="close-btn" onclick="closeDataModal()">閉じる</button>
+    </div>
+
+    <div class="dm-group">
+      <label class="dm-label">1. 表示する日付の切り替え・削除</label>
+      <div class="dm-row">
+        <select id="dmDateSelect" class="dm-select" onchange="switchDataset(this.value)"></select>
+        <button class="dm-btn danger" onclick="deleteCurrentDataset()">削除</button>
+      </div>
+    </div>
+
+    <div class="dm-group">
+      <label class="dm-label">2. 新規データの貼り付け登録（JSON配列）</label>
+      <div class="dm-row">
+        <span style="font-size:12px; font-weight:700; white-space:nowrap;">保存日付:</span>
+        <input type="date" id="dmNewDate" class="dm-input">
+      </div>
+      <textarea id="dmJsonInput" class="dm-textarea" placeholder='Geminiが出力した [{"rank": 1, ...}] 形式のJSONテキストをここに貼り付けて「保存して反映」を押してください'></textarea>
+      <div class="dm-row">
+        <button class="dm-btn primary" style="flex:1;" onclick="savePastedJson()">保存して反映</button>
+        <button class="dm-btn" onclick="document.getElementById('dmJsonInput').value=''">クリア</button>
+      </div>
+      <div class="dm-msg" id="dmStatusMsg"></div>
+    </div>
+
+    <div class="dm-group">
+      <label class="dm-label">3. バックアップ（全データ書き出し・復元）</label>
+      <div class="dm-row">
+        <button class="dm-btn" style="flex:1;" onclick="exportBackupJson()">JSONファイル書き出し</button>
+        <label class="dm-btn" style="flex:1; text-align:center; margin:0;">
+          JSONファイル読込
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. カスタマイズ設定ブロック（文言・ロック設定）
+// ==========================================
+const UI_CONFIG = {
+  siteTitle: "DECK",
+  pageTitle: "News Deep Study & Reporting Deck",
+  btnData: "データ",
+  btnList: "一覧",
+  btnExpandOpen: "全開",
+  btnExpandClose: "全閉",
+  tabAnalysis: "行間・構造",
+  tabConnect: "有機コネクト",
+  tabEssay: "多視点・論文",
+  tabJournalism: "取材カンペ",
+  // 簡易パスコード（空文字 "" ならロック無効。例: "1234" にすると起動時にロック画面表示）
+  passcode: ""
+};
+
+// ==========================================
+// 2. 初期プリセットデータ（2026-11-30 全10件）
+// ==========================================
+const PRESET_DATE = "2026-11-30";
+const PRESET_DATA = [{"rank": 1, "category": "金融政策・マーケット・マクロ経済", "title": "日銀・植田総裁が12月追加利上げに含み、日経平均は6万円台回復・円相場は159円台後半へ", "summary": "日銀の植田和男総裁が11月30日の名古屋市での講演で、物価の2%安定に向け「これからが正念場」と述べ、12月17〜18日の次回金融政策決定会合での追加利上げ（現行1.25%から1.5%へ）に含みを持たせた。一方、同日の東京株式市場では半導体・AI関連株の買い戻しで日経平均株価が1359円高の6万0070円と半月ぶりに6万円台を回復し、外為市場では1ドル＝159円70銭近辺の円安水準が続くなど、金融政策の正常化と市場の過熱が交錯している。", "deep_analysis": [{"heading": "「利上げ示唆＝株安・円高」という教科書セオリーの崩壊", "text": "通常、中央銀行総裁のタカ派（利上げ示唆）発言は円高・株安を招く。しかし、1ドル＝160円に迫る円安下での「1.25%→1.5%」程度の利上げ幅では、米国の金利水準やインフレ期待とのギャップを埋めきれず、市場は「利上げペースは依然として緩慢（実質金利は大幅なマイナス）」と受け止めている。"}, {"heading": "住宅ローン変動金利と企業倒産のタイムラグ構造", "text": "政策金利1.5%到達は、短期プライムレートの引き上げを通じて全国の住宅ローン変動金利（利用者の約7〜8割）と中小企業の借入金利に直結する。日経報道にある「増える倒産、早期再建へ『第3の道』」とも連動し、ゼロゼロ融資返済と金利上昇のダブルパンチが、ゾンビ企業の淘汰と家計の可処分所得圧縮を時間差で引き起こす構造にある。"}, {"heading": "財政（消費減税・防衛費増）と金融政策のアクセル・ブレーキ矛盾", "text": "政府・与党が消費税減税法案の審議や防衛費増額・補正予算など拡張財政（インフレ圧力）に動く中、日銀が利上げでブレーキを踏む「ポリシーミックスの不整合」が起きている。長期金利（10年債利回り）が2.640%まで上昇している事実は、国債の利払い費膨張という財政リスクを市場が織り込み始めている証左である。"}], "connections": [{"title": "1989年〜1990年の平成バブル期の連続利上げ（歴史）", "law": "【共通の法則】長期間の超緩和環境に適応しきった経済システムは、金利の正常化（価格機能の発揮）の過程で、最もレバレッジの高い脆弱なセクター（債務超過企業・変動金利家計・債券保有金融機関）から連鎖的に破綻・調整を強いられる。", "detail": "資産価格（株価・地価）の高騰と円安・インフレ懸念に対し、日銀が公定歩合を2.5%から6.0%まで急速に引き上げた結果、実体経済の融資総量規制と重なり資産バブルが崩壊した事例。"}, {"title": "2022年〜2023年の米FRBによる急速利上げと米地銀破綻（国際・金融）", "law": "【共通の法則】超緩和期のポートフォリオを前提とした金融機関・企業は、金利の急上昇局面で保有資産の含み損拡大と調達コスト急増の挟み撃ちに遭い、信用収縮を引き起こす。", "detail": "インフレ抑制のために政策金利を急速に引き上げた結果、低金利時代に大量購入した米国債の含み損が拡大し、シリコンバレー銀行（SVB）などが取り付け騒ぎで連鎖破綻した事例。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "政策金利1.5%への引き上げ観測と長期金利2.6%台の上昇に対し、輸出大企業（半導体・自動車）と国内の中小サービス・建設業では、経営上の合理的な行動がどのように対立するか。250字以内で論じなさい。", "answer": "輸出大企業は、緩慢な利上げによる159円台の円安維持で外貨建て利益の円換算額が膨らみ、豊富な手元資金の運用利回りも向上するため、大型設備投資や株主還元を加速させる合理性を持つ。対照的に、価格転嫁力が弱く借入依存度の高い中小サービス・建設業は、運転資金の借入金利上昇と資材・人件費高が利益を直撃する。そのため、新規投資の凍結や不採算事業の撤退、さらにはM&Aによる大手傘下入りや法的整理を急ぐ防衛的行動が合理的となる。（248字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "変動金利で住宅ローンを組む子育て世帯にとって、日銀の追加利上げと政府の消費減税議論は家計収支にどのような影響を与えるか。「実質購買力」と「5年ルール・125%ルール」の観点から250字以内で説明しなさい。", "answer": "消費減税が実現すれば食料品等の購入負担は一時的に軽くなるが、減税による財政悪化懸念が長期金利上昇や円安を招けば、輸入物価の再高騰を通じて家計の実質購買力はかえって削がれる。また、変動金利ローンの多くは返済額が5年間変わらない「5年ルール」や上昇幅を1.25倍に抑える「125%ルール」があるが、利上げで返済額中の利息割合が増えるため元本が減らず、最終的な総返済額の膨張や未払利息の発生リスクに直面する。（246字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "日銀の利上げ局面は、一見無関係に思える「地方自治体の公共インフラ更新（老朽化した庁舎や橋梁の建て替え）」にどのような財務的制約をもたらすか。地方債の利払いと建設コストの観点から250字以内で述べなさい。", "answer": "自治体が老朽化した庁舎や橋梁の更新資金を調達するために発行する地方債の利率は、長期金利（2.6%台）に連動して上昇する。これにより将来の公債費（元利払い）が膨らみ、実質公債費比率が悪化して新規の起債制限に抵触する恐れが生じる。さらに、人件費や資材高騰による建設費の膨張（仙台の音楽ホールや兵庫県庁舎の見直し事例等）が重なるため、自治体は事業の縮小・延期や民間活力導入（PFI）への転換を迫られる。（243字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：物価高騰と円安を背景とした日銀の追加利上げ路線は、預金者や輸入企業に恩恵をもたらす一方、借入依存度の高い中小企業、変動金利の住宅ローン世帯、巨額の債務を抱える国・地方自治体の財政を直撃する。この「金融正常化の痛みと恩恵の非対称性」を踏まえ、政府・日銀・民間企業はそれぞれどのような役割分担と制度設計によって軟着陸（ソフトランディング）を図るべきか。800字以内で論じなさい。", "answer": "日銀による政策金利1.5%への引き上げ示唆は、長年のデフレと超低金利に慣れきった日本経済が「金利のある世界」へ移行する不可逆的な転換点である。円安による輸入インフレを抑制し、預金者の利息収入を回復させる効果がある一方、債務を抱える中小企業、変動金利の住宅ローン世帯、そして巨額の公的債務を持つ国・地方自治体には痛みが集中する。この非対称な影響を吸収し経済を軟着陸させるには、各主体の明確な役割分担が不可欠である。\n第一に、日銀は市場との対話の透明性を高め、急激な金利スパイクを防ぐべきである。賃金と物価の好循環が定着しているかをデータで検証しつつ、経済のショック吸収力を見極めながら漸進的な利上げを行うことが求められる。\n第二に、政府は金融政策と矛盾する無秩序なバラマキや恒久財源なき減税を慎むべきである。財政規律の緩みは国債の信認低下を通じて長期金利の急騰とさらなる円安を招き、日銀の利上げ効果を相殺する。支援策は低所得層や返済負担が急増する困窮世帯へのピンポイントな給付に限定し、同時に、早期事業再生法制の整備などを通じて、過剰債務を抱えた企業の円滑な事業再編・新陳代謝を後押しする必要がある。\n第三に、民間企業は低金利に依存した薄利多売モデルからの脱却を急ぐべきである。大企業は適切な価格転嫁（労務費転嫁）をサプライチェーン全体に浸透させ、中小企業はDX投資やM&Aによる規模拡大で生産性と粗利率を高めることが、金利上昇に耐えうる唯一の合理的生存戦略となる。痛み先送りの保護策を排し、生産性向上への投資に資金を還流させることで初めて、金利上昇を乗り越える強靭な経済構造が構築される。（792字）"}, "keywords": ["実質金利", "ポリシーミックス", "ゾンビ企業", "短期プライムレート", "ソフトランディング"], "deep_point": {"title": "日銀保有国債の評価損と日銀納付金の減少（中央銀行の財務問題）", "example": "「政策金利の引き上げは、日銀が民間銀行に支払う当座預金の付利コストを急増させる。保有する低利回り国債の利息収入を付利コストが上回る『逆ざや』が発生すれば、日銀の赤字転落と国庫納付金の停止を招き、結果として国の税外収入が減少して国民負担に跳ね返る構造にある。」"}}, "journalism": {"prep": ["政策金利（無担保コール翌日物金利）の推移、10年物国債利回り（長期金利）の過去10年レンジ", "短期プライムレートと住宅ローン変動金利（5年ルール・125%ルール）の連動メカニズム", "金融政策決定会合のスケジュール（年8回）と直近の展望レポートの物価見通し"], "policy": "ターゲット読者は住宅ローン返済中の現役世代、中小企業経営者、個人投資家。単なる「12月利上げか」の予想合戦にとどまらず、日経平均6万円・円安159円という歪な市場環境下で、読者の「住宅ローン・預金・勤務先の資金繰り」にいつ・どの程度の金額的インパクトが及ぶかを具体的に提示する。", "ortho_questions": [{"q": "今回の講演で『これからが正念場』と表現されたのは、10月会合時点と比べて春闘の賃上げモメンタムや米国の関税・通商政策の不確実性にどのような変化があったからか", "intent": "【意図】12月利上げのトリガーとなる決定的な判断材料の特定"}, {"q": "政策金利が1.5%に達した場合、中立金利（景気を熱しも冷ましもしない金利）までの距離感をどう見ているか", "intent": "【意図】12月で利上げ打ち止めか、さらなる連続利上げがあるかのターミナルレート観測を引き出す"}], "deep_questions": [{"q": "【地銀・中小企業融資現場への質問】金利1.5%時代に入り、これまで実質無利子融資の返済猶予や利払い減免で延命させてきた取引先に対し、追加融資の審査基準や貸倒引当金の積増しをどう変更していますか？", "intent": "【他社記者の意図】日経記事にある『貸倒引当金算定ソフト』や『早期事業再建』の動きと結びつけ、年明け以降の倒産急増リスクを裏付けるため"}, {"q": "【住宅デベロッパー・銀行ローン担当への質問】ペアローンで7000万〜8000万円を借り入れている都心・郊外（TX沿線等）のパワーカップル層で、金利上昇に伴う借り換え相談や返済比率の悪化、さらには物件の売却検討などの動きは出始めていますか？", "intent": "【他社記者の意図】株高の陰で進行する一般家計のバランスシート悪化と不動産市況の変調を現場から掴むため"}]}}, {"rank": 2, "category": "物価・消費・企業業績", "title": "2027年の飲食料品値上げが4000品目超へ「消費減税前ラッシュ」、王将は最高売上も営業利益42%減", "summary": "2027年の飲食料品値上げ予定がすでに4,000品目を超え、政府・与党が審議を進める消費税減税の施行前をにらんだ「駆け込み値上げラッシュ」の様相を呈している。一方、外食大手「餃子の王将（王将フードサービス）」は5度の値上げを実施して過去最高売上を記録しながらも、原材料費や人件費の高騰を吸収しきれず営業利益が42%減と大幅減益に陥っており、価格転嫁の限界と消費者の買い控えが鮮明になっている。", "deep_analysis": [{"heading": "「減税前の便乗・先取り値上げ」という合理的インセンティブ", "text": "食品メーカーや小売業界にとって、消費税減税（特に食料品の税率引き下げ）はレジシステム改修（コンビニ大手で200億円規模）という莫大なサンクコストを強いる一方、消費者の「値ごろ感（アンカリング効果）」をリセットする絶好の機会でもある。減税が実施されて店頭の実質支払額が下がるタイミングを見越し、メーカー側は「減税で税負担が減る分、本体価格を事前に引き上げておけば消費者の反発を和らげられる」と計算して値上げを前倒ししている。"}, {"heading": "「最高売上・大幅減益」が示すシュリンクフレーションと価格弾力性の壁", "text": "餃子の王将の決算（最高売上・利益42%減）は、日本の内需型産業が直面する「値上げの死の谷」を象徴している。「餃子と炒飯で1,000円超え」という心理的障壁（1,000円の壁）を超えると客数が急減するため、企業はコスト上昇分を100%価格転嫁できず、結果として「売上は増えるが粗利率が急落する（増収減益）」という構造的ジレンマに陥っている。"}, {"heading": "川上（産業ガス・物流・包材）からのコストプッシュ連鎖", "text": "朝日新聞が報じる「エア・ウォーターによる医療用酸素・産業用水素の10%以上値上げ」のように、食品の冷凍・鮮度保持に不可欠な産業用ガスや、物流の2024年問題に伴う運賃上昇が川上から波及し続けている。消費減税という一時的な税率操作では、この構造的なサプライチェーンのコスト増を一切解決できない。"}], "connections": [{"title": "2014年・2019年の消費税増税時の「還元ポイント・軽減税率」と便乗値上げ（歴史・税制）", "law": "【共通の法則】税率の頻繁な変更は、徴税・納税の現場（小売・システム）に巨大な取引費用（トランザクションコスト）を発生させ、そのコストは最終的に本体価格の上昇という形で消費者に転嫁される。", "detail": "税率変更のタイミングで、キャッシュレス還元や軽減税率（8%と10%の混在）が導入された際、事業者が膨大なシステム改修コストを吸収するために本体価格を調整し、結果として減税・還元効果が消費者に満額届かなかった事例。"}, {"title": "2026年11月報道「コンビニのレジ改修200億円とスーパーアキダイ社長の減税懐疑論」（同日の関連ニュース）", "law": "【共通の法則】政策による短期的な価格介入は、現場のオペレーションコストを増大させ、終了後の反動減という新たな歪みを生み出す。", "detail": "減税の恩恵を受けるはずの消費者よりも先に、現場の小売店がシステム改修費と値札貼り替えの人件費で疲弊し、減税期間終了後の「増税反動減」を恐れる構造。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "食品メーカーとコンビニ・スーパーなどの小売業界では、消費税減税の施行を前にそれぞれどのような異なる利害とコスト負担に直面しているか。250字以内で論じなさい。", "answer": "食品メーカーは、原材料費や物流費の高騰を転嫁するため、消費減税によって店頭の実質負担感が薄れるタイミングを狙い、本体価格の事前引き上げ（駆け込み値上げ）を行う合理的動機を持つ。一方、スーパーやコンビニなどの小売業界は、減税対応のためのPOSレジ改修費（大手で数百億円規模）や膨大な値札貼り替えの人件費を自社で被らなければならず、さらに減税終了後の反動減による客離れを強く警戒しているため、減税に対して消極的・懐疑的な立場をとる。（247字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "「餃子と炒飯で1000円超え」に象徴される外食・食品の連続値上げに対し、低・中所得層の家計ではどのような消費行動の変容（代替効果）が起き、それが健康や生活の質にどう影響するか。250字以内で説明しなさい。", "answer": "外食や加工食品の連続値上げにより、低・中所得世帯では外食から中食（総菜）・内食（自炊）へのシフトや、ナショナルブランドから安価なプライベートブランド（PB）への切り替え（代替効果）が加速する。さらに、1食あたりの予算制約から肉・魚・野菜などの生鮮品やタンパク質を削り、安価な炭水化物中心の食事に偏る傾向が強まるため、結果として栄養バランスの悪化や医療費増大など、長期的な健康リスクと生活の質の低下を招く。（242字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "飲食料品の値上げラッシュと外食産業の減益は、一見無関係な「POSレジ・決済システム開発業界」や「産業用ガス・包装資材メーカー」にどのようなビジネス機会とリスクをもたらすか。250字以内で述べなさい。", "answer": "POSレジ・決済システム業界にとっては、消費税率の変更に伴うプログラム改修や端末入れ替えの特需が発生する一方、短納期での一斉対応を迫られるためエンジニア不足と開発現場の疲弊（デスマーチ）というリスクを抱える。また、食品の冷凍・加工に不可欠な産業用ガスや包装資材メーカーは、エネルギー高を理由に値上げを打ち出せるものの、納品先である食品・外食企業の減益や倒産が増えれば、取引量の減少や売掛金回収リスクに直面する。（245字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：実質賃金の伸び悩みとコストプッシュ型インフレが続く中、政府・与党が検討する消費税減税は家計支援の切り札として期待される一方、減税前の値上げラッシュや小売現場のシステム改修負担、財政悪化による円安加速など多くの副作用が指摘されている。消費者・事業者・政府それぞれの合理的行動を踏まえ、インフレ下における持続可能な家計支援と価格転嫁のあり方について800字以内で論じなさい。", "answer": "原材料費や人件費の上昇を背景とした2027年の4,000品目超の値上げラッシュと、外食大手の大幅減益は、日本経済がコストプッシュ型インフレの限界点に達していることを示している。この局面で検討されている消費税減税は、短期的な家計の負担感を和らげる効果があるものの、制度設計を誤れば副作用が恩恵を上回るリスクが高い。\n第一に、税率変更に伴う巨大な取引費用の問題である。小売現場ではレジシステムの改修や値札変更に数百億円単位のコストと労力が発生し、減税前の駆け込み値上げを誘発して消費者の実質的な恩恵を相殺してしまう。したがって、税制は簡素かつ安定的に維持し、頻繁な税率変更による民間への事務負担転嫁は避けて通るべきである。\n第二に、家計支援の手法の転換である。消費税減税は高所得層にも同じ率で恩恵が及ぶうえ、財源の裏付けがなければ国債増発と円安を招き、輸入食料品のさらなる値上がりを引き起こす。これに代えて、マイナンバーと口座連携を活用した「給付付き税額控除」や、低所得・子育て世帯に絞った迅速な現金給付・バウチャー支給へと政策資源を集中させるべきである。\n第三に、企業の価格転嫁と生産性向上の両立である。外食や食品企業が単なる値上げだけでコストを吸収しようとすれば、消費者の価格弾力性の壁に突き当たり客離れを招く。政府は下請法や優越的地位の濫用規制を厳格化してサプライチェーン全体の適正な労務費転嫁を担保する一方、企業側は調理ロボットの導入（一風堂の事例等）やセルフレジ・DX投資によって省人化を進め、値上げに頼らずとも利益を出せる高生産性モデルへと構造転換を図る必要がある。（795字）"}, "keywords": ["コストプッシュ型インフレ", "取引費用", "価格弾力性", "シュリンクフレーション", "給付付き税額控除"], "deep_point": {"title": "実質賃金と「1,000円の壁（ランチ価格の心理的上限）」の崩壊", "example": "「日本の外食産業は長年、デフレ下で『1食1,000円未満』という暗黙の価格上限に縛られてきた。しかし、アルバイト時給の上昇と食材高によりこの上限を突破せざるを得なくなった現在、消費者は『日常の食事』としての外食を削り、単価の高い『ハレの日の外食』と安価な『自宅調理』へと消費行動を二極化させている。」"}}, "journalism": {"prep": ["帝国データバンクの「食品主要195社価格改定動向調査」の過去5年推移", "消費税の軽減税率制度（8%・10%）とインボイス制度の仕組み", "外食産業のFLコスト（食材費＋人件費の売上高比率、目安は55〜60%）"], "policy": "ターゲット読者は日々の買い物・外食で値上げを実感する一般消費者、小売・外食店舗のオーナー。「なぜ消費税減税が議論されているのに、逆に値上げが増えているのか？」という読者の素朴な疑問に対し、メーカーの価格戦略と小売現場のコスト構造を明快に解き明かす。", "ortho_questions": [{"q": "2027年1〜4月に値上げが集中する品目（加工食品、冷凍食品、飲料など）の主な値上げ要因は、原材料高と物流・人件費のどちらの比重が大きいか", "intent": "【意図】一時的な相場要因か、構造的な人件費インフレかの切り分け"}, {"q": "過去5回の値上げを実施した外食チェーンにおいて、客単価の上昇と客数の減少のバランス（価格弾力性）はどの水準で限界を迎えたか", "intent": "【意図】消費者が許容できる値上げの限界ラインの数値化"}], "deep_questions": [{"q": "【食品メーカー営業・企画担当への質問】消費税減税の施行時期を見据え、店頭価格の変動が消費者に気づかれにくいタイミングを狙って価格改定スケジュールを前倒ししている側面はありますか？", "intent": "【他社記者の意図】『減税前ラッシュ』という見出しの核心である、メーカー側の合理的な便乗・先取りインセンティブの裏付けを取るため"}, {"q": "【中堅スーパー・コンビニ加盟店オーナーへの質問】減税によるレジ改修や値札変更の作業負担が本部や加盟店に重くのしかかる中、減税が終了して税率が元に戻る際の客離れやオペレーション混乱にどう備えますか？", "intent": "【他社記者の意図】政治家の『減税アピール』の裏で泣かされる現場のオペレーション上の無理を浮き彫りにするため"}]}}, {"rank": 3, "category": "住宅・建設・インフラ", "title": "10月の新設住宅着工が10.0%減（6万4,695戸）、建築費高騰で需要低迷・インフラ老朽化も直撃", "summary": "国土交通省と統計ダッシュボードが11月30日に公表した2026年10月の建築着工統計によると、新設住宅着工戸数は前年同月比10.0%減の6万4,695戸と大幅な落ち込みを記録した。資材価格と職人不足による人件費（労務単価）の高騰が販売価格を押し上げ、金利上昇懸念も相まって実需層のマイホーム購入意欲が冷え込んでいる。同時に、仙台市の音楽ホール複合施設の総事業費が646億円から786億円へ膨張し、兵庫県庁舎整備では面積を1割削減するなど、建設費高騰は民間住宅から公共インフラ整備まで社会全体を直撃している。", "deep_analysis": [{"heading": "「建てたくても建てられない」供給制約型不況", "text": "従来の住宅着工減少は「不況による需要不足」が主因だったが、現在の10.0%減は「建築費が高すぎて庶民の年収では買えない（買える価格で作るとデベロッパーが赤字になる）」という供給側のコスト構造に起因する。住宅ローン減税や補助金を出しても、建築単価の上昇スピードがそれを上回っているため着工が止まっている。"}, {"heading": "民間住宅と公共インフラ・データセンターの「職人・資材の奪い合い」", "text": "イビデンによる岐阜県での2兆円工場投資構想や、各地で建設が続くAIデータセンター・大型物流施設は、坪単価が高く大手ゼネコンが利益を確保しやすい。その結果、限られた技能労働者（職人）や生コン・鉄骨などの資材が高単価な産業施設へ吸い上げられ、利益率の低い木造戸建てや中規模マンション、さらには採算の合わない公共工事（入札不調・事業費膨張）が弾き出される「クラウディングアウト（押し出し効果）」が起きている。"}, {"heading": "「新築離れ→中古タワマン・リフォーム市場」への資金シフト", "text": "マーキュリーの調査（中古タワーマンション動向）や、日立建機・コマツなどの動向が示す通り、新築の価格高騰は消費者を「中古住宅＋リノベーション」市場へと追いやっている。これにより、新築着工戸数は減っても、既存住宅の改修や維持管理の市場規模は拡大するという産業構造の転換が進行している。"}], "connections": [{"title": "2024年問題（建設業の時間外労働上限規制）と公共工事の入札不調（産業・労働）", "law": "【共通の法則】労働力と資材の物理的な供給制約（ボトルネック）が存在する下では、資金投入や需要喚起策は数量の拡大（着工増）ではなく、単価の暴騰（インフレ）と低採算セクターの締め出しを引き起こす。", "detail": "働き方改革関連法により2024年4月から建設業にも時間外労働の上限規制が適用された結果、工期の長期化と労務費の急騰が起き、自治体発注の学校・庁舎工事で入札不調が相次いだ事例。"}, {"title": "1970年代のオイルショック時の「狂乱物価」と建築資材暴騰による公共事業繰り延べ（歴史）", "law": "【共通の法則】急激な資材・労務インフレ局面では、公的部門が民間の供給力を圧迫しないよう、公共投資の優先順位付け（選択と集中）と執行平準化が不可欠となる。", "detail": "原油価格高騰を契機にセメントや鋼材などの資材が暴騰し、民間住宅の着工が急減するとともに、国や自治体が公共投資の執行を繰り延べて総需要抑制策をとった事例。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "建築費高騰による新設住宅着工10%減の局面において、大手ハウスメーカー・デベロッパーと地域の中小工務店では、生き残りのための事業戦略にどのような決定的な差が生じるか。250字以内で論じなさい。", "answer": "大手ハウスメーカーやデベロッパーは、富裕層向けの高額物件へのシフト、工場生産化による現場工数の削減、さらにはリフォーム事業や海外事業への多角化によって高い粗利率を維持する戦略をとる。これに対し、資金力とブランド力に乏しい地域の中小工務店は、資材・労務費の高騰分を一般顧客の価格に転嫁できず受注が激減する。結果として、大手の傘下入りや廃業・倒産による淘汰が進み、建設業界の寡占化が加速する。（245字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "新築住宅価格の高騰と住宅ローン金利の上昇に直面する一次取得者層（20〜30代の若年・子育て世帯）の住まい選びはどのように変化し、それが都市構造や少子化にどのような影響を及ぼすか。250字以内で説明しなさい。", "answer": "若年・子育て世帯は、都心や駅近の新築物件を諦め、通勤時間を犠牲にして郊外へ移動するか、築年数の経過した中古マンション・戸建ての購入、あるいは賃貸住宅への継続居住を選択するようになる。この結果、郊外スプロール化による行政インフラコストの増大を招くとともに、住居面積の狭小化や住居費負担の重さが「第2子・第3子の出産控え」に直結し、構造的な少子化をさらに加速させる要因となる。（248字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "新設住宅着工の10%減少は、住宅そのものではなく「家電・家具・インテリア業界」や「地方自治体の固定資産税収」にどのような連鎖的影響を及ぼすか。250字以内で述べなさい。", "answer": "新築住宅の引き渡し時にはエアコン・照明・冷蔵庫などの白物家電や大型家具が一括購入されるため、着工10%減はこれら耐久消費財の買い替え需要を直接冷え込ませる。また、地方自治体にとっては、新築家屋に対する固定資産税の新規課税ベースが細る一方、既存家屋は経年減価で税収が落ち込むため、高齢化に伴う社会保障費の増大や老朽インフラの修繕費を賄う自主財源が先細りする深刻な財政リスクをもたらす。（243字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：建築費の高騰と人手不足は、一般市民のマイホーム取得を困難にするだけでなく、仙台市のホール建設費膨張や兵庫県庁舎の規模縮小、さらには老朽化した橋梁やごみ処理プラントの更新遅延など、社会インフラの維持そのものを脅かしている。限られた建設リソース（ヒト・モノ・カネ）を社会全体でどう最適配分すべきか、住宅政策・公共事業・建設業の生産性改革の観点から800字以内で論じなさい。", "answer": "新設住宅着工の10%減と公共施設の建設費膨張は、高度経済成長期から続いてきた「安価で豊富な労働力を前提としたスクラップ・アンド・ビルド（新築・新設中心）モデル」が完全に終焉したことを意味する。人口減少と建設技能者の高齢化が進む中、限られた建設リソースを最適配分するためには、住宅・公共事業・産業構造の抜本的な発想転換が求められる。\n第一に、住宅政策における「新築偏重からストック活用への完全移行」である。政府の住宅ローン減税や補助金は、環境性能の高い新築だけでなく、既存住宅（空き家・中古マンション）の断熱改修や耐震リノベーションへ重点配分すべきである。良質な中古市場の流通を活性化させることで、若年層の住居費負担を抑えつつ、無駄な新築着工を抑制できる。\n第二に、公共インフラの「選択と集中（縮退のマネジメント）」である。仙台市のホールや兵庫県庁舎の事例のように、人口減少下で過大なハコモノを新設すれば建設費と将来の維持管理費が自治体を圧迫する。国と自治体は、既存の公共施設の複合化や民間施設の借り上げを原則とし、建設リソースを橋梁・上下水道・ごみ処理プラントなど生命と生活に直結する基幹インフラの長寿命化・防災対策へ優先的に振り向けるべきである。\n第三に、建設業自体の生産性革命である。日経クロステックが報じる「建設現場のデジタルツイン」や「AIによる安全管理・設計レビュー」、さらには部品のプレキャスト化（工場生産）を中小現場まで普及させ、現場の労働時間を減らしながら付加価値を高める必要がある。同時に、適切な労務費転嫁を徹底して若年層が参入したくなる賃金水準を実現することが、供給制約を打破する唯一の道である。（796字）"}, "keywords": ["供給制約", "クラウディングアウト", "ストック型社会", "スクラップ・アンド・ビルド", "プレキャスト化"], "deep_point": {"title": "「2025年4月施行の改正建築基準法（4号特例の縮小）」が木造住宅着工に与えた構造的インパクト", "example": "「着工減の背景には単なる資材高だけでなく、改正建築基準法の施行に伴う省エネ基準適合義務化と構造計算審査の厳格化がある。これにより設計期間と確認申請の手間が大幅に増大し、設計士不足の中小工務店では着工そのものが後ろ倒しになる『制度的ボトルネック』が顕在化している。」"}}, "journalism": {"prep": ["建築着工統計の利用関係別内訳（持家・貸家・分譲住宅のそれぞれの増減率）", "公共工事設計労務単価の推移と建設技能者の年齢構成（60歳以上が約3割）", "改正建築基準法（4号特例縮小・省エネ基準適合義務化）の概要"], "policy": "ターゲット読者はマイホーム購入を検討中の層、自治体議員・住民、建設・不動産業界関係者。単なる「10%減」という統計の速報にとどまらず、民間住宅の着工減と公共工事の予算膨張が「同じ根っこ（職人・資材の奪い合い）」から生じている構造を可視化する。", "ortho_questions": [{"q": "10月の着工10.0%減のうち、最も落ち込みが激しいのは『持家（注文住宅）』『分譲マンション』『分譲戸建て』のどれか。また地域別（三大都市圏 vs 地方圏）の差はどうなっているか", "intent": "【意図】金利上昇に敏感な個人注文住宅か、デベロッパーの仕入れ抑制かの特定"}, {"q": "過去数カ月連続の減少トレンドを踏まえ、年度通算での着工戸数はリーマン・ショック後（約78万戸）を下回る水準まで落ち込む見通しか", "intent": "【意図】歴史的な低水準であることのバリュー付け"}], "deep_questions": [{"q": "【地域の中小工務店・建材商社への質問】省エネ基準適合義務化や構造計算の厳格化で申請コストと工期が膨らむ中、販売価格に転嫁できず『契約は取れても着工を遅らせざるを得ない』案件や、資金繰りが悪化している下請け業者はどの程度出ていますか？", "intent": "【他社記者の意図】統計上の『着工減』の裏にある制度変更の現場混乱と中小淘汰のリアルを掴むため"}, {"q": "【自治体財政・公共事業発注担当者への質問】民間データセンターや大型工場に職人と資材が流出し、公共工事の予定価格と実勢価格の乖離で入札不調が相次いでいますが、住民サービスに直結する学校改修や道路補修のスケジュールに遅れは出ていませんか？", "intent": "【他社記者の意図】統計数字を地域のインフラ維持・住民生活の危機へと繋げるため"}]}}, {"rank": 4, "category": "交通インフラ・DX・決済", "title": "JR6社が2031年春めどに「磁気きっぷ」を廃止・QRコード化へ、JR東は決済上限30万円の「teppay」投入", "summary": "JR旅客6社は11月30日、全国の「みどりの窓口」や券売機で発券する長距離乗車券や特急券などの「磁気きっぷ」を、2031年春をめどに廃止し、QRコードを活用した乗車方式へ全面移行すると発表した。これにより、鉄道開業以来続いてきた自動改札機に切符を通す文化が終焉し、スマホや紙のQRコードをかざす方式へ統一される。同日、JR東日本は従来のSuica（上限2万円）とは別に、30万円まで決済可能な新たなコード決済サービス「teppay」も発表しており、鉄道インフラの抜本的なDXと金融・経済圏への本格参入が加速している。", "deep_analysis": [{"heading": "「磁気きっぷ」というレガシーインフラの維持限界（コスト削減の本音）", "text": "磁気きっぷは、裏面に磁性体を塗布した特殊紙の調達コストに加え、自動改札機内部の複雑なベルト搬送機構・磁気ヘッドの保守点検に莫大な維持費がかかる。さらに、機器メーカーの部品生産終了やメンテナンス技術者の高齢化（2027年・2030年問題）に直面しており、人口減少で鉄道収入が頭打ちとなるJR各社にとって、光学式カメラで読み取るだけのQR化は「設備投資・保守コストを劇的に圧縮するための生存戦略」である。"}, {"heading": "なぜ「Suica（FeliCa）」ではなく「QRコード」なのか", "text": "近距離通勤の高速処理には0.2秒で通信できるFeliCa（Suica等）が圧倒的に優れるが、新幹線や特急などの長距離・複数社またがり（JR東日本→東海→西日本など）の複雑な運賃計算や、訪日外国人（インバウンド）へのスマホ発券には、国際標準で端末コストが安いQRコードの方が圧倒的に拡張性が高い。また、改札機の可動部を減らすことで故障率を下げ、駅員の無人化・遠隔対応をさらに推し進める狙いがある。"}, {"heading": "JR東「teppay（上限30万円）」が狙う金融・小売プラットフォーム覇権", "text": "交通系ICカードは前払式支払手段（資金決済法）の規制やシステム制約からチャージ上限が2万円に縛られ、百貨店や家電・旅行などの高額決済（東武百貨店の顔認証決済などの競合領域）を取りこぼしていた。JR東が30万円決済可能な「teppay」を投入するのは、鉄道という生活動線の独占的地位をテコに、PayPayやクレジットカードが握る高額消費・EC・金融データ領域へ切り込む「脱・鉄道依存」の布石である。"}], "connections": [{"title": "東武百貨店の「顔認証決済」導入と東京メトロ・都営地下鉄の「クレカタッチ乗車30%還元」（同日の関連ニュース）", "law": "【共通の法則】物理的な可動部品や専用媒体に依存するレガシーインフラは、メンテナンス人材の枯渇と製造コスト上昇という『維持の限界』を迎えた瞬間に、汎用デジタル技術への強制的な世代交代を起こす。", "detail": "鉄道・流通各社が独自の物理カードや磁気システムを捨て、生体認証やクレジットカードのタッチ決済、QRコードなどの汎用デジタル基盤へ一気に舵を切っている共通の潮流。"}, {"title": "2001年のSuica導入と「パスネット・オレンジカード（磁気プリペイドカード）」の廃止（歴史・交通）", "law": "【共通の法則】インフラの世代交代は利用者の利便性向上だけでなく、提供者側の偽造防止と保守コスト削減という強力な経済合理性によって駆動される。", "detail": "かつて普及していた磁気カード方式が、偽造問題と自動改札機のメンテナンスコスト増大を理由に廃止され、非接触ICカードへ強制移行した鉄道DXの歴史的前例。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "JR6社が長距離きっぷのQR化（2031年春）に踏み切る背景にある、鉄道事業者側のコスト構造上のメリットと、従来の自動改札機メーカー・券売機保守会社に及ぶリスクを250字以内で論じなさい。", "answer": "鉄道事業者にとっては、特殊な磁性体紙の調達費や、改札機内部の複雑なベルト搬送機構・磁気ヘッドの保守点検コストを大幅に削減できるほか、故障率の低下により駅の無人化や遠隔管理を進められるメリットがある。また、訪日外国人が自国スマホで発券・乗車できるため窓口の混雑緩和にもつながる。一方、精密な機械式自動改札機を製造・保守してきた重電・機器メーカーにとっては、高単価なハードウェア更新需要と保守契約の縮小という収益悪化リスクに直面する。（246字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "磁気きっぷの廃止とQRコードへの全面移行は、スマートフォンを持たない高齢者や視覚障害者、地方の無人駅利用者にとってどのような利便性の低下や排除（デジタルデバイド）リスクをもたらすか。250字以内で説明しなさい。", "answer": "スマートフォンを持たない高齢者にとっては、ネット予約によるQR発券が利用できず、券売機で紙のQRきっぷを発券する際にも複雑な画面操作を強いられる懸念がある。また、磁気きっぷのように「改札機に差し込めば自動で吸い込まれ、乗越精算機でも挿入するだけ」という直感的な操作と異なり、QRコードは「カメラの読み取り位置に正確にかざす」動作が必要なため、視覚障害者や手先の不自由な利用者にとって改札通過が大きな障壁となる恐れがある。（244字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "JR東日本が上限30万円の新決済「teppay」を投入することは、一見無関係な「メガバンク・クレジットカード業界」や「駅ビル以外の路面商店街・地方小売店」にどのような競争環境の変化をもたらすか。250字以内で述べなさい。", "answer": "クレジットカード業界にとっては、これまでSuicaの2万円上限に守られていた新幹線チケット、百貨店、家電量販店などの高額決済シェアをJR東日本の「teppay」に奪われる脅威となる。また、駅ビル内のテナントに優遇手数料やポイント還元で顧客を囲い込めるJRに対し、手数料負担に苦しむ駅外の路面商店街や地方の中小個人店は、決済インフラの多様化（マルチ決済端末の導入コスト増）と駅ナカへの消費流出という二重の打撃を受ける可能性がある。（248字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：鉄道インフラのQRコード化と高額デジタル決済の拡大は、事業者のコスト削減やインバウンド対応、若年層の利便性向上に大きく寄与する一方、デジタル機器に不慣れな高齢者・障害者の移動の権利や、駅員の削減によるセキュリティ・緊急時対応力の低下といった新たな社会的摩擦を生む。公共交通機関が持つ「公共性（ユニバーサルサービス）」と「経営効率・DX推進」をどう両立させるべきか、800字以内で論じなさい。", "answer": "JR6社による2031年春の磁気きっぷ廃止とQRコード化、およびJR東日本の高額決済サービス「teppay」の投入は、日本の鉄道事業が物理的な輸送インフラの維持限界を突破し、デジタル・金融プラットフォームへと脱皮するための必然的な戦略である。人口減少と保守技術者の高齢化が進む中、維持費の嵩む磁気システムを温存すれば、結果として運賃の大幅値上げや地方路線の廃線加速を招くため、DXによる徹底したコスト削減は避けて通れない。\nしかし、鉄道はすべての市民の移動の権利を保障する「ユニバーサルサービス」であり、効率化の名のもとに一部の利用者を切り捨てることは許されない。利便性と公共性を両立させるためには、以下の3つの制度的・技術的配慮が不可欠である。\n第一に、非スマホ利用者や高齢者へのアナログ代替手段の保障である。駅窓口や券売機で現金により紙のQRきっぷを購入できる仕組みを全国で維持するとともに、複雑な画面操作を省いた「ワンタッチ発券」や、遠隔オペレーターが画面を共有して操作を代行するサポート体制を拡充すべきである。\n第二に、障害者当事者の参画によるユニバーサルデザインの徹底である。視覚障害者が改札機のQR読み取り位置を迷わず認識できるよう、触覚ガイドや音声案内、さらにはスマホを持たずに通過できる生体認証やICカードとのシームレスな連携を実装する必要がある。\n第三に、セキュリティとプライバシーの厳格なガバナンスである。移動履歴と高額購買データが紐づくことは、利用者に大きな利便性を与える反面、情報漏洩や行動監視のリスクを孕む。データの利用目的の明確化とオプトアウト権の保障を徹底し、効率化の果実を運賃抑制や安全投資へ還元することで初めて、社会全体の納得感を得ることができる。（794字）"}, "keywords": ["デジタルデバイド", "ユニバーサルサービス", "レガシーシステム", "資金決済法", "ユニバーサルデザイン"], "deep_point": {"title": "「マルスシステム（JRの座席予約システム）」の刷新と、私鉄・バスとの連絡運輸（乗り継ぎ）の分断リスク", "example": "「今回のQR化はJR6社のマルス発券システムを軸としているが、全国の私鉄や第三セクター鉄道、路線バスとの連絡乗車券（通し切符）をどう扱うかが最大の課題となる。システム投資余力のない地方私鉄がQR改札を導入できなければ、JRと私鉄を乗り継ぐ利用者は改札を一度出て買い直す手間を強いられ、かえって移動の利便性が後退する矛盾が生じる。」"}}, "journalism": {"prep": ["JRグループの「マルス（MARS）」システムの仕組み、磁気乗車券の規格（エドモンソン券・大型券）と自動改札機の構造", "資金決済法における「前払式支払手段」と「資金移動業」の規制の違い（2万円上限と30万円上限の法的根拠）", "全国の交通系ICカード相互利用（10カード）とQRコード乗車券のシステム構成の違い"], "policy": "ターゲット読者は鉄道利用者全般（特に出張族、高齢者、地方路線利用者）、IT・決済業界関係者。100年以上続いた「切符を改札に通す」日常風景が終わる歴史的転換点を描きつつ、JR側のコスト削減の本音と、高齢者・地方私鉄の取り残されリスクを冷静に検証する。", "ortho_questions": [{"q": "2031年春のQR化移行によって、JR6社合計で年間どの程度の印刷・保守メンテナンスコストの削減を見込んでいるか。また、既存の自動改札機の改修・入れ替えにかかる初期投資額はいくらか", "intent": "【意図】DX投資の採算性と経済合理性の数値化"}, {"q": "従来の交通系ICカード（Suica・ICOCA等）のエリア内乗車と、長距離のQR乗車券の棲み分けはどうなるのか。新幹線の『スマートEX』等の既存サービスとはどう統合されるのか", "intent": "【意図】利用者が現場で混乱しないための具体的な運用ルールの確認"}], "deep_questions": [{"q": "【地方私鉄・第三セクター鉄道の担当者への質問】JR6社が磁気きっぷを廃止する2031年春までに、自社線の改札機をQR対応に改修する投資余力はありますか。対応できない場合、JR線との『連絡乗車券』の廃止や乗り継ぎ客の利便性低下をどう防ぎますか？", "intent": "【他社記者の意図】JR6社の発表だけでは見えない『地方交通網の分断リスク』を掘り起こすため"}, {"q": "【視覚障害者団体・高齢者支援NPOへの質問】磁気きっぷを改札機に差し込む動作から、QRコードをカメラにかざす方式に変わることで、改札通過時のどのような動作が障壁になりますか。JR側から事前のヒアリングや実証実験への参加要請はありましたか？", "intent": "【他社記者の意図】企業のDX発表が『当事者不在』で進められていないかを検証するため"}]}}, {"rank": 5, "category": "政治・世論・ガバナンス", "title": "日銀利上げ観測・消費減税の迷走・政治資金問題で揺れる高市政権、支持率41%で最低水準に下落", "summary": "毎日新聞の全国世論調査で高市内閣の支持率が41%と政権発足以来の最低水準に落ち込み、不支持率（45%）と逆転した。関芳弘文科相の政治資金パーティー問題（昨年も「官僚を呼んだ」とする同名パーティーを8回開催し計1,206万円を計上）に対し、与党支持層からも辞任を求める声が多数を占める一方、看板政策の「消費税減税法案」についても有権者の賛否（賛成43%・反対37%・わからない20%）が割れ、審議遅れを巡る与野党の責任のなすり合いが続いている。さらに自民党は議員定数削減の成立に憲法上の「60日ルール」を使わない方針を固め、安保3文書の有識者会議報告書も増税論への警戒から取りまとめが延期されるなど、政権運営の求心力低下が鮮明となっている。", "deep_analysis": [{"heading": "「責任ある積極財政」の自己矛盾と有権者の冷静な見切り", "text": "高市政権は「消費減税」と「防衛費増額・コンテンツ支援1500億円」など拡張的な財政政策を掲げて支持を集めてきた。しかし、長期金利2.64%・円安159円という市場の警告（第1位ニュース）と、減税前の値上げラッシュ（第2位ニュース）を目の当たりにした有権者は、「財源なき減税はインフレと金利上昇で自分の首を絞めるのではないか」と気づき始めている。世論調査で減税法案への「わからない」が20%に達し、年代別で意見が割れているのは、大衆迎合的な減税ポピュリズムの限界を示している。"}, {"heading": "「60日ルール不使用」と「安保報告書延期」に見る少数与党・連立内の足元", "text": "自民党が定数削減法案で衆院再議決（憲法59条の60日ルール）を見送り、安保3文書の報告書（財源・増税議論を含む）を延期したのは、連立パートナー（維新・吉村代表が関文科相に「猛省」を求め、防衛費増額を迫るなど）との亀裂や、支持率41%での政権崩壊を恐れた「守りの政治判断」である。重要政策の決断先送りが、さらに支持率を下げる悪循環に陥っている。"}, {"heading": "「官僚を呼んだパーティー」が突く政官関係の利益相反", "text": "関文科相の政治資金パーティー問題は、単なる不記載（裏金）ではなく、「許認可や予算配分を握る大臣・政務三役が、所管省庁の官僚や業界関係者を集めて資金を集める」という政官業の癒着構造そのものを問われている。野党が提出した問責決議案を数で否決しても、有権者の「政治とカネ」に対する不信感は解消されず、政権全体のレームダック化を早めている。"}], "connections": [{"title": "1989年の宇野・海部政権から細川連立政権へ至る「政治改革・定数削減と消費税」の攻防（政治史）", "law": "【共通の法則】インフレと金利上昇の局面において、政治が『説明責任（政治とカネ）』と『財政規律（財源の整合性）』の双方を欠いたとき、世論の支持と金融市場の信認を同時に失い、政策決定能力が麻痺する。", "detail": "リクルート事件などの「政治とカネ」不信と消費税導入を巡る世論の反発により、自民党が参院で過半数を失い（ねじれ国会）、法案成立に苦慮して政治改革（小選挙区制・定数削減）を巡り政界再編へ突入した事例。"}, {"title": "2022年の英国トラス政権「ミニバジェット（大型減税案）」によるトリプル安と短期退陣（国際政治・経済）", "law": "【共通の法則】市場の信認を無視した財源なき拡張財政は、通貨安と長期金利急騰（国債暴落）という金融市場からの即座の制裁を招き、政権の寿命を一気に縮める。", "detail": "インフレ局面で財源の裏付けなき大型減税を打ち出した結果、英国債の暴落（長期金利急騰）とポンド安を招き、市場の信認を失ってわずか49日で首相辞任に追い込まれた事例。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "政権の支持率低下に伴い、消費税減税や防衛費増額、安保3文書改定などの重要政策の決定が先送りされることは、日本の産業界（防衛産業・小売業・半導体関連）の設備投資や事業計画にどのような悪影響を与えるか。250字以内で論じなさい。", "answer": "企業にとって最大の経営リスクは、増税や減税の是非そのものよりも「ルールとスケジュールが決まらない不確実性」である。防衛産業や半導体関連企業は、安保3文書の報告書延期や防衛費財源の迷走により、数年先の政府調達や補助金執行の見通しが立たず、巨額の工場建設や研究開発投資を凍結せざるを得なくなる。また、小売業も消費減税の施行時期や対象品目が確定しないため、POSレジ改修の発注や仕入れ計画が組めず、現場の業務停滞を招く。（247字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "現役世代（20〜40代）と高齢世代（60代以上）では、「消費税減税法案」や「防衛費増額（増税議論）」に対する賛否や関心にどのような構造的な温度差が生じるか。社会保障受益と税負担の観点から250字以内で説明しなさい。", "answer": "現役世代は日々の可処分所得の減少と社会保険料負担の重さに苦しんでいるため、手取りが即座に増える消費税減税への賛成割合が高い一方、将来の社会保障維持よりも目先の生活防衛を優先する傾向がある。対照的に、年金と医療・介護サービスを受給する高齢世代は、消費税が社会保障の安定財源であることを強く意識しており、減税による医療・介護報酬の引き下げやインフレ加速を警戒するため、減税に慎重・反対の立場をとる割合が高くなる。（245字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "大臣が所管省庁の官僚を招いて政治資金パーティーを開催する慣行は、一見無関係な「霞が関の若手官僚の離職問題（国家公務員採用難）」や「地方自治体からの陳情行政」にどのような歪みをもたらすか。250字以内で述べなさい。", "answer": "大臣の政治資金パーティーに官僚が出席し、チケット販売や動員に暗黙の関与を強いられる慣行は、本来の政策立案業務とは無関係な政治的雑務を増やし、霞が関のブラック労働化を助長して若手官僚の離職を加速させる。また、業界団体や地方自治体が大臣パーティー券を購入することで政策的な配慮を期待する構図が生まれると、客観的なデータ（EBPM）に基づく公正な予算配分が歪められ、陳情力の弱い過疎自治体や新規参入企業が冷遇される。（246字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：支持率低下に直面する政権が、目先の世論迎合のために「財源なき減税」や「痛みを伴う増税議論の先送り」を選択すれば、将来世代へのツケ回しと市場の信認低下を招く。一方で、政治資金の透明化や議員定数削減といった「身を切る改革」が進まなければ、有権者はいかなる負担増にも納得しない。民主主義における「有権者の納得感」と「国家の財政・安全保障の持続可能性」を両立させるための政治改革と政策決定のあり方について800字以内で論じなさい。", "answer": "内閣支持率の41%への低下と不支持の逆転は、政治資金の透明化を怠りながら、財源の整合性を欠いた経済・安保政策を掲げる政権運営に対する有権者の厳しい審判である。民主主義国家において、国家の安全保障や社会保障の持続可能性を確保するためには、時として有権者に増税や給付抑制といった「痛み」を伴う決断を求める必要がある。しかし、政治家自身が特権や不透明な資金集めを手放さないままでは、いかなる正論も国民の納得を得ることはできない。\n第一に、政治資金の完全な透明化と政官業の切り離しである。大臣・政務三役による在任中の政治資金パーティー開催を法的に禁止するとともに、すべての政治資金収支のデジタル公開と第三者機関による監査を義務付けるべきである。これにより、政策決定がパーティー券購入者の利益に誘導される疑念を払拭し、政治の信頼回復の出発点とする必要がある。\n第二に、国会審議の正常化と熟議の仕組みづくりである。衆院の60日ルールのような強行採決手段を安易に使わない姿勢は重要だが、単なる先送りでは課題は解決しない。議員定数削減や選挙制度改革については、与野党の党利党略を排した独立の第三者調査会に案の作成を委ね、期限を区切って結論を出すルールを確立すべきである。\n第三に、財政の透明性（見える化）とEBPM（証拠に基づく政策立案）の徹底である。消費減税や防衛費増額を議論する際は、単年度の人気取りではなく、今後10年間の国債発行額、長期金利の上昇リスク、社会保障給付への影響を独立財政機関（日本版CBO）が試算して公表し、有権者に「メリットとコストのトレードオフ」を正面から提示すべきである。政治の襟を正し、客観的データに基づく誠実な説明責任を果たすことこそが、ポピュリズムを乗り越え、持続可能な政策決定を実現する唯一の道である。（796字）"}, "keywords": ["ねじれ国会・少数与党", "財政規律", "レームダック化", "60日ルール", "EBPM"], "deep_point": {"title": "問責決議案の法的拘束力のなさと、政治的責任の空洞化", "example": "「参議院における閣僚への問責決議案は、衆議院の内閣不信任決議案と異なり法的拘束力を持たない。しかし、与党が数の力で問責を否決し閣僚の続投に固執すれば、議会での追及は幕引きとなっても、世論の不満は内閣全体の支持率低下という形で蓄積し、結果として重要法案の審議停滞というより高い政治的コストを政権に強いることになる。」"}}, "journalism": {"prep": ["政治資金規正法における「特定パーティー（収入1,000万円以上）」の公開基準と収支報告書の読み方", "国家公務員倫理法・倫理規程（利害関係者との接触制限）", "憲法59条の「60日ルール（衆議院の優越）」の発動要件と過去の発動事例"], "policy": "ターゲット読者は有権者全般、政治・経済動向に関心を持つビジネスパーソン。単なる「支持率何%下がった」「誰が誰を批判した」という政局ゴシップではなく、支持率低下が「減税法案の行方」「防衛費財源」「来年度予算編成」という国民生活に直結する政策決定をどう麻痺させているかを構造的に描く。", "ortho_questions": [{"q": "関文科相の政治資金パーティーに文科省幹部や関係団体の出席はあったのか。また、パーティー券の購入者に文科省の補助金交付先や認可法人は含まれていないか", "intent": "【意図】単なる開催回数ではなく、行政権限との利益相反の有無を特定するため"}, {"q": "自民党が定数削減法案で『60日ルール』を使わない方針を固めたことで、今国会での成立は事実上断念し、次期通常国会への継続審議とするのか", "intent": "【意図】連立与党・維新との合意破綻リスクと今後の政局スケジュールを確認するため"}], "deep_questions": [{"q": "【文科省・霞が関の現役官僚・OBへの質問】大臣や政務三役が政治資金パーティーを開く際、秘書官や担当部局を通じて業界団体への案内送付や出席調整、挨拶文の作成などの業務が現場官僚に割り振られる実態はありませんか？", "intent": "【他社記者の意図】政治資金問題が『国家公務員の業務の中立性』や『働き方改革』を侵害している構造を突くため"}, {"q": "【連立与党（維新）幹部への質問】関文科相の続投に『猛省』を求めつつ、定数削減の今国会成立も見送られる見通しとなる中、それでも連立の枠組みや予算案への賛成を維持する合理的な理由は何ですか？", "intent": "【他社記者の意図】連立内部の駆け引きと、維新側が引き出そうとしている別の見返り政策を炙り出すため"}]}}, {"rank": 6, "category": "労働・働き方改革・人事", "title": "厚労省調査で裁量労働制の実労働時間が非適用者より1日約30〜55分長く、「定額働かせ放題」の実態浮き彫り", "summary": "厚生労働省が11月30日に公表した裁量労働制の実態調査で、制度の適用者は非適用者に比べて1日あたりの実労働時間が約30分長く、あらかじめ労使で定めた「みなし労働時間」を1日平均55分上回って働いている実態が明らかになった。調査では「働き方に満足」と回答する層も一定数存在する一方、業務量の過多や納期設定の厳しさから長時間労働が常態化しており、企業が人件費抑制のために制度を「定額働かせ放題」として運用している構造的課題が再び浮き彫りとなった。", "deep_analysis": [{"heading": "「裁量（時間の自由）」と「成果・ノルマ（業務量の拘束）」のねじれ", "text": "裁量労働制の本来の理念は「働く時間帯や配分を労働者の裁量に委ね、成果で評価する」ことにある。しかし日本の企業組織では、管理職側が「業務量のコントロール（適切な目標設定）」を行わず、納期やノルマだけを一方的に課すため、結果として労働者は「みなし時間（例：8時間）」では到底終わらない業務をこなすために長時間労働を強いられる。"}, {"heading": "「満足」回答の裏にある生存者バイアスと自己責任化", "text": "調査で「満足」と答えた層が存在する理由は、通勤ラッシュの回避や中抜け（育児・家事との両立）ができる柔軟性にメリットを感じる高スキル層が含まれるためである。しかし同時に、時間の使い方を自分で決めているという錯覚が「終わらないのは自分の能力不足だ」という自己責任論（メンタルヘルス悪化や過労死の温床）を生み出し、労使間の交渉力を弱める心理的メカニズムが働いている。"}, {"heading": "白書・厚労省調査が示す「ホワイトカラー・エグゼンプション（高度プロフェッショナル制度）拡大」への牽制", "text": "経団連などの経済界はAI時代やDX推進を理由に裁量労働制の対象業務拡大を強く要望している。今回の厚労省調査で「みなし時間を55分超過・非適用者より30分長い」という客観的データが出たことは、労働組合（連合）や野党にとって制度拡大に反対する強力な根拠となり、来年の労働基準法改正議論に直結する。"}], "connections": [{"title": "2018年の働き方改革関連法における「裁量労働制拡大」の全面削除（政治・労働史）", "law": "【共通の法則】業務量（インプット）の適切な管理と価格・賃金への反映を伴わないまま『時間の自由（裁量）』だけを制度化すると、労働時間の測定不能性を隠れ蓑にして、実質的な残業代の不払いと過重労働が構造化する。", "detail": "安倍政権下で厚労省が提出したデータに不備（異常値）が発覚し、野党の猛反発を受けて法案から裁量労働制の対象拡大が全面削除された事例。"}, {"title": "運送・建設業の「2024年問題」とIT・クリエイティブ業界の「業務委託・フリーランス法」（他業界）", "law": "【共通の法則】時間管理の規制を厳しくすると、企業側は裁量労働制や業務委託契約（名ばかり個人事業主）という法的抜け道を使って労働時間規制のコストを労働者側へ転嫁しようとする。", "detail": "労働時間規制が厳格化された業界（建設・物流）では人手不足が顕在化する一方、ITエンジニアやデザイナーなどのホワイトカラー領域では、裁量労働制や業務委託契約を通じて実質的な時間外労働のコストが労働者側に転嫁されている構造。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "企業側が裁量労働制の導入・対象拡大を求める経営上の合理的なメリットと、みなし時間の超過が常態化した場合に直面する法的・採用上のリスクを250字以内で論じなさい。", "answer": "企業にとっては、業務の繁閑に応じた人件費（残業代）の変動を抑えて予算管理を容易にし、自律的な働き方を求める高度人材を惹きつけるメリットがある。しかし、みなし時間を大幅に超える労働が常態化すれば、労基署による是正勧告や「定額働かせ放題のブラック企業」という悪評（レピュテーションリスク）を招き、かえって優秀な若手人材の採用難と離職を加速させる。さらに、過労によるメンタルヘルス不調や労災認定が起きれば、巨額の損害賠償リスクに直面する。（247字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "裁量労働制の適用を受ける労働者にとって、「働き方に満足」と回答する層と「過重労働・賃金目減り」に苦しむ層に分かれるのはなぜか。職務の性質と評価制度の観点から250字以内で説明しなさい。", "answer": "自身の業務量や納期を主体的にコントロールでき、高い成果を上げれば賞与や昇給で明確に報われる職務（研究開発や企画職等）の労働者は、通勤回避や時間配分の自由を享受できるため満足度が高くなる。対照的に、顧客対応やシステム保守など他律的に業務が発生し、人員不足の中で過大なノルマを課される労働者は、裁量を行使する余地がなく単に残業代がカットされるだけの結果となるため、過重労働と賃金目減りへの強い不満を抱える。（245字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "ホワイトカラーの長時間労働（裁量労働制での超過勤務）が放置されることは、一見無関係な「少子化対策（男性の育児休業取得・家事参画）」や「日本のスタートアップ・新規事業創出」にどのような負の外部性をもたらすか。250字以内で述べなさい。", "answer": "男性の育休取得率が向上しても、復職後に裁量労働制で夜遅くまで働く状況が続けば、平日の家事・育児が母親に集中する「ワンオペ育児」が解消されず、第2子以降の出産意欲を削いで少子化を加速させる。また、大企業の優秀な人材が時間外労働の多さで心身を疲弊させ、副業やリカレント教育（学び直し）、起業への挑戦に時間を割けなくなるため、社会全体としてのイノベーションや新陳代謝が停滞する負の外部性をもたらす。（246字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：AIの普及やリモートワークの定着により、労働時間と成果の比例関係が薄れる中、日本の労働法制は「時間管理による労働者保護」と「自律的で柔軟な働き方の推進」の板挟みにある。今回の厚労省調査が示した「みなし超過55分」という現実を踏まえ、労働者の健康と適正な報酬を守りつつ、創造性と生産性を高めるための制度設計と労使のあり方について800字以内で論じなさい。", "answer": "厚労省の実態調査で明らかになった「裁量労働制適用者の実労働時間が非適用者より30分長く、みなし時間を55分超過している」という事実は、日本の労働市場において裁量労働制が本来の趣旨から逸脱し、実質的な人件費抑制策として機能している現実を突きつけている。労働者の健康と適正な報酬を守りつつ、柔軟な働き方と生産性向上を両立させるためには、時間規制の緩和ではなく、業務管理と処遇制度の抜本的な再設計が必要である。\n第一に、業務量の適正化と「勤務間インターバル制度」の法的義務化である。労働時間の長さではなく成果で評価する制度を導入するならば、管理職には「みなし時間内で完遂可能な業務量」を設定する厳格なマネジメント責任が求められる。同時に、深夜・休日労働の原則禁止と、終業から次の始業まで一定時間の休息を確保するインターバル規制を義務付けることで、青天井の長時間労働を物理的に遮断すべきである。\n第二に、客観的な労働時間把握と「みなし時間の定期的な見直し」である。PCのログや入退館記録による実労働時間の把握を徹底し、実態がみなし時間を一定以上（例えば月20時間以上）上回る部署については、自動的にみなし時間の引き上げ（みなし残業代の増額）または人員補充を義務付ける仕組みを導入すべきである。\n第三に、メンバーシップ型から「ジョブ型雇用」への移行である。職務記述書によって業務範囲と権限を明確化し、会社からの無制限な業務指示を制限することで初めて、労働者は真の意味で「裁量」を行使できる。時間管理の緩和を先行させるのではなく、業務範囲の限定と適正な成果配分をセットで確立することこそが、労働者の尊厳と企業の競争力を高める唯一の道である。（794字）"}, "keywords": ["みなし労働時間制", "健康確保措置", "ジョブ型雇用", "勤務間インターバル制度", "生存者バイアス"], "deep_point": {"title": "「AIエージェントの普及（大企業の6割が導入着手）」が裁量労働制の前提をどう変えるか", "example": "「生成AIやAIエージェントがホワイトカラーの定型業務を代替し始めている現在、労働時間の長さはますます成果と比例しなくなっている。しかし、AIの活用によって浮いた時間を労働者の余暇や創造的思考に還元せず、空いた枠にさらに多くの業務を詰め込めば、裁量労働制は『AIと競争させられる過労システム』へと変質する危険がある。」"}}, "journalism": {"prep": ["専門業務型裁量労働制（対象20業務）と企画業務型裁量労働制の要件", "2024年4月施行の改正労基則（本人同意の義務化・同意撤回手続きの明示）", "労働時間等設定改善法、過労死ライン（月80時間の時間外労働）の基準"], "policy": "ターゲット読者はIT・企画・専門職の会社員、企業の人事・労務担当者、労働組合関係者。「満足している人もいる」という表面的な数字に惑わされず、なぜ平均55分もの「みなし超過（サービス残業状態）」が生まれるのか、現場の管理職のマネジメント不全と賃金構造を解剖する。", "ortho_questions": [{"q": "今回の調査でみなし労働時間を1日平均55分上回っていたが、業種別・職種別（ITエンジニア、研究職、企画職など）で特に超過時間が長い分野はどこか", "intent": "【意図】制度が悪用されやすい特定業界の特定"}, {"q": "2024年4月の省令改正で制度適用に『本人の同意』が義務付けられたが、現場で事実上の同調圧力によって拒否できないケースや、同意撤回を申し出た事例はどの程度把握しているか", "intent": "【意図】厚労省の安全弁が機能しているかの検証"}], "deep_questions": [{"q": "【IT・システム開発企業の現場エンジニアへの質問】クライアントからの急な仕様変更や納期短縮が頻発する中で、裁量労働制の『自分で働く時間を決める裁量』は実質的に機能していますか。みなし時間を超えた分の評価は賞与に反映されていますか？", "intent": "【他社記者の意図】多重下請構造の下では元請けの納期に縛られ『裁量』が存在しない矛盾を突くため"}, {"q": "【人事コンサルタント・産業医への質問】リモートワークと裁量労働制が組み合わさることで、深夜や休日の隠れ残業が会社側から見えなくなり、メンタルヘルス不調や過労の予兆を見逃すケースが増えていませんか？", "intent": "【他社記者の意図】テレワーク時代の健康管理の死角を浮き彫りにするため"}]}}, {"rank": 7, "category": "金融ガバナンス・消費者保護", "title": "プルデンシャル生命などが金融庁に業務改善計画を提出、金銭詐取問題で生保のガバナンス問われる", "summary": "プルデンシャル生命保険などは11月30日、元社員らによる顧客からの巨額の金銭詐取問題を受け、再発防止策や経営責任の明確化を盛り込んだ業務改善計画を金融庁に提出した。金融機関の信頼の根幹を揺るがす不祥事であり、成果主義（フルコミッション）に基づく営業体制と本社によるコンプライアンス監視の限界が露呈している。同日、日経報道では「証券口座乗っ取りで2億円消失も 補償ルールなき資産運用立国の死角」も報じられており、個人の資産形成を巡る金融機関のガバナンスと顧客保護体制が厳しく問われている。", "deep_analysis": [{"heading": "「フルコミッション（完全歩合制）営業」が抱える構造的モラルハザード", "text": "外資系生保や一部の国内金融機関では、営業職員（ライフプランナー等）に高い個人事業主的な独立性と青天井の歩合給を与えることで、圧倒的な営業力を生み出してきた。しかし、顧客と担当者が1対1で長期間密接な信頼関係を築くビジネスモデルは、本社の目が届かない「密室」を作り出し、担当者が投資失敗や借金で窮地に陥った際、「自社限定の特別な高利回り商品がある」と偽って顧客から私的に現金を騙し取るインセンティブと機会を与えてしまう。"}, {"heading": "「優秀な営業マンほど聖域化される」組織心理", "text": "巨額の契約を取ってくるトップ営業マン（MDRT会員など）は、支社長や本社管理部門にとっても業績達成の要であるため、不自然な現金のやり取りや顧客との私的交流があっても厳格な監査や牽制が働きにくい（聖域化）。不祥事が発覚して初めて何年にもわたる巨額詐取が判明するのは、この「利益優先・ガバナンス後回し」の組織構造に起因する。"}, {"heading": "「資産運用立国」の推進と「顧客保護・補償インフラ」の決定的な立ち遅れ", "text": "政府が新NISAなどで「貯蓄から投資へ」を強力に旗振りする一方、対面営業での詐欺や、ネット証券の口座乗っ取りによる巨額資産消失（日経報道）など、個人の金融資産を奪う手口は高度化・多様化している。金融機関側が「自己責任」を盾に補償を渋る現状が続けば、国民の金融システムへの不信感が高まり、資産運用立国そのものが頓挫するリスクがある。"}], "connections": [{"title": "第一生命の元営業職員による19億円超の巨額金銭詐取事件（2020年・国内生保）", "law": "【共通の法則】個人の営業成績に極端に依存する報酬体系（インセンティブ設計）と、担当者に顧客対応を丸投げする密室構造が組み合わさると、組織の内部統制が機能不全に陥り、顧客の信頼を悪用した巨額不正が必ず発生する。", "detail": "勤続数十年の「特別調査役（トップ営業職員）」が架空の特別枠取引を謳って顧客から19億円以上を騙し取り、営業現場の聖域化と内部統制の形骸化が厳しく批判された事例。"}, {"title": "旧ビッグモーターの保険金不正請求問題と金融庁の業務改善命令（2023年・損保・代理店）", "law": "【共通の法則】高収益をもたらす現場のプレイヤーを管理部門が聖域化すると、コンプライアンス違反のサインを見逃し続け、最終的に組織全体の存続を揺るがす行政処分に至る。", "detail": "過度なノルマと成果主義が現場の不正を誘発し、監視すべき立場の大手損保会社も営業成績を優先して不正を見逃していた結果、金融庁から業務改善命令を受けた事例。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "生命保険会社にとって、営業職員の「高い自律性と成果主義」を維持することと、「本社による厳格なコンプライアンス監視」を強化することは、どのような経営上のトレードオフ（ジレンマ）を生むか。250字以内で論じなさい。", "answer": "生保各社が競争力を維持するには、優秀な営業職員に裁量と高い歩合給を与えて営業意欲を最大化させる必要がある。しかし、顧客との面談記録の全面提出や私的連絡の禁止、定期的な担当替え（ローテーション）といった厳格な監視を導入すれば、営業現場の事務負担が増して機動力と士気が低下し、トップ営業マンが他社や代理店へ流出するリスクが生じる。収益の源泉である営業力と、信頼の土台である内部統制のバランス設計が深刻なジレンマとなる。（247字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "長年信頼していた保険担当者から「社員限定の特別な高利回り商品」などの勧誘を受けた際、なぜ金融リテラシーの高い富裕層や高齢者であっても詐欺の被害に遭ってしまうのか。行動経済学・心理的要因から250字以内で説明しなさい。", "answer": "長年にわたり家族のライフイベントや保険金請求に親身に対応してきた担当者は、顧客にとって単なる販売員ではなく「人生の伴走者」という強い信頼関係（ハロー効果）を築いている。そのため、「あなただけに特別に紹介する」という希少性の訴求を受けると、通常の詐欺に対する警戒心が完全に解除される。さらに、偽造された領収書や社内文書を提示されることで、疑うこと自体が担当者への裏切りであるかのような心理的バイアスが働くためである。（244字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "大手生保の金銭詐取問題や証券口座の不正アクセス被害の頻発は、一見無関係な「独立系ファイナンシャルプランナー（IFA）業界」や「銀行の窓口販売」にどのような影響を与えるか。250字以内で述べなさい。", "answer": "特定の金融機関に属さない独立系ファイナンシャルプランナー（IFA）業界にとっては、大手金融機関の組織的な不祥事やノルマ営業への不信感が高まることで、「中立的なアドバイスを求める顧客」の受け皿として追い風が吹く一方、業界全体への監視強化（登録要件の厳格化）を招く側面がある。また、銀行の窓口販売では、顧客が対面の個人担当者への過度な依存を避け、組織としてのチェック体制が明確な銀行やネット証券へ資産を移す動きが加速する。（245字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：政府が「資産運用立国」を掲げ個人の投資拡大を促す中、金融機関の営業職員による金銭詐取やサイバー攻撃による口座乗っ取りなど、個人の老後資産が一瞬で失われる事件が相次いでいる。金融機関のガバナンス強化、顧客への補償ルールの法制化、そして消費者側の金融リテラシー向上をどのように組み合わせれば、安全で信頼できる資産形成環境を構築できるか。800字以内で論じなさい。", "answer": "プルデンシャル生命などの金銭詐取問題や、ネット証券の口座乗っ取りによる巨額資産消失は、日本の「資産運用立国」構想が足元のガバナンスと顧客保護インフラを欠いたまま見切り発車している危うさを露呈している。国民が安心して貯蓄を投資へ振り向けるためには、金融機関の自主努力に任せるのではなく、構造的な不正防止策と明確な被害者救済ルールを制度化する必要がある。\n第一に、営業現場の「密室化」を打破するガバナンス改革である。生保会社は、営業職員による現金の直接預かりや個人口座への振り込みをシステム上完全に遮断し、顧客の契約状況や資金移動を本社がリアルタイムで監視・照合する体制を構築すべきである。また、営業成績優秀者であっても聖域化せず、管理部門の独立性を高めて強制的な人事ローテーションや第三者による顧客ヒアリングを義務付けることが不可欠である。\n第二に、デジタル・サイバー被害を含めた「明確な補償ルールの法制化」である。銀行の預金者保護法と同様に、証券口座の不正アクセスや金融機関の監督不備による詐取被害についても、顧客に重大な過失がない限り金融機関側が原則補償する統一基準を整備すべきである。これにより、金融機関側にセキュリティ投資と不正検知システム高度化への強い経済的インセンティブが働く。\n第三に、消費者教育の強化である。学校教育や職域セミナーを通じて、「金融機関の社員個人と直接金銭のやり取りをしない」「元本保証・高利回りの特別枠は存在しない」という基本原則を徹底周知する必要がある。組織の牽制機能、法的な補償網、そして消費者のリテラシーという三層の防御壁を築くことで初めて、国民の大切な資産を守り抜くことができる。（796字）"}, "keywords": ["モラルハザード", "フィデューシャリー・デューティー", "牽制機能", "ハロー効果", "預金者保護法"], "deep_point": {"title": "「管理監督責任」の所在と、経営陣の報酬返上・ガバナンス委員会の実効性", "example": "「不祥事のたびに提出される業務改善計画では、役員報酬の一部自主返納やコンプライアンス研修の強化が並ぶが、それらは対症療法に過ぎない。問われるべきは、不正を誘発した『歩合給偏重の報酬制度』そのものにメスを入れ、営業管理職の評価指標を『新規契約高』から『契約継続率とコンプライアンス遵守率』へ抜本的に転換できるかである。」"}}, "journalism": {"prep": ["保険業法（第294条の情報提供義務、第300条の禁止行為・特別利益の提供禁止、第306条の業務改善命令）", "MDRT（Million Dollar Round Table）の仕組みと外資系生保のライフプランナー制度", "金融庁の「顧客本位の業務運営に関する原則」"], "policy": "ターゲット読者は生命保険の契約者全般、金融業界関係者、個人投資家。単なる「計画提出の事実」にとどまらず、契約者自身が「自分の担当者が不正をしていないか」を確認するための具体的なチェックポイントと、生保業界の報酬体系の歪みを提示する。", "ortho_questions": [{"q": "今回提出した業務改善計画において、被害に遭った顧客への金銭的補償（全額弁済か一部か）の進捗状況と、関与した元社員への刑事告訴・法的措置はどうなっているか", "intent": "【意図】顧客保護の実効性と会社の当事者意識の確認"}, {"q": "過去の社内監査やコンプライアンスチェックで、なぜ複数年にわたる巨額の金銭詐取を見抜けなかったのか。監査プロセスのどの部分に構造的な欠陥があったと総括しているか", "intent": "【意図】形式的な再発防止策ではなく、真因の特定を迫るため"}], "deep_questions": [{"q": "【同業他社・現役ライフプランナーへの質問】完全歩合制のプレッシャーの中で、顧客から『もっと利回りの良い運用先はないか』と相談された際、会社の正規商品以外の投資話に手を染めてしまう営業職員が生まれる背景には、どのようなノルマや評価基準の歪みがありますか？", "intent": "【他社記者の意図】一社の不祥事ではなく、業界全体のインセンティブ設計の構造問題として描くため"}, {"q": "【金融庁監督局・消費者問題専門弁護士への質問】営業職員が『個人として預かった』と主張する場合、保険会社の使用者責任（民法715条）を巡って裁判が長期化し、高齢の被害者が泣き寝入りするケースが絶えません。金融庁として、契約者保護のために事業者の補償責任をどこまで厳格に指導しますか？", "intent": "【他社記者の意図】行政の監督責任と被害者救済の法的ハードルを浮き彫りにするため"}]}}, {"rank": 8, "category": "半導体・AI・経済安全保障", "title": "イビデンがAI半導体部品で2兆円投資構想（岐阜県に4工場新設）、半導体巡る米中競争と信用リスクも交錯", "summary": "半導体パッケージ基板世界最大手のイビデンは11月30日、AI・データセンター向け高性能ICパッケージ基板の需要急増に対応するため、2030年以降に岐阜県内で新たに4つの工場棟を新設し、総額2兆円規模の建設投資を行う構想を明らかにした。米エヌビディアやインテルを主要顧客に持つ日本企業の超大型投資である一方、同日のマーケットではエヌビディアの進退騒動や台湾サーバー大手の中国への不正輸出疑惑、さらには韓国当局によるAI株急落への1.3兆円市場安定化基金の動員など、AI半導体バブルの光と影が交錯している。", "deep_analysis": [{"heading": "「前工程」から「後工程（パッケージング）」への技術覇権シフト", "text": "半導体産業ではこれまで回路線幅を微細化する「前工程（TSMCやASMLが主役）」が注目されてきたが、物理的な微細化の限界（ムーアの法則の鈍化）に伴い、複数のチップを1つの基板上に高密度に実装する「後工程（パッケージ基板・先端実装）」がAI半導体の性能を左右する最大のボトルネックになっている。イビデンが世界シェア5割以上を握る高性能パッケージ基板に2兆円を投じるのは、「日本の素材・部品メーカーがAIサプライチェーンの急所（チョークポイント）を押さえ続けるための巨額の参入障壁構築」である。"}, {"heading": "「2兆円投資」の財務リスクと投資回収のタイムラグ", "text": "イビデンの時価総額や年間営業キャッシュフローと比較して「2兆円（2030年以降）」という投資規模は極めて巨大である。工場建設から稼働・減価償却の開始まで数年を要するため、仮に2030年時点でAIデータセンター投資が過剰設備（バブル崩壊）に陥っていた場合、巨額の減損損失や社債利回り上昇（NVIDIAの信用リスク報道と同様）によって財務が一気に毀損する「投資サイクルの罠（シリコンサイクル）」を孕んでいる。"}, {"heading": "米中デカップリング（経済安全保障）と産業立地インフラの限界", "text": "台湾サーバー大手によるエヌビディア製AI半導体の中国不正輸出疑惑が報じられる中、米国顧客は中国・台湾リスクを避けて「日本国内（岐阜県など）」での安定生産を強く求めている。しかし、岐阜県内に4棟もの巨大半導体工場を建てるには、莫大な「工業用水」と「特別高圧電力（脱炭素電源）」、さらには「建設作業員と半導体エンジニア」の確保が不可欠であり、地域のインフラ容量との戦いが始まる。"}], "connections": [{"title": "TSMCの熊本県菊陽町進出とラピダスの北海道千歳市進出（国内半導体投資）", "law": "【共通の法則】技術革新の急所を握る企業は、ライバルを突き放すために巨額の先行投資（規模の経済）を迫られるが、投資の懐妊期間が長いほど、需要サイクルの反転や技術標準の変化による『過剰投資（減損）リスク』が指数関数的に増大する。", "detail": "経済安全保障と巨額の政府補助金（半導体支援法）を背景に、地方圏に数兆円規模の先端半導体工場が建設され、周辺の地価高騰、水・電力インフラの逼迫、人材引き抜きを引き起こした事例。"}, {"title": "2000年代の日本の液晶・プラズマパネルメーカー（シャープ等）の巨額設備投資と過剰投資破綻（産業史）", "law": "【共通の法則】一世代前の技術優位性を過信して国内に巨額の専用工場を建てると、技術標準のパラダイムシフト（液晶から有機ELへ、樹脂からガラスへ）が起きた瞬間に巨額の減損損失を被る。", "detail": "技術的優位性を背景に数千億円〜1兆円規模の国内巨大工場投資（堺工場など）に踏み切ったものの、その後の技術転換と韓国・台湾勢の追い上げによる価格暴落で巨額の減損損失を計上し、経営危機に陥った事例。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "イビデンが2030年以降に向けて2兆円規模の工場投資構想を打ち出す経営上の合理的な狙いと、エヌビディアなど特定顧客への依存度が高いことによる事業リスクを250字以内で論じなさい。", "answer": "AI半導体の高性能化に伴い、回路の微細化から複数チップを繋ぐパッケージ基板へと技術競争の主戦場が移る中、巨額の先行投資によって生産能力と微細加工技術で他社を圧倒し、事実上の独占（チョークポイント支配）を固める合理的な狙いがある。一方で、売上の大半をエヌビディアなど米国メガテック数社に依存しているため、顧客のAI投資減速や独自内製化への切り替え、あるいは次世代ガラス基板などへの技術転換が起きた場合、巨額の設備が稼働率低下と減損に直面するリスクがある。（247字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "岐阜県大垣市などの工場立地地域の住民にとって、2兆円規模の工場新設は雇用創出や税収増をもたらす一方、生活環境や地域社会にどのような懸念や負担をもたらすか。250字以内で説明しなさい。", "answer": "工場建設期間中の大型ダンプカーの往来による交通渋滞や騒音、稼働後の24時間操業に伴う周辺道路の混雑など、生活環境への負荷が増大する。また、半導体製造には大量のクリーンな工業用水と電力を使用するため、地域の地下水脈への影響や排水による水質汚染（PFAS等の化学物質管理）に対する住民の不安が高まる。さらに、工場建設作業員や転勤者の流入によって地域の賃貸住宅や商業施設が逼迫し、家賃や物価が上昇して既存住民の生活を圧迫する懸念もある。（244字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "岐阜県内での4棟の巨大工場建設と稼働は、一見無関係な「東海地方の中小製造業（自動車部品など）の採用市場」や「中部電力の送配電網・再エネ調達」にどのような影響を及ぼすか。250字以内で述べなさい。", "answer": "東海地方は自動車産業が集積しており、EVシフトで苦戦する中小自動車部品メーカーから、好業績で高い賃金を提示できる半導体工場へと優秀な技術者や現場作業員が大量に引き抜かれ、地域の中小企業の深刻な人手不足（賃上げ倒産）を誘発する。また、中部電力にとっては、巨大工場の24時間稼働に伴う莫大な特別高圧電力需要に対応するため、基幹送電線の増強や変電所新設、さらには顧客が求める「脱炭素電源（再エネ・原発）」の安定供給という重いインフラ投資負担が生じる。（248字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：AI半導体の世界的な需要拡大と経済安全保障の要請を受け、日本国内で数兆円規模の先端工場投資が相次いでいる。しかし、AI投資の過熱感に対する市場の警戒（信用リスクや株価変動）や、電力・水・建設人材といった物理的制約も顕在化している。一企業の巨額投資を地域の持続的な発展と日本の産業競争力強化につなげるため、企業・自治体・国はそれぞれどのようなリスク管理とインフラ整備を行うべきか、800字以内で論じなさい。", "answer": "イビデンによる2兆円規模の工場投資構想は、日本の素材・部品産業がAI時代のグローバルサプライチェーンにおいて不可欠な「急所」を握り続けるための歴史的な決断である。しかし、過去に日本の電機産業が巨額の国内設備投資の末に需要反転で巨額損失を抱えた教訓を踏まえれば、官民が一体となって財務リスクと地域インフラの制約をコントロールする仕組みが不可欠である。\n第一に、企業側による投資の段階的執行（フェーズ分け）と顧客とのリスク分担である。2兆円を一括で投じるのではなく、市場の需要動向やAI投資の収益化を見極めながら工場棟ごとの着工時期を柔軟に調整すべきである。同時に、特定顧客への専用ライン構築にあたっては、長期購入契約（テイク・オア・ペイ）や顧客側からの前受金・共同出資を引き出すことで、シリコンサイクル反転時の減損リスクを分散させる必要がある。\n第二に、国による「補助金とインフラ整備のパッケージ支援」である。経済安全保障の観点から国内生産拠点を確保する以上、国は単なる建設費補助にとどまらず、特別高圧電力の系統連系増強、工業用水の循環利用設備、さらには技術者育成のための高専・大学との連携プログラムを一体で支援すべきである。\n第三に、自治体と企業による地域共生モデルの構築である。地下水保全協定の締結や環境データのリアルタイム公開によって住民の不安を払拭するとともに、地元の中小企業や教育機関と連携したサプライチェーンの裾野拡大を図ることで、一企業の巨大投資を地域全体の持続的な賃上げと活性化へと波及させることが求められる。技術的優位性に慢心せず、徹底したリスク管理とインフラ調和を図ることが成功の鍵となる。（795字）"}, "keywords": ["チョークポイント", "シリコンサイクル", "減損リスク", "後工程（パッケージング）", "テイク・オア・ペイ"], "deep_point": {"title": "「次世代ガラスコア基板」への技術転換リスクと、2030年時点の競争環境", "example": "「パッケージ基板の素材を従来の樹脂から『ガラス』へ置き換える次世代技術の開発をインテルや韓国サムスン電機、日本の印刷大手（DNP・TOPPAN）が急いでいる。2030年以降に稼働する新工場が、樹脂基板の延長線上の設備なのか、ガラス基板へ柔軟に転換できる設計になっているかが、2兆円投資の成否を分ける最大の技術的論点となる。」"}}, "journalism": {"prep": ["ICパッケージ基板の役割（チップとマザーボードを繋ぐ回路板）とTSMCのCoWoS（先端パッケージング技術）", "経済産業省の「特定半導体生産施設整備等助成金（半導体支援法）」の枠組み", "大垣市・岐阜県の工業用水・電力インフラ状況と自動車部品産業の集積度"], "policy": "ターゲット読者は経済・産業界関係者、投資家、東海地方の住民・自治体・取引先企業。「2兆円」というインパクトのある数字の裏にある、資金調達の現実性（社債・増資・補助金の割合）と、AI投資の減速リスクに対する安全弁（着工判断の柔軟性）を冷静に検証する。", "ortho_questions": [{"q": "総額2兆円の投資資金は、営業キャッシュフロー、社債発行、金融機関からの借入、そして国の経済安全保障補助金のどのような割合で調達する計画か", "intent": "【意図】財務健全性（D/Eレシオ）を損なわずに2兆円を捻出できるかの実現性確認"}, {"q": "4つの工場棟の建設スケジュールは、需要の変動に応じて着工時期や投資額を後ろ倒し・縮小できる柔軟な設計になっているか", "intent": "【意図】AIバブル崩壊時の『高値づかみ・減損リスク』への備えを聞くため"}], "deep_questions": [{"q": "【半導体アナリスト・競合素材メーカーへの質問】2030年以降に量産が本格化する次世代AI半導体では、樹脂製パッケージ基板から『ガラスコア基板』への技術シフトが進むと見られています。イビデンの2兆円新工場は、この技術転換に対応できる仕様になっているのでしょうか？", "intent": "【他社記者の意図】巨額投資が『一世代前の技術の過剰設備』になるリスクを技術面から突くため"}, {"q": "【岐阜県・大垣市の企業誘致課・インフラ担当者への質問】4棟もの巨大工場が稼働する際、必要な特別高圧電力の送電容量と工業用水の確保の目処は立っていますか。また、建設ラッシュに伴う地元建設業者の人手不足や公共工事の遅れにどう対応しますか？", "intent": "【他社記者の意図】熊本TSMCや北海道ラピダスで起きた『地域インフラのパンク』が岐阜でも再発しないかを検証するため"}]}}, {"rank": 9, "category": "外交・国際関係・インバウンド", "title": "中国の薛剣・駐大阪総領事が任期満了で帰国、「首斬る」投稿で日中対立・関西空港の純利益23%減に波及", "summary": "高市早苗首相の台湾有事に関する国会答弁に対し、X（旧ツイッター）で「汚い首は斬ってやるしかない」と投稿して外交問題となっていた中国の薛剣（せつ・けん）駐大阪総領事が11月30日、任期満了に伴い離任・帰国した。この一連の日中対立と中国側による日本への渡航自粛要請の余波は実体経済にも直撃しており、同日発表された関西エアポートの中間決算では純利益が前年同期比23%減と大幅減益を記録。毎日新聞の世論調査でも日中関係を「改善すべきだ」（45%）が「必要ない」を上回るなど、政治の対立と経済・民意のねじれが鮮明になっている。", "deep_analysis": [{"heading": "「戦狼外交」の象徴的離任と、中国側の絶妙な幕引き計算", "text": "駐大阪総領事による「首を斬る」という過激なSNS投稿は、ウィーン条約上の外交官の品位や内政不干渉原則を逸脱する「戦狼外交」の典型であった。日本政府がペルソナ・ノン・グラータ（好ましからざる人物）として国外退去処分に踏み切れば日中関係は決定的な断絶に陥っていたが、中国側は「任期満了による通常の帰国」という形式をとることで、日本側に屈服した印象（メンツの喪失）を与えずに問題人物を現場から撤収させ、対話再開の余地を残す計算を働かせた。"}, {"heading": "「政治的対立」のコストを支払わされる「関西経済圏（インバウンド）」の非対称性", "text": "高市首相の対中強硬姿勢（台湾有事答弁）は国内の保守層から一定の支持を得る一方、その報復としての中国政府の渡航自粛要請は、中国路線の比率が極めて高い関西国際空港（関西エアポート純利益23%減）や大阪・京都の観光・小売業にピンポイントで経済的打撃を与えている。東京（永田町）の政治的パフォーマンスのコストを、関西の地域経済が一方的に負担させられる「地域間・産業間の利害の非対称性」が存在する。"}, {"heading": "日経調査「対中外交評価せず48%」と毎日調査「改善すべき45%」が示す現実主義的民意", "text": "世論調査で国民の多くが対中関係の悪化を懸念し改善を求めているのは、中国への親近感からではなく、「外交の過激な応酬によって貿易・観光・サプライチェーン（レアアースや部品調達）が止まることへの生活防衛的な警戒感」である。政治家の勇ましい言葉と、経済的相互依存の現実とのギャップが支持率低下（第5位ニュース）の一因となっている。"}], "connections": [{"title": "2012年の尖閣諸島国有化に伴う反日デモ・レアアース輸出制限・日本車不買運動（日中外交史）", "law": "【共通の法則】経済的相互依存が深い二国間において、外交官や政治家が国内向けの強硬なレトリック（戦狼外交・タカ派答弁）を用いると、その報復コストは常にインバウンドや輸出入を担う特定の地域・産業に集中的に転嫁される。", "detail": "領土問題を巡る政治的対立が、中国政府による団体旅行禁止や日系企業への不買運動・サプライチェーン寸断へと発展し、日本の観光・製造業に巨額の損失を与えた事例。"}, {"title": "徳島県の「韓国定期便運休と公費2.4億円投入の効果検証」（同日のiJAMP報道）", "law": "【共通の法則】特定の隣国からのインバウンド需要に依存した地域観光・航空インフラは、外交摩擦や相手国の政策変更ひとつで突然収益源を断たれる構造的脆弱性を持つ。", "detail": "地方空港や自治体がインバウンド誘致に多額の公費やインフラ投資を行っても、外交関係の悪化や航空会社の採算判断ひとつで路線が運休・減便となり、地域経済が脆く崩れる構造。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "日中関係の悪化と中国からの訪日客減少（関西エアポート純利益23%減）を受け、関西の空港運営会社・観光業・百貨店業界は、経営リスクを分散させるためにどのようなビジネスモデルの転換を迫られるか。250字以内で論じなさい。", "answer": "中国市場への過度な依存（チャイナリスク）が経営の致命傷になることを受け、関西エアポートや観光・小売業界は、東南アジア、欧米豪、インドなどからのインバウンド路線・顧客層の多角化（脱・中国依存）を急ぐ必要がある。また、単なる「爆買い」による物販収益モデルから、富裕層向けの体験型観光や国際会議（MICE）誘致による高付加価値化へと転換し、旅客数が減少しても一人当たり消費単価の引き上げで利益を確保する収益構造への再構築を迫られる。（246字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "大阪・京都などの観光都市の住民にとって、中国人観光客の減少は経済面でのマイナスをもたらす一方、日常生活においてはどのようなメリット（オーバーツーリズムの緩和）をもたらすか。両面から250字以内で説明しなさい。", "answer": "観光関連の雇用減少や地域経済の冷え込みというマイナス面がある一方、住民の日常生活においては、バスや電車の極端な混雑（観光公害）、ごみ散乱やマナー違反によるストレス、さらにはホテル開発ラッシュによる地価・家賃の高騰といったオーバーツーリズム（観光公害）が緩和されるメリットがある。結果として、静かな住環境や地域コミュニティの平穏が戻り、日本人国内観光客が再び訪れやすくなるという肯定的な受け止めも住民の間には存在する。（243字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "日中間の外交摩擦と総領事帰国問題は、一見無関係な「日本のレアアース・半導体材料調達（製造業）」や「大宮盆栽村・地方温泉地などの欧米豪向け観光戦略」にどのような影響を及ぼすか。250字以内で述べなさい。", "answer": "日本の製造業にとっては、中国の対抗措置が観光から経済安保分野へ拡大し、EVや半導体に不可欠なレアアース・黒鉛などの輸出規制や通関遅延が発動されるリスクが高まるため、調達先の多角化と在庫積み増しコストが発生する。一方、埼玉・大宮の盆栽村や地方の伝統工芸・温泉地などでは、中国依存の団体客ではなく、日本文化に深い敬意を持ち滞在期間が長い欧米豪の個人富裕層をターゲットにしたプロモーション戦略の優位性が改めて証明される形となる。（248字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：台湾海峡の安全保障や外交官の不適切言動など、国家の主権や尊厳に関わる問題に対して毅然とした姿勢を示すことは主権国家として当然である。しかし、過度な対立の激化はインバウンドの急減やサプライチェーンの寸断を通じて国民生活と地域経済を直撃する。「安全保障・外交上の原則の堅持」と「経済的実利・地域経済の安定」という二律背反の課題をどう両立させるべきか、政経分離の限界を踏まえて800字以内で論じなさい。", "answer": "中国の駐大阪総領事の過激なSNS投稿を巡る一連の摩擦と、それに伴う訪日中国人の減少は、現代の国際関係において「政治と経済を完全に切り離す（政経分離）」ことがいかに困難であるかを如実に示している。権威主義国家である中国にとって、貿易や観光客の送り出しは純粋な民間経済活動ではなく、相手国に政治的譲歩を迫るための「外交的武器（エコノミック・ステートクラフト）」そのものだからである。\nしたがって、日本が安全保障上の原則を堅持しつつ経済的打撃を最小化するためには、単なる「対話の呼びかけ」ではなく、戦略的なリスク管理と外交技術の高度化が不可欠である。\n第一に、経済・観光・サプライチェーンの「戦略的多角化（デリスキング）」である。特定国への依存度が3割を超えれば、外交摩擦が起きた際に経済が人質に取られる。政府と企業は、インバウンド誘致における欧米豪・東南アジア比率の引き上げや、重要鉱物・部品の調達先の分散を官民ファンドや税制優遇によって強力に後押しし、報復への耐性を高めるべきである。\n第二に、外交プロトコル（儀礼）と危機管理の徹底である。今回の総領事帰国のように、相手のメンツを潰して全面対決に持ち込むのではなく、水面下の外交ルートで「任期満了」などの形で実質的な問題解決を図る冷徹な外交技術が求められる。同時に、政府首脳は国会答弁等において、安全保障上の抑止力は維持しつつも、不必要な挑発的言辞を避ける慎重さを持つべきである。\n第三に、地方自治体や民間レベルの重層的な交流の維持である。政府間関係が冷え込んだ時こそ、日韓議連の合同総会や文化・芸術・環境分野での実務的な協力を継続し、対立が偶発的な軍事衝突や完全な経済断絶へエスカレートするのを防ぐ安全弁として機能させることが重要である。（796字）"}, "keywords": ["戦狼外交", "政経分離", "オーバーツーリズム", "デリスキング", "ペルソナ・ノン・グラータ"], "deep_point": {"title": "外交官の「ペルソナ・ノン・グラータ（好ましからざる人物）」通告のハードルと、経済報復の非対称性", "example": "「政府が駐大阪総領事を国外退去処分にしなかった背景には、中国側が報復として在上海・在広州の日本総領事の追放や、現地駐在の邦人ビジネスパーソンの不当拘束（反スパイ法適用）に踏み切るリスクへの高度な政治的判断がある。強硬論を唱えるのは容易だが、現地に数万人の邦人と数千社の進出企業を抱える日本にとって、全面的な外交断絶は現実的な選択肢になり得ない。」"}}, "journalism": {"prep": ["外交関係に関するウィーン条約・領事関係に関するウィーン条約（ペルソナ・ノン・グラータの規定）", "関西国際空港の旅客数内訳（中国路線の構成比とコロナ前比較）", "中国政府の「反スパイ法」と対日渡航注意喚起の履歴"], "policy": "ターゲット読者は外交・国際情勢に関心を持つ層、関西圏のビジネスパーソン・観光業者、中国進出企業の関係者。総領事帰国を「一件落着」と見るのではなく、関西空港の減益に表れた「日本の地域経済のチャイナリスク」と、今後の日中首脳・外相間の関係修復のハードルを構造的に報じる。", "ortho_questions": [{"q": "外務省として、今回の総領事の帰国は中国側との水面下の協議による事実上の更迭（交代）と受け止めているか。後任の総領事のアグレマン（承認）手続きはどうなっているか", "intent": "【意図】外交上の決着がついたのか、ポスト空席のまま報復が続くのかの確認"}, {"q": "関西エアポートの純利益23%減について、中国路線の減便・搭乗率低下による航空系収入の減少と、免税店売上（非航空系収入）の減少のどちらがより大きく響いているか", "intent": "【意図】インバウンド減の収益構造へのインパクトの定量化"}], "deep_questions": [{"q": "【関西の老舗百貨店・ホテル経営幹部への質問】中国客の減少を受けて欧米豪や東南アジア客の取り込みを急いでいますが、免税売上の単価や購買品目（高級時計・化粧品から体験・飲食へ）の違いをどう埋めていますか。また、春節（旧正月）に向けた予約状況に回復の兆しはありますか？", "intent": "【他社記者の意図】『脱・中国爆買い』の現場のリアルな苦戦と転換の成否を掴むため"}, {"q": "【中国ビジネスに詳しい商社・メーカーの経済安保担当への質問】総領事帰国で外交問題が一区切りついたとしても、高市首相の台湾有事答弁に対する中国側の警戒感は解けていません。現地駐在員の安全確保や、レアアース・部品の通関手続きに実務上の嫌がらせ（遅延）は発生していませんか？", "intent": "【他社記者の意図】観光だけでなく製造業のサプライチェーンに水面下の報復が及んでいないかを検証するため"}]}}, {"rank": 10, "category": "農業政策・食料安全保障・地域", "title": "新潟県の2027年産米生産目標が過去最大の下げ幅、インフレ下の農業政策と食料安全保障の転換点", "summary": "新潟県は11月30日、2027年産米の生産目標（目安）について、過去最大の下げ幅とする方針を固めた。近年の米価高騰（令和の米騒動後の価格高止まり）を受けて全国的に作付けが拡大し、一転して需給の緩和（在庫過剰による米価暴落リスク）が懸念される中、日本最大の米どころである新潟県が大幅な減産（作付け抑制）に踏み切った形だ。同日、日経報道では「基本徹底で『稼げる稲作』 千葉の農家、1人経営で手取り月50万円」と報じられており、国の減反・生産調整に頼る従来型稲作と、規模拡大・効率化で自立する企業的農業の二極化が鮮明になっている。", "deep_analysis": [{"heading": "「高値→増産→暴落→大幅減産」という農業特有のコブウェブ（クモの巣）定理", "text": "2024〜2025年の米不足と米価急騰を受け、全国の農家が「米を作れば儲かる」と判断して一斉に作付けを増やした結果、収穫期には供給過剰となり在庫が積み上がる（コブウェブ現象）。米は主食であり需要の価格弾力性が極めて低いため、供給が数％過剰になるだけで卸売価格が暴落する特性がある。新潟県が「過去最大の下げ幅」を打ち出したのは、ブランド米「コシヒカリ」の価格崩壊を防ぐための防衛的なカルテル的調整（生産目安の引き下げ）である。"}, {"heading": "「国の減反廃止（2018年）」後の事実上の生産調整の矛盾", "text": "政府は2018年産から国による一律の生産数量目標の配分（いわゆる減反政策）を廃止し、農家の自主的判断に委ねるとした。しかし実態は、都道府県やJA（農協）が「生産目安」を提示し、水田活用の直接支払交付金（転作補助金）をテコに実質的な減産を誘導し続けている。今回の新潟県の決定は、市場原理に任せた場合の「価格乱高下」に耐えられない零細兼業農家を保護するために、行政とJAが再び強い需給調整に動かざるを得ない構造的矛盾を示している。"}, {"heading": "「輸出・加工用米への転換」と「高齢農家の離農（農地集約）」の分水嶺", "text": "単に主食用米の生産目標を下げるだけでは、水田が耕作放棄地化するだけである。生き残る道は、千葉の「1人経営で手取り月50万円」の事例のように、離農する高齢農家の農地を大規模経営体に集約して生産コスト（60kgあたりの生産費）を劇的に下げ、国内の価格変動に左右されない「海外輸出（日本食ブーム）」や「業務用・加工用米」へ販路を広げることにある。"}], "connections": [{"title": "1970年代からの「減反政策（生産調整）」と食糧管理制度の崩壊（戦後農業史）", "law": "【共通の法則】需要の価格弾力性が低い生活必需品・一次産品は、わずかな需給ギャップが極端な価格暴騰・暴落を引き起こすため、生産者や行政は市場原理に委ねることができず、常に人為的な供給制限（減産調整）の誘惑に駆られる。", "detail": "戦後の食糧難解消後に米の過剰生産が常態化し、政府が巨額の財政負担（食管赤字）に耐えかねて減反政策を導入した結果、日本の稲作の規模拡大と国際競争力が長期にわたり停滞した歴史的経緯。"}, {"title": "OPECプラスによる「原油の協調減産」とシェールオイルの増産ジレンマ（国際資源経済）", "law": "【共通の法則】カルテル的な協調減産で価格を高値維持しようとすると、外部の低コスト生産者（他産地・大規模農家・外国産）に市場シェアを奪われ、長期的には自らの首を絞める結果になる。", "detail": "原油価格が高騰すると非OPEC諸国（米国シェール企業）が増産して価格が下落するため、OPECプラスがシェア低下を覚悟で大幅な協調減産を強いられるという、一次産品（コモディティ）特有の価格維持メカニズム。"}], "essay": {"sub_questions": [{"label": "小問1（企業・業界団体の視点｜250字想定）", "prompt": "新潟県による2027年産米の過去最大の生産目標引き下げは、同県の「JA（農協）グループ」と、米を仕入れる「外食・中食・パックご飯メーカー」にそれぞれどのような相反する影響を及ぼすか。250字以内で論じなさい。", "answer": "JAグループにとっては、県産コシヒカリの供給量を絞り込むことで卸売価格の高値安定を維持し、組合員農家の手取り収入とJAの販売手数料収入を守るメリットがある。一方、米を大量に仕入れる外食・中食・パックご飯メーカーにとっては、ようやく米価が下がる期待が高まっていた矢先に産地側が人為的な減産に踏み切ることで、原料調達コストの高止まりが長期化し、商品価格への転嫁や収益圧迫が続くという強いマイナス影響を受ける。（247字）"}, {"label": "小問2（住民・当事者の視点｜250字想定）", "prompt": "生産目標の大幅引き下げに伴い、地域の中小・兼業農家と、農地を集約して規模拡大を進める大規模担い手農家では、今後の経営判断にどのような違いが生じるか。250字以内で説明しなさい。", "answer": "後継者がおらず機械の更新余力もない高齢の兼業農家は、米価の下落リスクと減産要請を機に稲作からの撤退（離農）を決断し、農地を貸し出す動きを加速させる。対照的に、規模拡大を進める大規模担い手農家は、離農者の農地を積極的に引き受けてスケールメリット（1俵あたりの生産コスト削減）を追求し、主食用米の枠にとらわれず輸出用米や加工用米、高収益な園芸作物へと作付けを多角化して収益を確保する戦略をとる。（245字）"}, {"label": "小問3（一見無関係な第三者・他業界の視点｜250字想定）", "prompt": "主食用米の作付け減少と転作（麦・大豆・飼料用米など）の推進は、一見無関係な「農業機械メーカー（クボタ・ヤンマー等）」や「国の財政（農林水産予算）」にどのような影響を及ぼすか。250字以内で述べなさい。", "answer": "農業機械メーカーにとっては、兼業農家の離農により従来の小型・汎用トラクターやコンバインの国内販売台数が減少する一方、大規模法人向けの大型・自動運転（スマート農業）農機や畑作用機械への買い替え需要が拡大する構造変化が起きる。また、国の財政にとっては、主食用米から麦・大豆・飼料用米へ転作させるための「水田活用の直接支払交付金」の財政負担が膨張し、限られた農水予算が構造改革ではなく現状維持の補助金に消費される問題が生じる。（246字）"}], "main_question": {"prompt": "本問（総合設問｜800字想定）：国内の人口減少と食生活の多様化により主食用米の需要が毎年約10万トンずつ減少する中、米価の暴落を防ぐための「減産（生産調整）」を続ければ、水田の荒廃と食料自給率のさらなる低下を招く。一方で、生産調整を完全に撤廃して市場競争に委ねれば、多くの零細農家が倒産し地方の農村コミュニティが崩壊する。「食料安全保障の確保（国内生産力の維持）」と「農家の所得向上・産業としての自立」を両立させるための令和の米政策のあり方について800字以内で論じなさい。", "answer": "新潟県による2027年産米の過去最大の生産目標引き下げは、日本の稲作が「国内の縮小する胃袋に合わせて生産を縮める（縮小均衡）」か、「コストを下げて海外や新市場へ打って出る（拡大均衡）」かの歴史的な岐路に立っていることを示している。食料安全保障の維持と農家の所得向上を両立させるためには、価格維持を目的とした後ろ向きの減産政策から脱却し、産業としての構造転換を断行すべきである。\n第一に、農地集約とスマート農業による徹底した生産コストの削減である。離農する高齢農家の農地を農地中間管理機構（農地バンク）を通じて意欲ある大規模経営体や法人へ集約し、区画の大型化（大区画圃場整備）と自動運転農機・ドローン散布の導入を補助金で集中的に支援すべきである。これにより、米価が下がっても十分に利益が出る強靭なコスト構造を構築できる。\n第二に、主食用米の「輸出産業化」と用途の多角化である。国内需要が減り続ける以上、水田の生産力（潜在的な食料供給能力）を維持するには、海外の日本食市場や米粉・加工用米への販路拡大が不可欠である。平時は輸出や加工用として生産・販売し、国内で不作や輸入途絶などの食料危機が起きた際には即座に国内の主食用へ振り向ける「平時輸出・有事国内供給」の仕組みこそが、財政負担を抑えた真の食料安全保障となる。\n第三に、価格支持（減産）から「所得補償（直接支払い）」への政策転換である。消費者に高値を押し付ける生産調整ではなく、環境保全型農業や条件不利地域の農地維持に取り組む担い手に対して直接所得を補填する日本型直接支払制度を拡充し、自由な市場価格形成と農家の経営安定を両立させることが求められる。（796字）"}, "keywords": ["コブウェブ定理", "農地集約", "食料安全保障", "減反政策", "農地バンク"], "deep_point": {"title": "「備蓄米（政府備蓄米）の運用ルール」と、産地・JAの需給調整の衝突", "example": "「政府は2025年の米価高騰時に備蓄米の放出基準を柔軟化したが、産地側が価格維持のために大幅な減産（生産目標引き下げ）を行う一方で、国が価格抑制のために備蓄米を放出すれば、国の政策と産地の行動が真っ向から衝突する。生産調整を廃止し、市場価格の変動を許容したうえで備蓄米を純粋な凶作対策に限定する整合的なルール再編が急務である。」"}}, "journalism": {"prep": ["農林水産省「米の需給及び価格の推移（相対取引価格・民間在庫量）」", "新潟県農業再生協議会の「生産目安」算定根拠と水田活用の直接支払交付金（戦略作物助成）の仕組み", "米の1人あたり年間消費量の推移（ピーク時の半分以下である約50kg）"], "policy": "ターゲット読者は消費者全般（スーパーで米を買う層）、農業関係者、食品・外食業界、地方自治体。「せっかく米の値段が下がりそうだったのに、なぜ最大の産地・新潟が減産するのか？」という消費者の疑問に答えつつ、米価高止まりの背景にある農家のコスト増と、輸出・大規模化へ挑む次世代農家の動きを対比させて描く。", "ortho_questions": [{"q": "2027年産米の生産目標を過去最大の下げ幅とした具体的なトン数と前年比減少率はいくらか。また、県内各地の農業再生協議会やJAはこの大幅な減産目安を受け入れられる見通しか", "intent": "【意図】県が示した目標が現場の作付け削減にどこまで実効性を持つかの確認"}, {"q": "生産目標を引き下げた分の水田は、飼料用米、大豆、園芸作物、あるいは輸出用米のどれに転換させる計画か。転作に伴う農家の手取り減少をどう補填するのか", "intent": "【意図】単なる減産ではなく、代替作物の収益性と補助金の裏付けを確認するため"}], "deep_questions": [{"q": "【新潟県内の大規模米農家・農業法人の代表への質問】県やJAは価格維持のために減産を求めていますが、規模拡大とスマート農業で生産コストを下げている大規模農家にとっては、むしろ増産してシェアを奪い、海外輸出へ回す方が合理的ではありませんか。生産目安の枠組みに縛られることに矛盾を感じませんか？", "intent": "【他社記者の意図】『護送船団方式の減産』と『企業的農家の成長意欲』の衝突を浮き彫りにするため"}, {"q": "【大手スーパー・外食チェーンの米穀仕入れ担当者への質問】2025〜2026年の米価高騰で消費者の『米離れ（パンや麺類へのシフト）』が起きましたが、新潟県の大幅減産によって2027年以降も高値圏が続いた場合、海外産米（カルローズ等）の輸入拡大やメニューの価格改定に踏み切らざるを得ませんか？", "intent": "【他社記者の意図】国内産地の減産が、結果として外国産米の流入と国産シェア低下を招くパラドックスを突くため"}]}}];
+
+// ==========================================
+// 3. ストレージ・状態管理
+// ==========================================
+const DATASETS_STORAGE_KEY = "news_deck_datasets_v1";
+const PROGRESS_STORAGE_KEY = "news_deck_progress_v1";
+const ACTIVE_DATE_KEY = "news_deck_active_date_v1";
+const THEME_KEY = "news_study_theme_pref";
+const UNLOCK_SESSION_KEY = "news_deck_unlocked_v1";
+
+function safeGetItem(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v !== null ? v : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeSetItem(key, val) {
+  try {
+    localStorage.setItem(key, val);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function loadDatasets() {
+  let stored = {};
+  try {
+    stored = JSON.parse(safeGetItem(DATASETS_STORAGE_KEY, "{}"));
+  } catch (e) {
+    stored = {};
+  }
+  if (!stored || typeof stored !== "object" || Object.keys(stored).length === 0) {
+    stored = {};
+    stored[PRESET_DATE] = PRESET_DATA;
+    safeSetItem(DATASETS_STORAGE_KEY, JSON.stringify(stored));
+  }
+  return stored;
+}
+
+let allDatasets = loadDatasets();
+let allProgress = {};
+try {
+  allProgress = JSON.parse(safeGetItem(PROGRESS_STORAGE_KEY, "{}"));
+} catch (e) {
+  allProgress = {};
+}
+
+let availableDates = Object.keys(allDatasets).sort().reverse();
+let currentDate = safeGetItem(ACTIVE_DATE_KEY, availableDates[0] || PRESET_DATE);
+if (!allDatasets[currentDate]) {
+  currentDate = availableDates[0] || PRESET_DATE;
+}
+
+let currentRank = 1;
+let currentTab = "analysis";
+let allExpanded = false;
+
+// ==========================================
+// 4. SVGアイコン・キーワードハイライト定義
+// ==========================================
+const ICONS = {
+  search: '<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  link: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  pen: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  mic: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+  book: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  flame: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  key: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>',
+  bulb: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+  note: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>',
+  chevLeft: '<svg class="svg-icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevRight: '<svg class="svg-icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
+  pin: '<svg class="svg-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+};
+
+const GLOBAL_HIGHLIGHT_TERMS = [
+  "政策金利1.5%", "1.5%", "2.640%", "159円70銭", "159円台", "6万0070円",
+  "5年ルール", "125%ルール", "逆ざや", "4,000品目", "営業利益が42%減",
+  "サンクコスト", "アンカリング効果", "1,000円の壁", "10.0%減", "6万4,695戸",
+  "2024年問題", "改正建築基準法", "2031年春", "磁気きっぷ", "QRコード",
+  "teppay", "上限30万円", "上限2万円", "60日ルール", "安保3文書",
+  "1日平均55分", "約30分長く", "生存者バイアス", "フルコミッション",
+  "総額2兆円", "純利益が前年同期比23%減", "過去最大の下げ幅"
+];
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\]/g, "\$&");
+}
+
+function highlightKeywords(text, itemKeywords) {
+  if (!text) return "";
+  const kws = itemKeywords || [];
+  const combined = Array.from(new Set(kws.concat(GLOBAL_HIGHLIGHT_TERMS)))
+    .filter(function(w) { return w && w.length >= 2; })
+    .sort(function(a, b) { return b.length - a.length; });
+
+  if (combined.length === 0) return text;
+  const escaped = combined.map(escapeRegExp);
+  const regex = new RegExp("(" + escaped.join("|") + ")", "g");
+  return text.replace(regex, '<mark class="kw-hl">$1</mark>');
+}
+
+// ==========================================
+// 5. UI初期化・ロック・テーマ制御
+// ==========================================
+function applyUiConfig() {
+  document.title = UI_CONFIG.pageTitle;
+  document.getElementById("uiSiteTitle").textContent = UI_CONFIG.siteTitle;
+  document.getElementById("lockTitle").textContent = UI_CONFIG.siteTitle + " LOCKED";
+  document.getElementById("uiBtnData").textContent = UI_CONFIG.btnData;
+  document.getElementById("uiBtnList").textContent = UI_CONFIG.btnList;
+  document.getElementById("uiTabAnalysis").textContent = UI_CONFIG.tabAnalysis;
+  document.getElementById("uiTabConnect").textContent = UI_CONFIG.tabConnect;
+  document.getElementById("uiTabEssay").textContent = UI_CONFIG.tabEssay;
+  document.getElementById("uiTabJournalism").textContent = UI_CONFIG.tabJournalism;
+  updateDateBadge();
+  updateExpandBtnLabel();
+}
+
+function updateDateBadge() {
+  const parts = currentDate.split("-");
+  const shortDate = parts.length === 3 ? (parseInt(parts[1], 10) + "/" + parseInt(parts[2], 10)) : currentDate;
+  document.getElementById("uiDateBadge").textContent = shortDate;
+}
+
+function checkLock() {
+  if (!UI_CONFIG.passcode) return;
+  let unlocked = false;
+  try {
+    unlocked = sessionStorage.getItem(UNLOCK_SESSION_KEY) === "1";
+  } catch (e) {}
+  if (!unlocked) {
+    document.getElementById("lockOverlay").classList.add("show");
+  }
+}
+
+function unlockApp() {
+  const input = document.getElementById("lockInput").value;
+  if (input === UI_CONFIG.passcode) {
+    try {
+      sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
+    } catch (e) {}
+    document.getElementById("lockOverlay").classList.remove("show");
+    document.getElementById("lockError").textContent = "";
+  } else {
+    document.getElementById("lockError").textContent = "パスコードが一致しません";
+  }
+}
+
+function setTheme(themeName) {
+  if (themeName === "orange") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", themeName);
+  }
+  safeSetItem(THEME_KEY, themeName);
+  document.querySelectorAll(".theme-dot").forEach(function(dot) {
+    dot.classList.toggle("active", dot.dataset.themeBtn === themeName);
+  });
+}
+
+// ==========================================
+// 6. データ・進捗取得＆保存ヘルパー
+// ==========================================
+function getCurrentDataset() {
+  return allDatasets[currentDate] || PRESET_DATA;
+}
+
+function getItemState(rank) {
+  if (!allProgress[currentDate]) {
+    allProgress[currentDate] = {};
+  }
+  if (!allProgress[currentDate][rank]) {
+    allProgress[currentDate][rank] = { done: false, memo: "" };
+  }
+  return allProgress[currentDate][rank];
+}
+
+function saveAllProgress() {
+  safeSetItem(PROGRESS_STORAGE_KEY, JSON.stringify(allProgress));
+}
+
+function updateMemo(rank, val) {
+  const st = getItemState(rank);
+  st.memo = val;
+  saveAllProgress();
+  const statusEl = document.getElementById("saveStatus");
+  if (statusEl) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    statusEl.textContent = "自動保存済み (" + hh + ":" + mm + ")";
+  }
+}
+
+function toggleDone(rank, checked) {
+  const st = getItemState(rank);
+  st.done = checked;
+  saveAllProgress();
+  renderScroller();
+}
+
+// ==========================================
+// 7. 描画処理（スクローラー・メインコンテンツ）
+// ==========================================
+function renderScroller() {
+  const data = getCurrentDataset();
+  const scroller = document.getElementById("rankScroller");
+  scroller.innerHTML = data.map(function(item) {
+    const st = getItemState(item.rank);
+    const activeCls = item.rank === currentRank ? "active" : "";
+    const doneCls = st.done ? "done" : "";
+    return '<button class="rank-chip ' + activeCls + ' ' + doneCls + '" onclick="selectRank(' + item.rank + ')">' + item.rank + '位</button>';
+  }).join("");
+
+  const activeChip = scroller.querySelector(".rank-chip.active");
+  if (activeChip && activeChip.scrollIntoView) {
+    activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+}
+
+function selectRank(rank) {
+  const data = getCurrentDataset();
+  if (rank < 1 || rank > data.length) return;
+  currentRank = rank;
+  allExpanded = false;
+  updateExpandBtnLabel();
+  renderScroller();
+  renderContent();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  allExpanded = false;
+  updateExpandBtnLabel();
+  document.querySelectorAll(".tab-btn").forEach(function(btn) {
+    btn.classList.toggle("active", btn.dataset.tab === tab);
+  });
+  renderContent();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleDrawer(id, btn) {
+  const el = document.getElementById(id);
+  const isOpen = el.classList.toggle("show");
+  btn.classList.toggle("open", isOpen);
+  btn.querySelector(".arrow").textContent = isOpen ? "▲ 閉じる" : "▼ 開く";
+}
+
+function toggleAllDrawers() {
+  allExpanded = !allExpanded;
+  updateExpandBtnLabel();
+  document.querySelectorAll(".answer-drawer, .intent-drawer").forEach(function(el) {
+    el.classList.toggle("show", allExpanded);
+  });
+  document.querySelectorAll(".toggle-btn").forEach(function(btn) {
+    btn.classList.toggle("open", allExpanded);
+    const arrow = btn.querySelector(".arrow");
+    if (arrow) arrow.textContent = allExpanded ? "▲ 閉じる" : "▼ 開く";
+  });
+}
+
+function updateExpandBtnLabel() {
+  const label = document.getElementById("expandAllLabel");
+  if (label) {
+    label.textContent = allExpanded ? UI_CONFIG.btnExpandClose : UI_CONFIG.btnExpandOpen;
+  }
+}
+
+function renderContent() {
+  const data = getCurrentDataset();
+  let item = data.find(function(d) { return d.rank === currentRank; });
+  if (!item && data.length > 0) {
+    item = data[0];
+    currentRank = item.rank;
+  }
+  const st = getItemState(item.rank);
+  const main = document.getElementById("mainContent");
+  const kws = (item.essay && item.essay.keywords) ? item.essay.keywords : [];
+
+  let tabHtml = "";
+
+  if (currentTab === "analysis") {
+    tabHtml = '<div class="section-card">' +
+      '<h2 class="section-title">' + ICONS.search + ' <span>独学のための行間解説・構造分析</span></h2>' +
+      (item.deep_analysis || []).map(function(a) {
+        return '<div class="analysis-item">' +
+          '<h3 class="analysis-heading"><span class="analysis-bullet"></span><span>' + a.heading + '</span></h3>' +
+          '<p class="analysis-text">' + highlightKeywords(a.text, kws) + '</p>' +
+        '</div>';
+      }).join("") +
+    '</div>';
+  } else if (currentTab === "connect") {
+    tabHtml = '<div class="section-card">' +
+      '<h2 class="section-title">' + ICONS.link + ' <span>他テーマ・他業界への有機的コネクト</span></h2>' +
+      (item.connections || []).map(function(c) {
+        return '<div class="connect-box">' +
+          '<h3 class="connect-title">' + ICONS.pin + ' <span>' + c.title + '</span></h3>' +
+          '<div class="connect-law">' + highlightKeywords(c.law, kws) + '</div>' +
+          '<p class="connect-detail">' + highlightKeywords(c.detail, kws) + '</p>' +
+        '</div>';
+      }).join("") +
+    '</div>';
+  } else if (currentTab === "essay") {
+    const subQs = (item.essay && item.essay.sub_questions) ? item.essay.sub_questions : [];
+    const mainQ = (item.essay && item.essay.main_question) ? item.essay.main_question : { prompt: "", answer: "" };
+    const deepPt = (item.essay && item.essay.deep_point) ? item.essay.deep_point : { title: "", example: "" };
+
+    tabHtml = '<div class="section-card">' +
+      '<h2 class="section-title">' + ICONS.pen + ' <span>多視点・総合記述問題（小問＋本問）</span></h2>' +
+      subQs.map(function(sq, idx) {
+        return '<div class="essay-block">' +
+          '<div class="essay-label">' + sq.label + '</div>' +
+          '<p class="essay-prompt">' + sq.prompt + '</p>' +
+          '<button class="toggle-btn" onclick="toggleDrawer('sq_' + idx + '', this)">' +
+            '<span>お利口な模範解答を見る</span>' +
+            '<span class="arrow">▼ 開く</span>' +
+          '</button>' +
+          '<div class="answer-drawer" id="sq_' + idx + '">' + highlightKeywords(sq.answer, kws) + '</div>' +
+        '</div>';
+      }).join("") +
+      '<div class="essay-block main-essay">' +
+        '<div class="essay-label">総合設問（800字想定）</div>' +
+        '<p class="essay-prompt">' + mainQ.prompt + '</p>' +
+        '<button class="toggle-btn" onclick="toggleDrawer('main_q', this)">' +
+          '<span>本問の完全模範解答を見る</span>' +
+          '<span class="arrow">▼ 開く</span>' +
+        '</button>' +
+        '<div class="answer-drawer" id="main_q">' + highlightKeywords(mainQ.answer, kws) + '</div>' +
+      '</div>' +
+      '<h3 style="font-size:13px; font-weight:800; margin: 14px 0 6px; display:flex; align-items:center; gap:5px; color:var(--primary);">' +
+        ICONS.key + ' <span>必須キーワード</span>' +
+      '</h3>' +
+      '<div class="keyword-list">' +
+        kws.map(function(k) { return '<span class="kw-tag">' + k + '</span>'; }).join("") +
+      '</div>' +
+      '<div class="deep-point-box">' +
+        '<h4 class="deep-point-title">' + ICONS.bulb + ' <span>深掘り論点：' + deepPt.title + '</span></h4>' +
+        '<p class="deep-point-text">' + highlightKeywords(deepPt.example, kws) + '</p>' +
+      '</div>' +
+    '</div>';
+  } else if (currentTab === "journalism") {
+    const j = item.journalism || { prep: [], policy: "", ortho_questions: [], deep_questions: [] };
+    tabHtml = '<div class="section-card">' +
+      '<h2 class="section-title">' + ICONS.book + ' <span>事前勉強・記事化方針</span></h2>' +
+      '<h3 style="font-size:13px; font-weight:800; margin:0 0 6px;">事前勉強のチェック項目</h3>' +
+      '<ul class="prep-list">' +
+        (j.prep || []).map(function(p) { return '<li>' + highlightKeywords(p, kws) + '</li>'; }).join("") +
+      '</ul>' +
+      '<h3 style="font-size:13px; font-weight:800; margin:12px 0 6px;">記事化方針（ターゲットと着地点）</h3>' +
+      '<div class="policy-box">' + highlightKeywords(j.policy, kws) + '</div>' +
+    '</div>' +
+    '<div class="section-card">' +
+      '<h2 class="section-title">' + ICONS.mic + ' <span>オーソドックスな質問項目（5W1H・事実確認）</span></h2>' +
+      (j.ortho_questions || []).map(function(oq, idx) {
+        return '<div class="q-card">' +
+          '<p class="q-text">Q. ' + highlightKeywords(oq.q, kws) + '</p>' +
+          '<button class="toggle-btn" onclick="toggleDrawer('oq_' + idx + '', this)">' +
+            '<span>この質問の意図を見る</span>' +
+            '<span class="arrow">▼ 開く</span>' +
+          '</button>' +
+          '<div class="intent-drawer" id="oq_' + idx + '">' + oq.intent + '</div>' +
+        '</div>';
+      }).join("") +
+    '</div>' +
+    '<div class="section-card">' +
+      '<h2 class="section-title">' + ICONS.flame + ' <span>深掘り・他分野横断の質問（調査報道レベル）</span></h2>' +
+      (j.deep_questions || []).map(function(dq, idx) {
+        return '<div class="q-card deep">' +
+          '<p class="q-text">Q. ' + highlightKeywords(dq.q, kws) + '</p>' +
+          '<button class="toggle-btn" onclick="toggleDrawer('dq_' + idx + '', this)">' +
+            '<span>他社の記者がこの質問を投げる意図</span>' +
+            '<span class="arrow">▼ 開く</span>' +
+          '</button>' +
+          '<div class="intent-drawer" id="dq_' + idx + '">' + dq.intent + '</div>' +
+        '</div>';
+      }).join("") +
+    '</div>';
+  }
+
+  main.innerHTML =
+    '<div class="swipe-hint">' +
+      '<button class="swipe-nav-btn" onclick="selectRank(' + (item.rank - 1) + ')" ' + (item.rank === 1 ? "disabled" : "") + '>' +
+        ICONS.chevLeft + ' <span>前の順位</span>' +
+      '</button>' +
+      '<span>左右スワイプで順位切替（' + item.rank + ' / ' + data.length + '）</span>' +
+      '<button class="swipe-nav-btn" onclick="selectRank(' + (item.rank + 1) + ')" ' + (item.rank === data.length ? "disabled" : "") + '>' +
+        '<span>次の順位</span> ' + ICONS.chevRight +
+      '</button>' +
+    '</div>' +
+    '<div class="hero-card">' +
+      '<div class="hero-meta">' +
+        '<span class="rank-label">RANKING #' + item.rank + '</span>' +
+        '<span class="cat-badge">' + item.category + '</span>' +
+      '</div>' +
+      '<h1 class="hero-title">' + item.title + '</h1>' +
+      '<p class="hero-summary">' + highlightKeywords(item.summary, kws) + '</p>' +
+    '</div>' +
+    tabHtml +
+    '<div class="section-card">' +
+      '<h2 class="section-title">' + ICONS.note + ' <span>自分の1行メモ・日記のタネ</span></h2>' +
+      '<textarea class="memo-area" placeholder="5秒で浮かんだ雑な感想や、自分の仕事・生活との接点をメモ..." oninput="updateMemo(' + item.rank + ', this.value)">' + (st.memo || "") + '</textarea>' +
+      '<div class="memo-footer">' +
+        '<label class="check-label">' +
+          '<input type="checkbox" ' + (st.done ? "checked" : "") + ' onchange="toggleDone(' + item.rank + ', this.checked)">' +
+          '<span>このテーマの学習完了</span>' +
+        '</label>' +
+        '<span class="save-status" id="saveStatus">端末内に自動保存</span>' +
+      '</div>' +
+    '</div>';
+}
+
+// ==========================================
+// 8. 一覧モーダル & データ管理モーダル
+// ==========================================
+function openOverviewModal() {
+  const data = getCurrentDataset();
+  const list = document.getElementById("overviewList");
+  list.innerHTML = data.map(function(item) {
+    const st = getItemState(item.rank);
+    return '<div class="overview-item" onclick="selectRank(' + item.rank + '); closeOverviewModal();">' +
+      '<div class="overview-rank">' +
+        '<span>#' + item.rank + ' ｜ ' + item.category + '</span>' +
+        (st.done ? '<span class="overview-done-badge">完了</span>' : '') +
+      '</div>' +
+      '<div class="overview-title">' + item.title + '</div>' +
+    '</div>';
+  }).join("");
+  document.getElementById("overviewModal").classList.add("show");
+}
+
+function closeOverviewModal() {
+  document.getElementById("overviewModal").classList.remove("show");
+}
+
+function openDataModal() {
+  refreshDateSelect();
+  // 今日の日付（JST目安）を初期セット
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  document.getElementById("dmNewDate").value = yyyy + "-" + mm + "-" + dd;
+  document.getElementById("dmStatusMsg").textContent = "";
+  document.getElementById("dataModal").classList.add("show");
+}
+
+function closeDataModal() {
+  document.getElementById("dataModal").classList.remove("show");
+}
+
+function refreshDateSelect() {
+  const sel = document.getElementById("dmDateSelect");
+  availableDates = Object.keys(allDatasets).sort().reverse();
+  sel.innerHTML = availableDates.map(function(d) {
+    const count = Array.isArray(allDatasets[d]) ? allDatasets[d].length : 0;
+    const selected = d === currentDate ? "selected" : "";
+    return '<option value="' + d + '" ' + selected + '>' + d + '（' + count + '件）</option>';
+  }).join("");
+}
+
+function switchDataset(dateKey) {
+  if (!allDatasets[dateKey]) return;
+  currentDate = dateKey;
+  safeSetItem(ACTIVE_DATE_KEY, currentDate);
+  currentRank = 1;
+  allExpanded = false;
+  updateDateBadge();
+  updateExpandBtnLabel();
+  renderScroller();
+  renderContent();
+  document.getElementById("dmStatusMsg").textContent = dateKey + " のデータに切り替えました";
+}
+
+function deleteCurrentDataset() {
+  if (availableDates.length <= 1) {
+    document.getElementById("dmStatusMsg").textContent = "最後の1件は削除できません";
+    return;
+  }
+  if (!confirm(currentDate + " のニュースデータを削除しますか？")) return;
+  delete allDatasets[currentDate];
+  delete allProgress[currentDate];
+  safeSetItem(DATASETS_STORAGE_KEY, JSON.stringify(allDatasets));
+  saveAllProgress();
+  availableDates = Object.keys(allDatasets).sort().reverse();
+  currentDate = availableDates[0];
+  safeSetItem(ACTIVE_DATE_KEY, currentDate);
+  currentRank = 1;
+  refreshDateSelect();
+  updateDateBadge();
+  renderScroller();
+  renderContent();
+  document.getElementById("dmStatusMsg").textContent = "削除しました";
+}
+
+function savePastedJson() {
+  const dateVal = document.getElementById("dmNewDate").value.trim();
+  let raw = document.getElementById("dmJsonInput").value.trim();
+  const msgEl = document.getElementById("dmStatusMsg");
+
+  if (!dateVal) {
+    msgEl.textContent = "エラー: 保存日付を指定してください";
+    return;
+  }
+  if (!raw) {
+    msgEl.textContent = "エラー: JSONテキストが空です";
+    return;
+  }
+
+  // ```json ... ``` のマークダウンコードフェンスが混入していた場合は自動除去
+  raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      msgEl.textContent = "エラー: JSONは1件以上の配列 [...] である必要があります";
+      return;
+    }
+    allDatasets[dateVal] = parsed;
+    safeSetItem(DATASETS_STORAGE_KEY, JSON.stringify(allDatasets));
+    currentDate = dateVal;
+    safeSetItem(ACTIVE_DATE_KEY, currentDate);
+    currentRank = 1;
+    allExpanded = false;
+    refreshDateSelect();
+    updateDateBadge();
+    updateExpandBtnLabel();
+    renderScroller();
+    renderContent();
+    document.getElementById("dmJsonInput").value = "";
+    msgEl.textContent = "保存完了: " + dateVal + "（" + parsed.length + "件）を反映しました";
+  } catch (e) {
+    msgEl.textContent = "JSON構文エラー: " + e.message;
+  }
+}
+
+function exportBackupJson() {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    datasets: allDatasets,
+    progress: allProgress
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const now = new Date();
+  const stamp = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
+  a.href = url;
+  a.download = "news_deck_backup_" + stamp + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  document.getElementById("dmStatusMsg").textContent = "バックアップJSONを書き出しました";
+}
+
+function importBackupJson(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const obj = JSON.parse(e.target.result);
+      if (obj && obj.datasets && typeof obj.datasets === "object") {
+        allDatasets = Object.assign({}, allDatasets, obj.datasets);
+        if (obj.progress && typeof obj.progress === "object") {
+          allProgress = Object.assign({}, allProgress, obj.progress);
+        }
+        safeSetItem(DATASETS_STORAGE_KEY, JSON.stringify(allDatasets));
+        saveAllProgress();
+        availableDates = Object.keys(allDatasets).sort().reverse();
+        currentDate = availableDates[0];
+        safeSetItem(ACTIVE_DATE_KEY, currentDate);
+        currentRank = 1;
+        refreshDateSelect();
+        updateDateBadge();
+        renderScroller();
+        renderContent();
+        document.getElementById("dmStatusMsg").textContent = "バックアップを復元・統合しました";
+      } else {
+        document.getElementById("dmStatusMsg").textContent = "エラー: バックアップ形式が不正です";
+      }
+    } catch (err) {
+      document.getElementById("dmStatusMsg").textContent = "読込エラー: " + err.message;
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+// ==========================================
+// 9. 左右スワイプ操作
+// ==========================================
+let touchStartX = 0;
+let touchStartY = 0;
+const mainEl = document.getElementById("mainContent");
+
+mainEl.addEventListener("touchstart", function(e) {
+  if (e.target.closest("textarea, input, select")) return;
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+
+mainEl.addEventListener("touchend", function(e) {
+  if (!touchStartX) return;
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+  touchStartX = 0;
+  touchStartY = 0;
+
+  const data = getCurrentDataset();
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) {
+    if (dx < 0 && currentRank < data.length) {
+      selectRank(currentRank + 1);
+    } else if (dx > 0 && currentRank > 1) {
+      selectRank(currentRank - 1);
+    }
+  }
+}, { passive: true });
+
+// ==========================================
+// 10. 起動実行
+// ==========================================
+const savedTheme = safeGetItem(THEME_KEY, "orange");
+setTheme(savedTheme);
+applyUiConfig();
+checkLock();
+renderScroller();
+renderContent();
+</script>
+</body>
+</html>
