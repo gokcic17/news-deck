@@ -17,6 +17,7 @@
   --border: #e2e8f0;
   --primary: #1d4ed8;
   --primary-soft: #eff6ff;
+  --topbar-bg: rgba(255, 255, 255, 0.96);
   --kw-bg: #fef3c7;
   --kw-text: #92400e;
   --kw-border: #f59e0b;
@@ -36,6 +37,91 @@
   --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-sub: #1e293b;
+  --text: #f1f5f9;
+  --text-sub: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary: #60a5fa;
+  --primary-soft: #1e3a8a;
+  --topbar-bg: rgba(17, 24, 39, 0.96);
+  --kw-bg: #451a03;
+  --kw-text: #fde68a;
+  --kw-border: #d97706;
+  --person-bg: #0c4a6e;
+  --person-text: #bae6fd;
+  --person-border: #38bdf8;
+  --org-bg: #3b0764;
+  --org-text: #e9d5ff;
+  --org-border: #c084fc;
+  --win-bg: #064e3b;
+  --win-text: #a7f3d0;
+  --lose-bg: #7f1d1d;
+  --lose-text: #fecaca;
+  --gossip-accent: #f472b6;
+  --gossip-soft: #500724;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="sepia"] {
+  --bg: #f4efe6;
+  --surface: #fbf8f1;
+  --surface-sub: #f3ece0;
+  --text: #2c241b;
+  --text-sub: #57493a;
+  --text-muted: #7d6d5b;
+  --border: #dfd5c5;
+  --primary: #9a3412;
+  --primary-soft: #ffedd5;
+  --topbar-bg: rgba(251, 248, 241, 0.96);
+  --kw-bg: #fef3c7;
+  --kw-text: #78350f;
+  --kw-border: #d97706;
+  --person-bg: #e0f2fe;
+  --person-text: #0c4a6e;
+  --person-border: #0284c7;
+  --org-bg: #f3e8ff;
+  --org-text: #581c87;
+  --org-border: #9333ea;
+  --win-bg: #dcfce7;
+  --win-text: #14532d;
+  --lose-bg: #fee2e2;
+  --lose-text: #7f1d1d;
+  --gossip-accent: #be185d;
+  --gossip-soft: #fce7f3;
+}
+
+[data-theme="forest"] {
+  --bg: #edf3ef;
+  --surface: #ffffff;
+  --surface-sub: #f2f7f4;
+  --text: #102a1c;
+  --text-sub: #365343;
+  --text-muted: #5c7a69;
+  --border: #cfe0d6;
+  --primary: #15803d;
+  --primary-soft: #dcfce7;
+  --topbar-bg: rgba(255, 255, 255, 0.96);
+  --kw-bg: #fef3c7;
+  --kw-text: #92400e;
+  --kw-border: #f59e0b;
+  --person-bg: #e0f2fe;
+  --person-text: #075985;
+  --person-border: #0284c7;
+  --org-bg: #f3e8ff;
+  --org-text: #6b21a8;
+  --org-border: #9333ea;
+  --win-bg: #dcfce7;
+  --win-text: #166534;
+  --lose-bg: #fee2e2;
+  --lose-text: #991b1b;
+  --gossip-accent: #be185d;
+  --gossip-soft: #fdf2f8;
+}
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
@@ -47,12 +133,11 @@ body {
   font-size: 15px;
 }
 
-/* Header */
 header.topbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
   padding: 10px 14px;
@@ -90,6 +175,7 @@ header.topbar {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+  align-items: center;
 }
 button, .btn {
   appearance: none;
@@ -114,14 +200,22 @@ button.primary {
 }
 button.small { padding: 4px 8px; font-size: 12px; }
 
-/* Main Container */
+select.theme-select {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
 main.container {
   max-width: 920px;
   margin: 0 auto;
   padding: 12px 14px;
 }
 
-/* Deck Selector Strip */
 .deck-bar {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -165,12 +259,11 @@ main.container {
   color: var(--text-sub);
 }
 .rank-chip.active {
-  background: var(--text);
+  background: var(--primary);
   color: #fff;
-  border-color: var(--text);
+  border-color: var(--primary);
 }
 
-/* Article Card */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -212,7 +305,6 @@ h1.article-title {
 }
 .gossip-theme .summary-box { border-left-color: var(--gossip-accent); }
 
-/* Source Links */
 .source-links {
   display: flex;
   flex-wrap: wrap;
@@ -227,13 +319,12 @@ h1.article-title {
   border-radius: 8px;
   background: var(--primary-soft);
   color: var(--primary);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--border);
   font-size: 12.5px;
   font-weight: 700;
   text-decoration: none;
 }
 
-/* Inline Highlight Tokens */
 .hl-kw {
   background: var(--kw-bg);
   color: var(--kw-text);
@@ -270,7 +361,6 @@ h1.article-title {
   margin-bottom: 10px;
 }
 
-/* Section Headers */
 .sec-title {
   font-size: 15px;
   font-weight: 800;
@@ -299,13 +389,13 @@ h1.article-title {
 }
 .stance-win { background: var(--win-bg); color: var(--win-text); padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; }
 .stance-lose { background: var(--lose-bg); color: var(--lose-text); padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; }
-.stance-mid { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.stance-mid { background: var(--kw-bg); color: var(--kw-text); padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; }
 
 .intent-always {
   margin-top: 6px;
   padding: 7px 10px;
-  background: #fff;
-  border-left: 3px solid #0f172a;
+  background: var(--surface);
+  border-left: 3px solid var(--primary);
   font-size: 13.5px;
   color: var(--text-sub);
 }
@@ -325,19 +415,19 @@ h1.article-title {
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 4px;
-  background: #e2e8f0;
-  color: #334155;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-sub);
 }
 .rumor-badge {
   font-size: 11px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 4px;
-  background: #fce7f3;
-  color: #9d174d;
+  background: var(--gossip-soft);
+  color: var(--gossip-accent);
 }
 
-/* Quiz */
 .quiz-options {
   display: flex;
   flex-direction: column;
@@ -348,7 +438,7 @@ h1.article-title {
   justify-content: flex-start;
   text-align: left;
   padding: 9px 12px;
-  background: #fff;
+  background: var(--surface);
   font-weight: 500;
 }
 .quiz-opt-btn.correct { background: var(--win-bg); border-color: #16a34a; color: var(--win-text); font-weight: 700; }
@@ -356,7 +446,7 @@ h1.article-title {
 .quiz-exp {
   margin-top: 8px;
   padding: 9px 11px;
-  background: #fff;
+  background: var(--surface);
   border-radius: 8px;
   border: 1px solid var(--border);
   font-size: 13.5px;
@@ -364,7 +454,6 @@ h1.article-title {
 }
 .quiz-exp.show { display: block; }
 
-/* Entity Directory Chips */
 .entity-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -378,14 +467,13 @@ h1.article-title {
   cursor: pointer;
 }
 
-/* Bottom Navigation & Selection Floating Bar */
 nav.bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 45;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--border);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) 8px;
@@ -432,7 +520,6 @@ nav.bottom-nav {
   white-space: nowrap;
 }
 
-/* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -453,6 +540,7 @@ nav.bottom-nav {
   max-height: 86vh;
   overflow-y: auto;
   background: var(--surface);
+  color: var(--text);
   border-radius: 16px;
   padding: 16px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
@@ -478,7 +566,7 @@ input[type="text"], select, textarea {
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 14px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
 }
 input[type="text"] { flex: 1; min-width: 140px; }
@@ -510,18 +598,22 @@ input[type="text"] { flex: 1; min-width: 140px; }
   margin-top: 2px;
 }
 .count-pill {
-  background: #e2e8f0;
-  color: #0f172a;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   font-weight: 800;
   font-size: 12px;
   padding: 3px 8px;
   border-radius: 999px;
 }
 .count-pill.zero {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--kw-bg);
+  color: var(--kw-text);
 }
-.hidden { display: none !important; }
+.empty-hero {
+  text-align: center;
+  padding: 36px 16px;
+}
 </style>
 </head>
 <body>
@@ -530,22 +622,27 @@ input[type="text"] { flex: 1; min-width: 140px; }
   <div class="topbar-row">
     <div class="brand">
       <span>Intelligence Studio</span>
-      <span id="activeGenreBadge" class="genre-badge">総合</span>
+      <span id="activeGenreBadge" class="genre-badge">未読込</span>
     </div>
     <div class="toolbar-actions">
+      <select id="themeSelector" class="theme-select" title="カラーテーマ切替" aria-label="カラーテーマ">
+        <option value="light">☀️ ライト</option>
+        <option value="dark">🌙 ダーク</option>
+        <option value="sepia">📜 セピア</option>
+        <option value="forest">🌲 フォレスト</option>
+      </select>
       <button type="button" id="btnRandomArticle" title="蓄積された過去記事からランダム表示">🎲 ランダム</button>
       <button type="button" id="btnOpenImport" class="primary">＋ JSON読込</button>
-      <button type="button" id="btnOpenDataMgmt">💾 データ/PC連携</button>
+      <button type="button" id="btnOpenDataMgmt">💾 PC連携</button>
     </div>
   </div>
 </header>
 
 <main class="container">
-  <!-- Deck & Article Selector -->
   <section class="deck-bar">
     <div class="deck-bar-top">
       <button type="button" id="btnOpenDeckPicker" class="deck-select-btn">
-        <span id="currentDeckLabel">読込中...</span>
+        <span id="currentDeckLabel">JSON未読込</span>
         <span>▼ 一覧・絞り込み</span>
       </button>
       <span id="deckStatsLabel" style="font-size:12px;color:var(--text-muted);"></span>
@@ -553,11 +650,9 @@ input[type="text"] { flex: 1; min-width: 140px; }
     <div id="rankStrip" class="rank-strip"></div>
   </section>
 
-  <!-- Main Article View -->
   <div id="articleContainer"></div>
 </main>
 
-<!-- Floating Selection Bar -->
 <div id="selectionBar" class="selection-bar">
   <div class="selection-preview" id="selectionPreviewText">選択語句</div>
   <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -566,7 +661,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
   </div>
 </div>
 
-<!-- Bottom Navigation -->
 <nav class="bottom-nav">
   <button type="button" class="nav-item active" data-nav="article">
     <span>📰</span>
@@ -638,7 +732,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
   </div>
 </div>
 
-<!-- Modal: Deck Picker (Search & Filter Saved JSONs) -->
+<!-- Modal: Deck Picker -->
 <div id="deckPickerModal" class="modal-backdrop">
   <div class="modal-panel">
     <div class="modal-header">
@@ -663,12 +757,13 @@ input[type="text"] { flex: 1; min-width: 140px; }
       <button type="button" class="small" data-close-modal="importModal">閉じる</button>
     </div>
     <p style="font-size:13px;color:var(--text-sub);margin-top:0;">
-      JSONファイルを選択するか、生成されたJSONテキストをそのまま貼り付けてください（複数デッキ配列やバックアップファイルにも対応）。
+      JSONファイルを選択するか、生成されたJSONテキストをそのまま貼り付けてください（標準スキーマ・配列・バックアップ・単体記事JSONに対応）。
     </p>
     <div class="input-row">
-      <input type="file" id="jsonFileInput" accept=".json,application/json" multiple>
+      <input type="file" id="jsonFileInput" accept=".json,application/json,text/plain" multiple>
     </div>
-    <textarea id="jsonPasteInput" rows="7" style="width:100%;font-family:monospace;font-size:12.5px;" placeholder='{"deck_id": "...", "date": "2026-12-02", "genre": "総合", "items": [...]}'></textarea>
+    <textarea id="jsonPasteInput" rows="8" style="width:100%;font-family:monospace;font-size:12.5px;" placeholder='{"deck_id": "2026-12-02-am-general", "date": "2026-12-02", "genre": "総合", "items": [...]}'></textarea>
+    <div id="importErrorBox" style="color:#dc2626;font-size:13px;margin-top:6px;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
       <button type="button" id="btnParsePastedJson" class="primary">貼り付けJSONを取り込む</button>
     </div>
@@ -683,11 +778,11 @@ input[type="text"] { flex: 1; min-width: 140px; }
       <button type="button" class="small" data-close-modal="dataMgmtModal">閉じる</button>
     </div>
     <p style="font-size:13px;color:var(--text-sub);margin-top:0;">
-      iPhoneのSafari内に保存された全JSONデッキと「後で調べるリスト（検索回数履歴含む）」を1つのJSONファイルに書き出します。PC側の同画面で「＋ JSON読込」から読み込むとそのまま引き継げます。
+      端末内に保存された全JSONデッキと「後で調べるリスト（検索回数履歴含む）」を1つのJSONファイルに書き出します。PCや別端末の「＋ JSON読込」から読み込むとそのまま引き継げます。
     </p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
       <button type="button" id="btnExportAllBackup" class="primary">⬇️ 全データをJSONエクスポート</button>
-      <button type="button" id="btnLoadSampleReset">🔄 サンプルデータを再投入</button>
+      <button type="button" id="btnClearAllStorage">🗑️ 保存データを全消去</button>
     </div>
     <div id="storageSummaryBox" class="sub-item" style="font-size:13px;"></div>
   </div>
@@ -698,131 +793,11 @@ input[type="text"] { flex: 1; min-width: 140px; }
   "use strict";
 
   const STORAGE_KEYS = {
-    DECKS: "nils_decks_v2",
-    LOOKUP: "nils_lookup_v2",
-    ACTIVE_DECK: "nils_active_deck_v2",
-    ACTIVE_ITEM: "nils_active_item_v2"
-  };
-
-  const SAMPLE_DECK = {
-    deck_id: "2026-12-02-am-general",
-    date: "2026-12-02",
-    slot: "午前",
-    genre: "総合",
-    title: "サンプル：2026年12月2日 総合TOP（動作確認用）",
-    items: [
-      {
-        id: "sample-1",
-        rank: 1,
-        category: "経済・インフラ",
-        title: "サンプル記事：建設・インフラ更新予算と資材・労務コストの構造変化",
-        summary: "サンプルデータです。「＋ JSON読込」から日次生成したJSONファイルやテキストを取り込むと、即座に最新デッキへ切り替わります。本文中の色付き語句をタップすると詳細ポップアップが開き、文字を範囲選択すると下部に「後で調べる」追加バーが表示されます。",
-        source_links: [
-          { label: "国土交通省（参考サンプル）", url: "https://www.mlit.go.jp/" }
-        ],
-        deep_analysis: [
-          {
-            heading: "単価改定と実勢価格のタイムラグ",
-            body: "公共工事設計労務単価の引き上げが行われても、下請け階層や資材調達契約の更新タイミングによって現場の採算改善には時間差が生じる。",
-            source_label: "国土交通省 報道発表資料",
-            source_url: "https://www.mlit.go.jp/"
-          }
-        ],
-        player_impacts: [
-          {
-            player: "元請大手ゼネコン",
-            stance: "得",
-            impact: "スライド条項の適用交渉力が高く、大型案件の選別受注で利益率を確保しやすい。",
-            source_label: "業界動向レポート",
-            source_url: "https://www.mlit.go.jp/"
-          },
-          {
-            player: "地方自治体・発注者",
-            stance: "板挟み",
-            impact: "インフラ老朽化対策は先送りできない一方、予定価格の上昇により事業件数の絞り込みを迫られる。",
-            source_label: "総務省 地方財政白書",
-            source_url: "https://www.soumu.go.jp/"
-          }
-        ],
-        relations: [
-          {
-            from: "発注自治体",
-            to: "元請・専門工事業者",
-            type: "発注・価格転嫁交渉",
-            detail: "入札不調を防ぐため、予定価格の算定基準とスライド条項の運用が焦点になる。"
-          }
-        ],
-        connections: [
-          {
-            title: "1990年代〜2000年代の公共事業削減期との対比",
-            detail: "かつてのダンピング受注問題とは逆に、現在は供給制約（人手不足・時間外労働上限規制）がボトルネックとなっている。",
-            source_label: "国土交通白書",
-            source_url: "https://www.mlit.go.jp/"
-          }
-        ],
-        interview_prep: [
-          "直近の補正予算におけるインフラ維持更新枠の増減率",
-          "管内自治体における入札不調・不落の発生件数"
-        ],
-        ortho_questions: [
-          {
-            question: "資材高騰や労務単価上昇を踏まえ、今年度の発注計画や予定価格の積算にどのような見直しを行っていますか。",
-            intent: "単なる予算総額ではなく、積算基準の改定反映スピードと現場への価格転嫁の実効性を確認する。"
-          }
-        ],
-        deep_questions: [
-          {
-            question: "入札不調が続く工種について、発注ロットの大型化や工期設定の柔軟化など、施工側の参加ハードルを下げる具体策は検討されていますか。",
-            intent: "予算増額だけでは解決しない『担い手・施工能力の制約』に対する発注者側の制度設計の本気度を測る。"
-          }
-        ],
-        keywords: [
-          {
-            term: "スライド条項",
-            summary: "契約締結後に賃金水準や物価水準の変動により請負代金額が不適当となった場合、契約金額の変更を請求できる約款上の規定（単品スライド・全体スライド・インフレスライド）。",
-            source_label: "国土交通省 工事請負契約書",
-            source_url: "https://www.mlit.go.jp/"
-          }
-        ],
-        people: [
-          {
-            name: "サンプル担当官",
-            role: "インフラ整備政策 担当者",
-            profile: "公共調達制度および維持管理計画の策定を担当。",
-            power_dynamics: "財政当局の歳出抑制圧力と、建設業界の処遇改善要請の調整役。",
-            close_associates: "自治体土木部局、建設業団体",
-            rumors_or_context: "【業界文脈】不調対策として地域維持型契約方式の拡大が議論されている。",
-            fact_type: "事実・制度文脈",
-            source_label: "国土交通省",
-            source_url: "https://www.mlit.go.jp/"
-          }
-        ],
-        organizations: [
-          {
-            name: "中央建設業審議会",
-            description: "建設業法に基づき国土交通省に設置される審議会。標準請負契約約款の作成・改正勧告や労務単価に関する審議などを行う。",
-            source_label: "国土交通省",
-            source_url: "https://www.mlit.go.jp/"
-          }
-        ],
-        quizzes: [
-          {
-            field: "公共経済学・財政学",
-            question: "供給能力（労働力・資材）が完全雇用に近く非弾力的な状況下で、政府が公共投資の名目予算だけを急拡大させた場合に生じやすい現象はどれか。",
-            options: [
-              "実質的な整備量は伸びず、単価上昇や入札不調（クラウディングアウト的価格上昇）が起きやすい",
-              "規模の経済が直ちに働き、工事単価が自動的に下落する",
-              "民間の設備投資がすべて無償で代替される"
-            ],
-            answer_index: 0,
-            explanation: "供給制約下では名目需要の増加が数量増ではなく価格（単価）上昇やボトルネックの顕在化に吸収されやすくなります。",
-            source_label: "公共経済学の基本フレーム",
-            source_url: "https://www.mof.go.jp/"
-          }
-        ],
-        gossip_notes: []
-      }
-    ]
+    DECKS: "nils_decks_v3",
+    LOOKUP: "nils_lookup_v3",
+    ACTIVE_DECK: "nils_active_deck_v3",
+    ACTIVE_ITEM: "nils_active_item_v3",
+    THEME: "nils_theme_v3"
   };
 
   let state = {
@@ -830,37 +805,64 @@ input[type="text"] { flex: 1; min-width: 140px; }
     lookup: [],
     activeDeckId: null,
     activeItemIndex: 0,
-    pendingSelection: ""
+    pendingSelection: "",
+    theme: "light"
   };
+
+  function applyTheme(themeName) {
+    const valid = ["light", "dark", "sepia", "forest"];
+    const t = valid.includes(themeName) ? themeName : "light";
+    state.theme = t;
+    if (t === "light") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", t);
+    }
+    const sel = document.getElementById("themeSelector");
+    if (sel) sel.value = t;
+    try {
+      localStorage.setItem(STORAGE_KEYS.THEME, t);
+    } catch (e) {}
+  }
 
   function loadState() {
     try {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || "light";
+      applyTheme(savedTheme);
+    } catch (e) {
+      applyTheme("light");
+    }
+
+    try {
       const rawDecks = localStorage.getItem(STORAGE_KEYS.DECKS);
-      state.decks = rawDecks ? JSON.parse(rawDecks) : [];
+      const parsed = rawDecks ? JSON.parse(rawDecks) : [];
+      state.decks = Array.isArray(parsed) ? parsed : [];
     } catch (e) {
       state.decks = [];
-    }
-    if (!Array.isArray(state.decks) || state.decks.length === 0) {
-      state.decks = [SAMPLE_DECK];
-      saveDecks();
     }
 
     try {
       const rawLookup = localStorage.getItem(STORAGE_KEYS.LOOKUP);
-      state.lookup = rawLookup ? JSON.parse(rawLookup) : [];
+      const parsedL = rawLookup ? JSON.parse(rawLookup) : [];
+      state.lookup = Array.isArray(parsedL) ? parsedL : [];
     } catch (e) {
       state.lookup = [];
     }
 
     sortDecksDesc();
-    const savedDeckId = localStorage.getItem(STORAGE_KEYS.ACTIVE_DECK);
-    const foundDeck = state.decks.find(d => d.deck_id === savedDeckId);
-    state.activeDeckId = foundDeck ? foundDeck.deck_id : state.decks[0].deck_id;
+    if (state.decks.length > 0) {
+      const savedDeckId = localStorage.getItem(STORAGE_KEYS.ACTIVE_DECK);
+      const foundDeck = state.decks.find(d => d.deck_id === savedDeckId);
+      state.activeDeckId = foundDeck ? foundDeck.deck_id : state.decks[0].deck_id;
 
-    const savedIdx = parseInt(localStorage.getItem(STORAGE_KEYS.ACTIVE_ITEM) || "0", 10);
-    const activeDeck = getActiveDeck();
-    const itemLen = (activeDeck && Array.isArray(activeDeck.items)) ? activeDeck.items.length : 0;
-    state.activeItemIndex = (savedIdx >= 0 && savedIdx < itemLen) ? savedIdx : 0;
+      const savedIdx = parseInt(localStorage.getItem(STORAGE_KEYS.ACTIVE_ITEM) || "0", 10);
+      const activeDeck = getActiveDeck();
+      const itemLen = (activeDeck && Array.isArray(activeDeck.items)) ? activeDeck.items.length : 0;
+      state.activeItemIndex = (savedIdx >= 0 && savedIdx < itemLen) ? savedIdx : 0;
+    } else {
+      state.activeDeckId = null;
+      state.activeItemIndex = 0;
+    }
   }
 
   function sortDecksDesc() {
@@ -872,20 +874,29 @@ input[type="text"] { flex: 1; min-width: 140px; }
   }
 
   function saveDecks() {
-    localStorage.setItem(STORAGE_KEYS.DECKS, JSON.stringify(state.decks));
+    try {
+      localStorage.setItem(STORAGE_KEYS.DECKS, JSON.stringify(state.decks));
+    } catch (e) {
+      alert("ブラウザの保存容量上限に達しました。古いデッキを削除するかバックアップ後に整理してください。");
+    }
   }
 
   function saveLookup() {
-    localStorage.setItem(STORAGE_KEYS.LOOKUP, JSON.stringify(state.lookup));
+    try {
+      localStorage.setItem(STORAGE_KEYS.LOOKUP, JSON.stringify(state.lookup));
+    } catch (e) {}
     updateLookupBadge();
   }
 
   function saveSelectionState() {
-    localStorage.setItem(STORAGE_KEYS.ACTIVE_DECK, state.activeDeckId || "");
-    localStorage.setItem(STORAGE_KEYS.ACTIVE_ITEM, String(state.activeItemIndex));
+    try {
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_DECK, state.activeDeckId || "");
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_ITEM, String(state.activeItemIndex));
+    } catch (e) {}
   }
 
   function getActiveDeck() {
+    if (!state.decks.length) return null;
     return state.decks.find(d => d.deck_id === state.activeDeckId) || state.decks[0] || null;
   }
 
@@ -917,28 +928,30 @@ input[type="text"] { flex: 1; min-width: 140px; }
     const tokens = [];
     if (item && Array.isArray(item.people)) {
       item.people.forEach((p, idx) => {
-        if (p && p.name && p.name.trim().length >= 2) {
-          tokens.push({ word: p.name.trim(), type: "person", idx });
+        const nm = p && (p.name || p.term);
+        if (nm && String(nm).trim().length >= 2) {
+          tokens.push({ word: String(nm).trim(), type: "person", idx });
         }
       });
     }
     if (item && Array.isArray(item.organizations)) {
       item.organizations.forEach((o, idx) => {
-        if (o && o.name && o.name.trim().length >= 2) {
-          tokens.push({ word: o.name.trim(), type: "org", idx });
+        const nm = o && (o.name || o.term);
+        if (nm && String(nm).trim().length >= 2) {
+          tokens.push({ word: String(nm).trim(), type: "org", idx });
         }
       });
     }
     if (item && Array.isArray(item.keywords)) {
       item.keywords.forEach((k, idx) => {
-        if (k && k.term && k.term.trim().length >= 2) {
-          tokens.push({ word: k.term.trim(), type: "kw", idx });
+        const nm = k && (k.term || k.name);
+        if (nm && String(nm).trim().length >= 2) {
+          tokens.push({ word: String(nm).trim(), type: "kw", idx });
         }
       });
     }
     if (tokens.length === 0) return escHtml(rawText);
 
-    // Deduplicate and sort longest first
     const uniqueMap = new Map();
     tokens.forEach(t => {
       if (!uniqueMap.has(t.word)) uniqueMap.set(t.word, t);
@@ -981,9 +994,16 @@ input[type="text"] { flex: 1; min-width: 140px; }
     updateLookupBadge();
 
     if (!deck) {
-      deckLabel.textContent = "デッキなし";
+      genreBadge.textContent = "未読込";
+      genreBadge.classList.remove("is-gossip");
+      deckLabel.textContent = "JSONデータ未読込";
+      statsLabel.textContent = "0デッキ";
       rankStrip.innerHTML = "";
-      container.innerHTML = `<div class="card"><p>データがありません。「＋ JSON読込」から取り込んでください。</p></div>`;
+      container.innerHTML = `<div class="card empty-hero">
+        <h2 style="margin-top:0;">JSONデータがまだ読み込まれていません</h2>
+        <p style="color:var(--text-sub);font-size:14px;">右上の「＋ JSON読込」から、生成したJSONファイルまたはJSONテキストを読み込んでください。</p>
+        <button type="button" class="primary" id="btnEmptyOpenImport">＋ JSONを読み込む</button>
+      </div>`;
       return;
     }
 
@@ -994,7 +1014,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
     deckLabel.textContent = `${deck.date || ""} ${deck.slot ? "(" + deck.slot + ")" : ""} [${deck.genre || "総合"}] ${deck.title || ""}`;
     statsLabel.textContent = `全${state.decks.length}デッキ蓄積中 / 全${countTotalArticles()}記事`;
 
-    // Rank chips
     const items = Array.isArray(deck.items) ? deck.items : [];
     rankStrip.innerHTML = items.map((it, idx) => {
       const activeCls = idx === state.activeItemIndex ? "active" : "";
@@ -1042,7 +1061,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
       </section>`;
     }
 
-    // 2. Player主観の影響（誰が得して誰が損するか）
+    // 2. Player主観の影響
     if (Array.isArray(item.player_impacts) && item.player_impacts.length > 0) {
       html += `<section class="card">
         <h2 class="sec-title"><span>⚖️ プレイヤー主観の損得・インセンティブ</span><span style="font-size:12px;color:var(--text-muted);">${item.player_impacts.length}件</span></h2>
@@ -1061,7 +1080,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
       </section>`;
     }
 
-    // 3. Gossip / Entertainment / Sports Backstage & Trivia
+    // 3. Gossip / Entertainment / Sports
     if (Array.isArray(item.gossip_notes) && item.gossip_notes.length > 0) {
       html += `<section class="card gossip-theme">
         <h2 class="sec-title"><span>🍸 業界力学・噂・雑談ネタ帳</span><span style="font-size:12px;color:var(--text-muted);">${item.gossip_notes.length}件</span></h2>
@@ -1079,7 +1098,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
       </section>`;
     }
 
-    // 4. Human & Org Relations (相関図)
+    // 4. Relations
     if (Array.isArray(item.relations) && item.relations.length > 0) {
       html += `<section class="card">
         <h2 class="sec-title"><span>🕸️ 人間関係・組織の相関</span><span style="font-size:12px;color:var(--text-muted);">${item.relations.length}件</span></h2>
@@ -1097,7 +1116,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
       </section>`;
     }
 
-    // 5. Organic Connections
+    // 5. Connections
     if (Array.isArray(item.connections) && item.connections.length > 0) {
       html += `<section class="card">
         <h2 class="sec-title"><span>🔗 有機的コネクト（他領域・歴史接続）</span><span style="font-size:12px;color:var(--text-muted);">${item.connections.length}件</span></h2>
@@ -1111,7 +1130,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
       </section>`;
     }
 
-    // 6. Journalism Prep & Questions (Intent Always Visible)
+    // 6. Journalism Prep & Questions
     const hasPrep = Array.isArray(item.interview_prep) && item.interview_prep.length > 0;
     const hasOrtho = Array.isArray(item.ortho_questions) && item.ortho_questions.length > 0;
     const hasDeepQ = Array.isArray(item.deep_questions) && item.deep_questions.length > 0;
@@ -1147,7 +1166,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
       html += `</section>`;
     }
 
-    // 7. People, Organizations & Keywords Directory
+    // 7. Entities Directory
     const hasPeople = Array.isArray(item.people) && item.people.length > 0;
     const hasOrgs = Array.isArray(item.organizations) && item.organizations.length > 0;
     const hasKws = Array.isArray(item.keywords) && item.keywords.length > 0;
@@ -1159,7 +1178,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
         item.people.forEach((p, idx) => {
           html += `<div class="entity-card" data-entity-type="person" data-entity-idx="${idx}">
             <div style="font-size:11px;color:var(--person-text);font-weight:800;">👤 登場人物</div>
-            <div style="font-weight:800;">${escHtml(p.name || "")}</div>
+            <div style="font-weight:800;">${escHtml(p.name || p.term || "")}</div>
             <div style="font-size:12px;color:var(--text-sub);">${escHtml(p.role || "")}</div>
           </div>`;
         });
@@ -1168,8 +1187,8 @@ input[type="text"] { flex: 1; min-width: 140px; }
         item.organizations.forEach((o, idx) => {
           html += `<div class="entity-card" data-entity-type="org" data-entity-idx="${idx}">
             <div style="font-size:11px;color:var(--org-text);font-weight:800;">🏛️ 組織・役職</div>
-            <div style="font-weight:800;">${escHtml(o.name || "")}</div>
-            <div style="font-size:12px;color:var(--text-sub);">${escHtml((o.description || "").slice(0, 36))}…</div>
+            <div style="font-weight:800;">${escHtml(o.name || o.term || "")}</div>
+            <div style="font-size:12px;color:var(--text-sub);">${escHtml((o.description || o.summary || "").slice(0, 36))}…</div>
           </div>`;
         });
       }
@@ -1177,15 +1196,15 @@ input[type="text"] { flex: 1; min-width: 140px; }
         item.keywords.forEach((k, idx) => {
           html += `<div class="entity-card" data-entity-type="kw" data-entity-idx="${idx}">
             <div style="font-size:11px;color:var(--kw-text);font-weight:800;">🔑 キーワード</div>
-            <div style="font-weight:800;">${escHtml(k.term || "")}</div>
-            <div style="font-size:12px;color:var(--text-sub);">${escHtml((k.summary || "").slice(0, 36))}…</div>
+            <div style="font-weight:800;">${escHtml(k.term || k.name || "")}</div>
+            <div style="font-size:12px;color:var(--text-sub);">${escHtml((k.summary || k.description || "").slice(0, 36))}…</div>
           </div>`;
         });
       }
       html += `</div></section>`;
     }
 
-    // 8. Academic Quizzes
+    // 8. Quizzes
     if (Array.isArray(item.quizzes) && item.quizzes.length > 0) {
       html += `<section class="card">
         <h2 class="sec-title"><span>🎓 学問視点クイズ（政治・経済・法・社会学ほか）</span><span style="font-size:12px;color:var(--text-muted);">${item.quizzes.length}問</span></h2>
@@ -1249,8 +1268,8 @@ input[type="text"] { flex: 1; min-width: 140px; }
 
     if (type === "person" && item.people && item.people[idx]) {
       const p = item.people[idx];
-      wordToSave = p.name || "";
-      titleEl.textContent = `👤 ${p.name || "登場人物"}`;
+      wordToSave = p.name || p.term || "";
+      titleEl.textContent = `👤 ${wordToSave || "登場人物"}`;
       html = `
         <div class="sub-item"><strong>肩書き・立場：</strong>${escHtml(p.role || "不明")}</div>
         ${p.profile ? `<div class="sub-item"><strong>経歴・代表作・基本情報：</strong>${escHtml(p.profile)}</div>` : ""}
@@ -1261,18 +1280,18 @@ input[type="text"] { flex: 1; min-width: 140px; }
       `;
     } else if (type === "org" && item.organizations && item.organizations[idx]) {
       const o = item.organizations[idx];
-      wordToSave = o.name || "";
-      titleEl.textContent = `🏛️ ${o.name || "組織・役職"}`;
+      wordToSave = o.name || o.term || "";
+      titleEl.textContent = `🏛️ ${wordToSave || "組織・役職"}`;
       html = `
-        <div class="sub-item">${escHtml(o.description || "")}</div>
+        <div class="sub-item">${escHtml(o.description || o.summary || "")}</div>
         ${renderCitation(o.source_label, o.source_url, "出典")}
       `;
     } else if (type === "kw" && item.keywords && item.keywords[idx]) {
       const k = item.keywords[idx];
-      wordToSave = k.term || "";
-      titleEl.textContent = `🔑 ${k.term || "キーワード"}`;
+      wordToSave = k.term || k.name || "";
+      titleEl.textContent = `🔑 ${wordToSave || "キーワード"}`;
       html = `
-        <div class="sub-item">${escHtml(k.summary || "")}</div>
+        <div class="sub-item">${escHtml(k.summary || k.description || "")}</div>
         ${renderCitation(k.source_label, k.source_url, "出典")}
       `;
     }
@@ -1328,7 +1347,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
     const dateFilter = document.getElementById("lookupFilterDate").value;
     const sortBy = document.getElementById("lookupSortBy").value;
 
-    // Populate filter dropdowns dynamically
     const cats = Array.from(new Set(state.lookup.map(x => x.category).filter(Boolean)));
     const dates = Array.from(new Set(state.lookup.map(x => x.date).filter(Boolean))).sort().reverse();
 
@@ -1414,13 +1432,86 @@ input[type="text"] { flex: 1; min-width: 140px; }
     }).join("");
   }
 
-  /* JSON Import / Export */
+  /* Robust JSON Extraction & Normalization */
+  function extractJsonFromText(rawText) {
+    let text = String(rawText || "").replace(/^﻿/, "").trim();
+    if (!text) throw new Error("入力が空です");
+
+    // Strip markdown code fences if present anywhere
+    const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    if (fenceMatch && fenceMatch[1]) {
+      text = fenceMatch[1].trim();
+    }
+
+    try {
+      return JSON.parse(text);
+    } catch (firstErr) {
+      // Fallback: slice from first { or [ to last } or ]
+      const firstObj = text.indexOf("{");
+      const firstArr = text.indexOf("[");
+      let start = -1;
+      let end = -1;
+      if (firstObj !== -1 && (firstArr === -1 || firstObj < firstArr)) {
+        start = firstObj;
+        end = text.lastIndexOf("}");
+      } else if (firstArr !== -1) {
+        start = firstArr;
+        end = text.lastIndexOf("]");
+      }
+      if (start !== -1 && end > start) {
+        const sliced = text.slice(start, end + 1);
+        return JSON.parse(sliced);
+      }
+      throw firstErr;
+    }
+  }
+
+  function normalizeDeckObject(obj, indexHint) {
+    if (!obj || typeof obj !== "object") return null;
+
+    // Accept items / articles / news / entries / data
+    let rawItems = null;
+    if (Array.isArray(obj.items)) rawItems = obj.items;
+    else if (Array.isArray(obj.articles)) rawItems = obj.articles;
+    else if (Array.isArray(obj.news)) rawItems = obj.news;
+    else if (Array.isArray(obj.entries)) rawItems = obj.entries;
+    else if (Array.isArray(obj.top10)) rawItems = obj.top10;
+    else if (obj.title && (obj.summary || obj.deep_analysis || obj.keywords)) {
+      // Single article object passed directly
+      rawItems = [obj];
+    }
+
+    if (!Array.isArray(rawItems) || rawItems.length === 0) return null;
+
+    const today = new Date().toISOString().slice(0, 10);
+    const dateStr = obj.date || today;
+    const genreStr = obj.genre || obj.category || "総合";
+    const slotStr = obj.slot || "";
+    const deckId = obj.deck_id || `${dateStr}_${slotStr || "deck"}_${genreStr}_${Date.now()}_${indexHint || 0}`;
+
+    return {
+      deck_id: String(deckId),
+      date: String(dateStr),
+      slot: String(slotStr),
+      genre: String(genreStr),
+      title: String(obj.title || `${dateStr} ${slotStr} ${genreStr}`).trim(),
+      items: rawItems
+    };
+  }
+
   function ingestParsedPayload(payload) {
     if (!payload) throw new Error("空のデータです");
 
-    // Full backup format
+    // 1. Full backup format
     if (payload.backup_version && Array.isArray(payload.decks)) {
-      payload.decks.forEach(upsertDeck);
+      let importedCount = 0;
+      payload.decks.forEach((d, i) => {
+        const norm = normalizeDeckObject(d, i);
+        if (norm) {
+          upsertDeck(norm);
+          importedCount++;
+        }
+      });
       if (Array.isArray(payload.lookup)) {
         payload.lookup.forEach(lk => {
           if (!lk || !lk.word) return;
@@ -1433,6 +1524,9 @@ input[type="text"] { flex: 1; min-width: 140px; }
         });
         saveLookup();
       }
+      if (importedCount === 0 && (!payload.lookup || payload.lookup.length === 0)) {
+        throw new Error("バックアップ内に有効な記事データが見つかりませんでした");
+      }
       sortDecksDesc();
       saveDecks();
       if (state.decks.length > 0) {
@@ -1443,42 +1537,57 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Array of decks
+    // 2. Array (either array of decks OR array of article items)
     if (Array.isArray(payload)) {
-      payload.forEach(upsertDeck);
-      sortDecksDesc();
-      saveDecks();
-      if (payload[0] && payload[0].deck_id) {
-        state.activeDeckId = payload[0].deck_id;
+      if (payload.length === 0) throw new Error("配列が空です");
+      const first = payload[0];
+      if (first && (Array.isArray(first.items) || Array.isArray(first.articles) || Array.isArray(first.news))) {
+        let lastDeckId = null;
+        payload.forEach((d, i) => {
+          const norm = normalizeDeckObject(d, i);
+          if (norm) {
+            upsertDeck(norm);
+            if (!lastDeckId) lastDeckId = norm.deck_id;
+          }
+        });
+        if (!lastDeckId) throw new Error("配列内に有効なデッキが見つかりませんでした");
+        sortDecksDesc();
+        saveDecks();
+        state.activeDeckId = lastDeckId;
         state.activeItemIndex = 0;
         saveSelectionState();
+        return;
+      } else {
+        // Array of article items directly
+        const norm = normalizeDeckObject({ items: payload }, 0);
+        if (!norm) throw new Error("記事配列の形式を認識できませんでした");
+        upsertDeck(norm);
+        sortDecksDesc();
+        saveDecks();
+        state.activeDeckId = norm.deck_id;
+        state.activeItemIndex = 0;
+        saveSelectionState();
+        return;
       }
-      return;
     }
 
-    // Single deck object
-    if (Array.isArray(payload.items)) {
-      if (!payload.deck_id) {
-        payload.deck_id = `${payload.date || new Date().toISOString().slice(0, 10)}_${payload.genre || "general"}_${Date.now()}`;
-      }
-      upsertDeck(payload);
+    // 3. Single deck object or single article object
+    const norm = normalizeDeckObject(payload, 0);
+    if (norm) {
+      upsertDeck(norm);
       sortDecksDesc();
       saveDecks();
-      state.activeDeckId = payload.deck_id;
+      state.activeDeckId = norm.deck_id;
       state.activeItemIndex = 0;
       saveSelectionState();
       return;
     }
 
-    throw new Error("対応していないJSON構造です（items配列を含むデッキJSONまたはバックアップJSONを指定してください）");
+    throw new Error("対応していないJSON構造です（items配列を含むJSONを指定してください）");
   }
 
   function upsertDeck(newDeck) {
-    if (!newDeck || !Array.isArray(newDeck.items)) return;
-    // Remove sample deck once real data arrives
-    if (newDeck.deck_id !== SAMPLE_DECK.deck_id) {
-      state.decks = state.decks.filter(d => d.deck_id !== SAMPLE_DECK.deck_id);
-    }
+    if (!newDeck || !Array.isArray(newDeck.items) || newDeck.items.length === 0) return;
     const idx = state.decks.findIndex(d => d.deck_id === newDeck.deck_id);
     if (idx >= 0) {
       state.decks[idx] = newDeck;
@@ -1489,7 +1598,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
 
   function exportAllBackup() {
     const backup = {
-      backup_version: 2,
+      backup_version: 3,
       exported_at: new Date().toISOString(),
       decks: state.decks,
       lookup: state.lookup
@@ -1536,13 +1645,11 @@ input[type="text"] { flex: 1; min-width: 140px; }
     }
   }
 
-  /* Global Event Delegation */
   document.addEventListener("selectionchange", handleSelectionChange);
 
   document.addEventListener("click", function(e) {
     const target = e.target;
 
-    // Close modal button or backdrop click
     const closeBtn = target.closest("[data-close-modal]");
     if (closeBtn) {
       hideModal(closeBtn.getAttribute("data-close-modal"));
@@ -1553,7 +1660,12 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Rank chip selection
+    if (target.closest("#btnEmptyOpenImport")) {
+      document.getElementById("importErrorBox").textContent = "";
+      showModal("importModal");
+      return;
+    }
+
     const rankBtn = target.closest("[data-item-idx]");
     if (rankBtn) {
       state.activeItemIndex = parseInt(rankBtn.getAttribute("data-item-idx"), 10) || 0;
@@ -1563,7 +1675,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Entity / Keyword / Person / Org click
     const entEl = target.closest("[data-entity-type]");
     if (entEl) {
       const type = entEl.getAttribute("data-entity-type");
@@ -1572,7 +1683,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Send from Entity Modal to Lookup
     const modalLookupBtn = target.closest("#btnModalSendLookup");
     if (modalLookupBtn) {
       const w = modalLookupBtn.getAttribute("data-word");
@@ -1581,7 +1691,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Quiz option click
     const quizBtn = target.closest(".quiz-opt-btn");
     if (quizBtn) {
       const qIdx = parseInt(quizBtn.getAttribute("data-quiz-idx"), 10);
@@ -1600,7 +1709,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Trigger Google search from Lookup List
     const triggerLookup = target.closest("[data-trigger-lookup]");
     if (triggerLookup) {
       const id = triggerLookup.getAttribute("data-trigger-lookup");
@@ -1615,7 +1723,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Delete Lookup Item
     const delLookup = target.closest("[data-delete-lookup]");
     if (delLookup) {
       const id = delLookup.getAttribute("data-delete-lookup");
@@ -1625,7 +1732,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Select Deck
     const selDeck = target.closest("[data-select-deck]");
     if (selDeck) {
       state.activeDeckId = selDeck.getAttribute("data-select-deck");
@@ -1636,17 +1742,12 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // Delete Deck
     const delDeck = target.closest("[data-delete-deck]");
     if (delDeck) {
       const id = delDeck.getAttribute("data-delete-deck");
-      if (state.decks.length <= 1) {
-        alert("最後の1デッキは削除できません。");
-        return;
-      }
       state.decks = state.decks.filter(d => d.deck_id !== id);
       if (state.activeDeckId === id) {
-        state.activeDeckId = state.decks[0].deck_id;
+        state.activeDeckId = state.decks.length > 0 ? state.decks[0].deck_id : null;
         state.activeItemIndex = 0;
       }
       saveDecks();
@@ -1657,7 +1758,10 @@ input[type="text"] { flex: 1; min-width: 140px; }
     }
   });
 
-  // Top & Bottom Toolbar Listeners
+  document.getElementById("themeSelector").addEventListener("change", function(e) {
+    applyTheme(e.target.value);
+  });
+
   document.getElementById("btnRandomArticle").addEventListener("click", function() {
     const pool = [];
     state.decks.forEach(d => {
@@ -1674,7 +1778,10 @@ input[type="text"] { flex: 1; min-width: 140px; }
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  document.getElementById("btnOpenImport").addEventListener("click", () => showModal("importModal"));
+  document.getElementById("btnOpenImport").addEventListener("click", () => {
+    document.getElementById("importErrorBox").textContent = "";
+    showModal("importModal");
+  });
   document.getElementById("btnOpenDataMgmt").addEventListener("click", () => {
     document.getElementById("storageSummaryBox").textContent =
       `蓄積デッキ数: ${state.decks.length}件 / 総記事数: ${countTotalArticles()}件 / 後で調べるリスト: ${state.lookup.length}語`;
@@ -1694,7 +1801,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
     showModal("lookupModal");
   });
 
-  // Floating selection bar actions
   document.getElementById("btnAddSelectedWord").addEventListener("click", () => {
     if (!state.pendingSelection) return;
     addLookupWord(state.pendingSelection);
@@ -1709,7 +1815,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
     state.pendingSelection = "";
   });
 
-  // Lookup controls
   document.getElementById("btnManualAddLookup").addEventListener("click", () => {
     const inp = document.getElementById("manualLookupWord");
     const cat = document.getElementById("manualLookupCategory").value;
@@ -1722,62 +1827,74 @@ input[type="text"] { flex: 1; min-width: 140px; }
     document.getElementById(id).addEventListener("change", renderLookupModal);
   });
 
-  // Deck filter controls
   document.getElementById("deckSearchInput").addEventListener("input", renderDeckPickerModal);
   document.getElementById("deckGenreFilter").addEventListener("change", renderDeckPickerModal);
 
-  // Import handlers
   document.getElementById("jsonFileInput").addEventListener("change", function(e) {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
+    const errBox = document.getElementById("importErrorBox");
+    errBox.textContent = "";
     let done = 0;
+    let hasError = false;
     files.forEach(file => {
       const reader = new FileReader();
       reader.onload = function(ev) {
         try {
-          const parsed = JSON.parse(ev.target.result);
+          const parsed = extractJsonFromText(ev.target.result);
           ingestParsedPayload(parsed);
         } catch (err) {
-          alert(`ファイル「${file.name}」の読込エラー: ${err.message}`);
+          hasError = true;
+          errBox.textContent = `ファイル「${file.name}」の読込エラー: ${err.message}`;
         }
         done++;
         if (done === files.length) {
           e.target.value = "";
-          hideModal("importModal");
-          renderAll();
+          if (!hasError) {
+            hideModal("importModal");
+            renderAll();
+          }
         }
+      };
+      reader.onerror = function() {
+        hasError = true;
+        errBox.textContent = `ファイル「${file.name}」の読み取りに失敗しました`;
+        done++;
       };
       reader.readAsText(file, "UTF-8");
     });
   });
 
   document.getElementById("btnParsePastedJson").addEventListener("click", function() {
-    const raw = document.getElementById("jsonPasteInput").value.trim();
-    if (!raw) return;
+    const raw = document.getElementById("jsonPasteInput").value;
+    const errBox = document.getElementById("importErrorBox");
+    errBox.textContent = "";
+    if (!raw.trim()) return;
     try {
-      const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/, "");
-      const parsed = JSON.parse(cleaned);
+      const parsed = extractJsonFromText(raw);
       ingestParsedPayload(parsed);
       document.getElementById("jsonPasteInput").value = "";
       hideModal("importModal");
       renderAll();
     } catch (err) {
-      alert("JSON解析エラー: " + err.message);
+      errBox.textContent = "JSON解析エラー: " + err.message;
     }
   });
 
   document.getElementById("btnExportAllBackup").addEventListener("click", exportAllBackup);
-  document.getElementById("btnLoadSampleReset").addEventListener("click", () => {
-    upsertDeck(SAMPLE_DECK);
-    saveDecks();
-    state.activeDeckId = SAMPLE_DECK.deck_id;
+  document.getElementById("btnClearAllStorage").addEventListener("click", () => {
+    if (!confirm("保存されている全JSONデッキと後で調べるリストを消去しますか？")) return;
+    state.decks = [];
+    state.lookup = [];
+    state.activeDeckId = null;
     state.activeItemIndex = 0;
+    saveDecks();
+    saveLookup();
     saveSelectionState();
     hideModal("dataMgmtModal");
     renderAll();
   });
 
-  // Boot
   loadState();
   renderAll();
 })();
