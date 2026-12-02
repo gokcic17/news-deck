@@ -1228,22 +1228,36 @@ function updateLookupBadge() {
   if (el) el.textContent = String(lookupList.length);
 }
 
+function normalizeGenreName(g) {
+  const s = String(g || "総合").trim();
+  if (!s) return "総合";
+  if (s.indexOf("経済") !== -1 || s.indexOf("市場") !== -1 || s.indexOf("マネー") !== -1) return "経済・市場";
+  if (s.indexOf("社会") !== -1 || s.indexOf("インフラ") !== -1 || s.indexOf("制度") !== -1) return "社会・インフラ";
+  if (s.indexOf("テック") !== -1 || s.indexOf("科学") !== -1 || s.indexOf("国際") !== -1) return "テック・国際";
+  if (s.indexOf("ゴシップ") !== -1 || s.indexOf("芸能") !== -1 || s.indexOf("スポーツ") !== -1) return "ゴシップ・芸能・スポーツ";
+  if (s === "総合" || s === "general") return "総合";
+  return s;
+}
+
 function ensureActiveDeck() {
   sortDecksDesc();
   if (allDecks.length === 0) {
     activeDeckId = "";
     return null;
   }
-  let deck = allDecks.find(function(d) { return d.deck_id === activeDeckId; });
+  const byGenre = allDecks.filter(function(d) {
+    return normalizeGenreName(d.genre) === normalizeGenreName(activeGenre);
+  });
+  if (byGenre.length === 0) {
+    // Keep activeGenre as selected by user so empty-state for that genre renders properly
+    activeDeckId = "";
+    return null;
+  }
+  let deck = byGenre.find(function(d) { return d.deck_id === activeDeckId; });
   if (!deck) {
-    const byGenre = allDecks.filter(function(d) { return (d.genre || "総合") === activeGenre; });
-    deck = byGenre[0] || allDecks[0];
+    deck = byGenre[0];
     activeDeckId = deck.deck_id;
-    activeGenre = deck.genre || "総合";
     safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
-    safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
-  } else {
-    activeGenre = deck.genre || "総合";
   }
   return deck;
 }
@@ -1390,15 +1404,14 @@ function renderGenreAndRankScrollers() {
   const rankEl = document.getElementById("rankScroller");
   const deck = getActiveDeck();
 
-  // Genres present in decks + default genre list
-  const existingGenres = new Set(allDecks.map(function(d) { return d.genre || "総合"; }));
+  const existingGenres = new Set(allDecks.map(function(d) { return normalizeGenreName(d.genre); }));
   const allGenres = Array.from(new Set(GENRE_ORDER.concat(Array.from(existingGenres))));
 
   genreEl.innerHTML = allGenres.map(function(g) {
-    const count = allDecks.filter(function(d) { return (d.genre || "総合") === g; }).length;
-    const isAct = (deck && (deck.genre || "総合") === g) || (!deck && activeGenre === g);
+    const count = allDecks.filter(function(d) { return normalizeGenreName(d.genre) === g; }).length;
+    const isAct = normalizeGenreName(activeGenre) === g;
     const isGossip = g.indexOf("ゴシップ") !== -1 || g.indexOf("芸能") !== -1;
-    return '<button class="genre-chip ' + (isAct ? "active" : "") + ' ' + (isGossip ? "is-gossip" : "") + '" onclick="selectGenre(\'' + escHtml(g) + '\')">' +
+    return '<button type="button" class="genre-chip ' + (isAct ? "active" : "") + ' ' + (isGossip ? "is-gossip" : "") + '" onclick="selectGenre(\'' + escHtml(g) + '\')">' +
       escHtml(g) + (count > 0 ? " (" + count + ")" : "") +
     '</button>';
   }).join("");
@@ -1421,19 +1434,25 @@ function renderGenreAndRankScrollers() {
 }
 
 function selectGenre(genreName) {
-  activeGenre = genreName;
-  safeSet(STORAGE_KEYS.ACTIVE_GENRE, genreName);
-  const matching = allDecks.filter(function(d) { return (d.genre || "総合") === genreName; });
+  const normG = normalizeGenreName(genreName);
+  activeGenre = normG;
+  safeSet(STORAGE_KEYS.ACTIVE_GENRE, normG);
+  const matching = allDecks.filter(function(d) { return normalizeGenreName(d.genre) === normG; });
   if (matching.length > 0) {
     activeDeckId = matching[0].deck_id;
     safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
     currentRank = Number(matching[0].items[0] && matching[0].items[0].rank) || 1;
+  } else {
+    activeDeckId = "";
+    safeSet(STORAGE_KEYS.ACTIVE_DECK, "");
+    currentRank = 1;
   }
   if (currentTab === "lookup" || currentTab === "data") {
     currentTab = "analysis";
     syncBottomTabActive();
   }
   renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function selectRank(rank) {
@@ -1552,32 +1571,28 @@ function renderMain() {
 
   const deck = getActiveDeck();
   if (!deck) {
-    main.innerHTML =
-      '<div class="empty-state-card">' +
-        '<div class="empty-icon-wrap">' + ICONS.db + '</div>' +
-        '<h2 class="empty-title">学習データがまだ登録されていません</h2>' +
-        '<p class="empty-desc">フッター右端の「JSON読込」タブから、生成した日次JSONファイルまたはJSONテキストを読み込むと即座に表示されます。</p>' +
-        '<button class="empty-cta-btn" onclick="switchTab(\'data\')">' +
-          ICONS.db + ' <span>JSONデータを読み込む</span>' +
-        '</button>' +
-      '</div>';
-    return;
-  }
-
-  // Check if selected genre has no deck yet
-  if ((deck.genre || "総合") !== activeGenre) {
-    const hasSelectedGenre = allDecks.some(function(d) { return (d.genre || "総合") === activeGenre; });
-    if (!hasSelectedGenre) {
+    if (allDecks.length === 0) {
       main.innerHTML =
         '<div class="empty-state-card">' +
+          '<div class="empty-icon-wrap">' + ICONS.db + '</div>' +
+          '<h2 class="empty-title">学習データがまだ登録されていません</h2>' +
+          '<p class="empty-desc">フッター右端の「JSON読込」タブから、生成した日次JSONファイルまたはJSONテキストを読み込むと即座に表示されます。</p>' +
+          '<button type="button" class="empty-cta-btn" onclick="switchTab(\'data\')">' +
+            ICONS.db + ' <span>JSONデータを読み込む</span>' +
+          '</button>' +
+        '</div>';
+    } else {
+      main.innerHTML =
+        '<div class="empty-state-card">' +
+          '<div class="empty-icon-wrap">' + ICONS.db + '</div>' +
           '<h2 class="empty-title">「' + escHtml(activeGenre) + '」のJSONはまだ未登録です</h2>' +
-          '<p class="empty-desc">このジャンル専用のJSONを読み込むと、ここで切り替えて閲覧できます。</p>' +
-          '<button class="empty-cta-btn" onclick="switchTab(\'data\')">' +
+          '<p class="empty-desc">「' + escHtml(activeGenre) + '」ジャンルのJSONを読み込むと、ここで切り替えて閲覧できます。</p>' +
+          '<button type="button" class="empty-cta-btn" onclick="switchTab(\'data\')">' +
             ICONS.db + ' <span>JSONを読み込む</span>' +
           '</button>' +
         '</div>';
-      return;
     }
+    return;
   }
 
   const item = getActiveItem();
@@ -2067,7 +2082,7 @@ function normalizeDeck(obj, hint) {
 
   const today = new Date().toISOString().slice(0, 10);
   const dateStr = obj.date || today;
-  const genreStr = obj.genre || "総合";
+  const genreStr = normalizeGenreName(obj.genre || "総合");
   const slotStr = obj.slot || "";
   const id = obj.deck_id || (dateStr + "_" + (slotStr || "deck") + "_" + genreStr + "_" + Date.now() + "_" + (hint || 0));
 
