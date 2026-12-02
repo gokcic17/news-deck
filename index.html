@@ -409,20 +409,23 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 8px;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 8px;
+    flex-wrap: nowrap;
   }
   .hero-meta-left {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex-wrap: wrap;
+    min-width: 0;
+    flex: 1;
   }
   .rank-label {
     font-size: 12px;
     font-weight: 800;
     color: var(--primary);
     letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .cat-badge {
     font-size: 11px;
@@ -432,25 +435,42 @@
     border: 1px solid var(--border);
     padding: 2px 8px;
     border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .clip-toggle-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
-    border-radius: 999px;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg-sub);
     color: var(--text-muted);
-    font-size: 11.5px;
-    font-weight: 800;
     cursor: pointer;
+    flex-shrink: 0;
     transition: all 0.15s ease;
+  }
+  .clip-toggle-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .clip-toggle-btn.clipped {
     background: var(--clip-bg);
     color: var(--clip-gold);
     border-color: var(--clip-gold);
+  }
+  .clip-toggle-btn.clipped svg {
+    fill: currentColor;
   }
 
   .hero-title {
@@ -1980,7 +2000,7 @@ function renderMain() {
       '<button type="button" class="swipe-nav-btn" onclick="' + prevBtnAction + '" ' + (!prevBtnAction ? "disabled" : "") + '>' +
         ICONS.chevLeft + ' <span>' + escHtml(prevBtnLabel) + '</span>' +
       '</button>' +
-      '<span>スワイプ切替（' + (curIdx + 1) + '/' + items.length + '）</span>' +
+      '<span>' + (curIdx + 1) + ' / ' + items.length + '</span>' +
       '<button type="button" class="swipe-nav-btn" onclick="' + nextBtnAction + '" ' + (!nextBtnAction ? "disabled" : "") + '>' +
         '<span>' + escHtml(nextBtnLabel) + '</span> ' + ICONS.chevRight +
       '</button>' +
@@ -1991,8 +2011,8 @@ function renderMain() {
           '<span class="rank-label">RANKING #' + escHtml(item.rank || (curIdx + 1)) + '</span>' +
           '<span class="cat-badge">' + escHtml(deck.genre || "総合") + (item.category ? " ｜ " + escHtml(item.category) : "") + '</span>' +
         '</div>' +
-        '<button type="button" class="clip-toggle-btn ' + (clipped ? "clipped" : "") + '" onclick="toggleArticleClip()">' +
-          (clipped ? '★ クリップ済' : '☆ クリップ') +
+        '<button type="button" class="clip-toggle-btn ' + (clipped ? "clipped" : "") + '" onclick="toggleArticleClip()" aria-label="' + (clipped ? "クリップ解除" : "クリップ") + '" title="' + (clipped ? "クリップ解除" : "クリップ") + '">' +
+          '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
         '</button>' +
       '</div>' +
       '<h1 class="hero-title">' + escHtml(item.title || "") + '</h1>' +
@@ -3094,7 +3114,7 @@ function renderOverviewModal() {
         '<button type="button" class="swipe-nav-btn" onclick="switchOverviewGenre(\'prev\')" ' + (!prevG ? 'disabled' : '') + '>' +
           ICONS.chevLeft + ' <span>' + escHtml(prevG ? prevG.genre : '前ジャンル') + '</span>' +
         '</button>' +
-        '<span style="font-weight:800;color:var(--text-main);">[' + escHtml(normalizeGenreName(activeGenre)) + '] ←スワイプ切替→</span>' +
+        '<span style="font-weight:800;color:var(--text-main);">[' + escHtml(normalizeGenreName(activeGenre)) + ']</span>' +
         '<button type="button" class="swipe-nav-btn" onclick="switchOverviewGenre(\'next\')" ' + (!nextG ? 'disabled' : '') + '>' +
           '<span>' + escHtml(nextG ? nextG.genre : '次ジャンル') + '</span> ' + ICONS.chevRight +
         '</button>' +
