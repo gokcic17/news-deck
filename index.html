@@ -8,16 +8,17 @@
 <title>News Intelligence & Learning Studio</title>
 <style>
 :root {
-  --bg: #f4f6f9;
+  --bg: #fffaf5;
   --surface: #ffffff;
-  --surface-sub: #f8fafc;
-  --text: #0f172a;
-  --text-sub: #475569;
-  --text-muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #1d4ed8;
-  --primary-soft: #eff6ff;
-  --topbar-bg: rgba(255, 255, 255, 0.96);
+  --surface-sub: #fff5eb;
+  --text: #1c1917;
+  --text-sub: #57534e;
+  --text-muted: #78716c;
+  --border: #fed7aa;
+  --primary: #ea580c;
+  --primary-hover: #c2410c;
+  --primary-soft: #ffedd5;
+  --header-bg: rgba(255, 250, 245, 0.96);
   --kw-bg: #fef3c7;
   --kw-text: #92400e;
   --kw-border: #f59e0b;
@@ -33,7 +34,22 @@
   --lose-text: #991b1b;
   --gossip-accent: #be185d;
   --gossip-soft: #fdf2f8;
+  --shadow: 0 2px 8px rgba(234, 88, 12, 0.08);
   --radius: 12px;
+}
+
+[data-theme="blue"] {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-sub: #f8fafc;
+  --text: #0f172a;
+  --text-sub: #475569;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #eff6ff;
+  --header-bg: rgba(255, 255, 255, 0.96);
   --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
@@ -45,9 +61,10 @@
   --text-sub: #cbd5e1;
   --text-muted: #94a3b8;
   --border: #334155;
-  --primary: #60a5fa;
-  --primary-soft: #1e3a8a;
-  --topbar-bg: rgba(17, 24, 39, 0.96);
+  --primary: #fb923c;
+  --primary-hover: #f97316;
+  --primary-soft: #431407;
+  --header-bg: rgba(17, 24, 39, 0.96);
   --kw-bg: #451a03;
   --kw-text: #fde68a;
   --kw-border: #d97706;
@@ -63,7 +80,7 @@
   --lose-text: #fecaca;
   --gossip-accent: #f472b6;
   --gossip-soft: #500724;
-  --shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme="sepia"] {
@@ -74,24 +91,11 @@
   --text-sub: #57493a;
   --text-muted: #7d6d5b;
   --border: #dfd5c5;
-  --primary: #9a3412;
-  --primary-soft: #ffedd5;
-  --topbar-bg: rgba(251, 248, 241, 0.96);
-  --kw-bg: #fef3c7;
-  --kw-text: #78350f;
-  --kw-border: #d97706;
-  --person-bg: #e0f2fe;
-  --person-text: #0c4a6e;
-  --person-border: #0284c7;
-  --org-bg: #f3e8ff;
-  --org-text: #581c87;
-  --org-border: #9333ea;
-  --win-bg: #dcfce7;
-  --win-text: #14532d;
-  --lose-bg: #fee2e2;
-  --lose-text: #7f1d1d;
-  --gossip-accent: #be185d;
-  --gossip-soft: #fce7f3;
+  --primary: #b45309;
+  --primary-hover: #92400e;
+  --primary-soft: #fef3c7;
+  --header-bg: rgba(251, 248, 241, 0.96);
+  --shadow: 0 2px 8px rgba(44, 36, 27, 0.06);
 }
 
 [data-theme="forest"] {
@@ -103,23 +107,10 @@
   --text-muted: #5c7a69;
   --border: #cfe0d6;
   --primary: #15803d;
+  --primary-hover: #166534;
   --primary-soft: #dcfce7;
-  --topbar-bg: rgba(255, 255, 255, 0.96);
-  --kw-bg: #fef3c7;
-  --kw-text: #92400e;
-  --kw-border: #f59e0b;
-  --person-bg: #e0f2fe;
-  --person-text: #075985;
-  --person-border: #0284c7;
-  --org-bg: #f3e8ff;
-  --org-text: #6b21a8;
-  --org-border: #9333ea;
-  --win-bg: #dcfce7;
-  --win-text: #166534;
-  --lose-bg: #fee2e2;
-  --lose-text: #991b1b;
-  --gossip-accent: #be185d;
-  --gossip-soft: #fdf2f8;
+  --header-bg: rgba(255, 255, 255, 0.96);
+  --shadow: 0 2px 8px rgba(16, 42, 28, 0.06);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -133,39 +124,56 @@ body {
   font-size: 15px;
 }
 
+svg.ico {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Single-line Compact Sticky Header */
 header.topbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--topbar-bg);
+  background: var(--header-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
-  padding: 10px 14px;
+  padding: 8px 12px;
 }
 .topbar-row {
   max-width: 920px;
   margin: 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
   align-items: center;
   justify-content: space-between;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.topbar-row::-webkit-scrollbar { display: none; }
 .brand {
   font-weight: 800;
-  font-size: 15px;
-  letter-spacing: -0.02em;
+  font-size: 14px;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 .genre-badge {
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: var(--primary-soft);
   color: var(--primary);
+  white-space: nowrap;
 }
 .genre-badge.is-gossip {
   background: var(--gossip-soft);
@@ -173,26 +181,29 @@ header.topbar {
 }
 .toolbar-actions {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  gap: 5px;
   align-items: center;
+  flex-shrink: 0;
 }
+
 button, .btn {
   appearance: none;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   border-radius: 8px;
-  padding: 7px 11px;
-  font-size: 13px;
+  padding: 6px 9px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
   text-decoration: none;
 }
-button:active, .btn:active { transform: scale(0.98); }
+button:active, .btn:active { transform: scale(0.97); }
 button.primary {
   background: var(--primary);
   color: #fff;
@@ -205,23 +216,25 @@ select.theme-select {
   background: var(--surface);
   color: var(--text);
   border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 12.5px;
+  padding: 5px 7px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 main.container {
   max-width: 920px;
   margin: 0 auto;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
+/* Deck & Rank Navigation */
 .deck-bar {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 10px 12px;
-  margin-bottom: 12px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
@@ -229,32 +242,36 @@ main.container {
 }
 .deck-bar-top {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
-  flex-wrap: wrap;
 }
 .deck-select-btn {
   flex: 1;
-  min-width: 200px;
+  min-width: 0;
   justify-content: space-between;
-  text-align: left;
   background: var(--surface-sub);
   font-weight: 700;
+  overflow: hidden;
+}
+.deck-select-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .rank-strip {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding-bottom: 2px;
   scrollbar-width: thin;
 }
 .rank-chip {
   flex: 0 0 auto;
-  padding: 6px 11px;
+  padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text-sub);
 }
@@ -264,12 +281,13 @@ main.container {
   border-color: var(--primary);
 }
 
+/* Hero Card */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
   box-shadow: var(--shadow);
 }
 .card.gossip-theme { border-top: 4px solid var(--gossip-accent); }
@@ -290,17 +308,25 @@ main.container {
   font-weight: 600;
 }
 h1.article-title {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.4;
-  margin: 4px 0 10px 0;
+  margin: 4px 0 8px 0;
   font-weight: 800;
+}
+.swipe-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
 }
 .summary-box {
   background: var(--surface-sub);
   border-left: 3px solid var(--primary);
   padding: 10px 12px;
   border-radius: 0 8px 8px 0;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   font-size: 14.5px;
 }
 .gossip-theme .summary-box { border-left-color: var(--gossip-accent); }
@@ -309,7 +335,7 @@ h1.article-title {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .source-link-chip {
   display: inline-flex;
@@ -325,6 +351,38 @@ h1.article-title {
   text-decoration: none;
 }
 
+/* Section Tabs (Previous Tabbed UI Restored) */
+.section-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 2px 8px 2px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.section-tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 13px;
+  font-weight: 700;
+}
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.tab-count {
+  font-size: 11px;
+  opacity: 0.85;
+  margin-left: 2px;
+}
+
+/* Highlights */
 .hl-kw {
   background: var(--kw-bg);
   color: var(--kw-text);
@@ -355,12 +413,13 @@ h1.article-title {
 .legend-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 11.5px;
   color: var(--text-sub);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
+/* Sub-items */
 .sec-title {
   font-size: 15px;
   font-weight: 800;
@@ -428,6 +487,7 @@ h1.article-title {
   color: var(--gossip-accent);
 }
 
+/* Quiz */
 .quiz-options {
   display: flex;
   flex-direction: column;
@@ -437,6 +497,7 @@ h1.article-title {
 .quiz-opt-btn {
   justify-content: flex-start;
   text-align: left;
+  white-space: normal;
   padding: 9px 12px;
   background: var(--surface);
   font-weight: 500;
@@ -456,7 +517,7 @@ h1.article-title {
 
 .entity-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 8px;
 }
 .entity-card {
@@ -467,13 +528,14 @@ h1.article-title {
   cursor: pointer;
 }
 
+/* Bottom Navigation & Selection Bar */
 nav.bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 45;
-  background: var(--topbar-bg);
+  background: var(--header-bg);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--border);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) 8px;
@@ -502,7 +564,7 @@ nav.bottom-nav {
   z-index: 50;
   max-width: 900px;
   margin: 0 auto;
-  background: #0f172a;
+  background: #1c1917;
   color: #fff;
   padding: 10px 12px;
   border-radius: 12px;
@@ -520,6 +582,7 @@ nav.bottom-nav {
   white-space: nowrap;
 }
 
+/* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -625,27 +688,37 @@ input[type="text"] { flex: 1; min-width: 140px; }
       <span id="activeGenreBadge" class="genre-badge">未読込</span>
     </div>
     <div class="toolbar-actions">
-      <select id="themeSelector" class="theme-select" title="カラーテーマ切替" aria-label="カラーテーマ">
-        <option value="light">☀️ ライト</option>
-        <option value="dark">🌙 ダーク</option>
-        <option value="sepia">📜 セピア</option>
-        <option value="forest">🌲 フォレスト</option>
+      <select id="themeSelector" class="theme-select" aria-label="カラーテーマ">
+        <option value="orange">オレンジ</option>
+        <option value="blue">ブルー</option>
+        <option value="dark">ダーク</option>
+        <option value="sepia">セピア</option>
+        <option value="forest">フォレスト</option>
       </select>
-      <button type="button" id="btnRandomArticle" title="蓄積された過去記事からランダム表示">🎲 ランダム</button>
-      <button type="button" id="btnOpenImport" class="primary">＋ JSON読込</button>
-      <button type="button" id="btnOpenDataMgmt">💾 PC連携</button>
+      <button type="button" id="btnRandomArticle" title="過去記事ランダム表示">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        <span>ランダム</span>
+      </button>
+      <button type="button" id="btnOpenImport" class="primary">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>JSON読込</span>
+      </button>
+      <button type="button" id="btnOpenDataMgmt" title="PC連携・バックアップ">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>連携</span>
+      </button>
     </div>
   </div>
 </header>
 
-<main class="container">
+<main class="container" id="swipeArea">
   <section class="deck-bar">
     <div class="deck-bar-top">
       <button type="button" id="btnOpenDeckPicker" class="deck-select-btn">
-        <span id="currentDeckLabel">JSON未読込</span>
-        <span>▼ 一覧・絞り込み</span>
+        <span class="deck-select-text" id="currentDeckLabel">JSON未読込</span>
+        <span style="flex-shrink:0;font-size:11.5px;color:var(--primary);">▼ 一覧</span>
       </button>
-      <span id="deckStatsLabel" style="font-size:12px;color:var(--text-muted);"></span>
+      <span id="deckStatsLabel" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;"></span>
     </div>
     <div id="rankStrip" class="rank-strip"></div>
   </section>
@@ -663,20 +736,20 @@ input[type="text"] { flex: 1; min-width: 140px; }
 
 <nav class="bottom-nav">
   <button type="button" class="nav-item active" data-nav="article">
-    <span>📰</span>
+    <svg class="ico" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
     <span>記事詳細</span>
   </button>
   <button type="button" class="nav-item" id="navLookupBtn">
-    <span>🔍</span>
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <span>後で調べる (<span id="lookupBadgeCount">0</span>)</span>
   </button>
   <button type="button" class="nav-item" id="navDeckBtn">
-    <span>🗂️</span>
+    <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
     <span>過去JSON一覧</span>
   </button>
 </nav>
 
-<!-- Modal: Entity / Keyword / Person / Org Detail -->
+<!-- Modal: Entity Detail -->
 <div id="entityModal" class="modal-backdrop">
   <div class="modal-panel">
     <div class="modal-header">
@@ -691,7 +764,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
 <div id="lookupModal" class="modal-backdrop">
   <div class="modal-panel">
     <div class="modal-header">
-      <h2 class="modal-title">🔍 後で調べるリスト</h2>
+      <h2 class="modal-title">後で調べるリスト</h2>
       <button type="button" class="small" data-close-modal="lookupModal">閉じる</button>
     </div>
 
@@ -736,7 +809,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
 <div id="deckPickerModal" class="modal-backdrop">
   <div class="modal-panel">
     <div class="modal-header">
-      <h2 class="modal-title">🗂️ 蓄積JSONデッキ選択</h2>
+      <h2 class="modal-title">蓄積JSONデッキ選択</h2>
       <button type="button" class="small" data-close-modal="deckPickerModal">閉じる</button>
     </div>
     <div class="input-row">
@@ -753,11 +826,11 @@ input[type="text"] { flex: 1; min-width: 140px; }
 <div id="importModal" class="modal-backdrop">
   <div class="modal-panel">
     <div class="modal-header">
-      <h2 class="modal-title">＋ 新規JSON読み込み</h2>
+      <h2 class="modal-title">新規JSON読み込み</h2>
       <button type="button" class="small" data-close-modal="importModal">閉じる</button>
     </div>
     <p style="font-size:13px;color:var(--text-sub);margin-top:0;">
-      JSONファイルを選択するか、生成されたJSONテキストをそのまま貼り付けてください（標準スキーマ・配列・バックアップ・単体記事JSONに対応）。
+      JSONファイルを選択するか、生成されたJSONテキストをそのまま貼り付けてください。
     </p>
     <div class="input-row">
       <input type="file" id="jsonFileInput" accept=".json,application/json,text/plain" multiple>
@@ -774,15 +847,15 @@ input[type="text"] { flex: 1; min-width: 140px; }
 <div id="dataMgmtModal" class="modal-backdrop">
   <div class="modal-panel">
     <div class="modal-header">
-      <h2 class="modal-title">💾 データ管理・PC連携エクスポート</h2>
+      <h2 class="modal-title">データ管理・PC連携エクスポート</h2>
       <button type="button" class="small" data-close-modal="dataMgmtModal">閉じる</button>
     </div>
     <p style="font-size:13px;color:var(--text-sub);margin-top:0;">
-      端末内に保存された全JSONデッキと「後で調べるリスト（検索回数履歴含む）」を1つのJSONファイルに書き出します。PCや別端末の「＋ JSON読込」から読み込むとそのまま引き継げます。
+      端末内に保存された全JSONデッキと「後で調べるリスト（検索回数履歴含む）」を1つのJSONファイルに書き出します。PC側の同画面で「JSON読込」から読み込むとそのまま引き継げます。
     </p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-      <button type="button" id="btnExportAllBackup" class="primary">⬇️ 全データをJSONエクスポート</button>
-      <button type="button" id="btnClearAllStorage">🗑️ 保存データを全消去</button>
+      <button type="button" id="btnExportAllBackup" class="primary">全データをJSONエクスポート</button>
+      <button type="button" id="btnClearAllStorage">保存データを全消去</button>
     </div>
     <div id="storageSummaryBox" class="sub-item" style="font-size:13px;"></div>
   </div>
@@ -793,11 +866,12 @@ input[type="text"] { flex: 1; min-width: 140px; }
   "use strict";
 
   const STORAGE_KEYS = {
-    DECKS: "nils_decks_v3",
-    LOOKUP: "nils_lookup_v3",
-    ACTIVE_DECK: "nils_active_deck_v3",
-    ACTIVE_ITEM: "nils_active_item_v3",
-    THEME: "nils_theme_v3"
+    DECKS: "nils_decks_v4",
+    LOOKUP: "nils_lookup_v4",
+    ACTIVE_DECK: "nils_active_deck_v4",
+    ACTIVE_ITEM: "nils_active_item_v4",
+    ACTIVE_TAB: "nils_active_tab_v4",
+    THEME: "nils_theme_v4"
   };
 
   let state = {
@@ -805,32 +879,30 @@ input[type="text"] { flex: 1; min-width: 140px; }
     lookup: [],
     activeDeckId: null,
     activeItemIndex: 0,
+    activeTab: "analysis",
     pendingSelection: "",
-    theme: "light"
+    theme: "orange"
   };
 
   function applyTheme(themeName) {
-    const valid = ["light", "dark", "sepia", "forest"];
-    const t = valid.includes(themeName) ? themeName : "light";
+    const valid = ["orange", "blue", "dark", "sepia", "forest"];
+    const t = valid.includes(themeName) ? themeName : "orange";
     state.theme = t;
-    if (t === "light") {
+    if (t === "orange") {
       document.documentElement.removeAttribute("data-theme");
     } else {
       document.documentElement.setAttribute("data-theme", t);
     }
     const sel = document.getElementById("themeSelector");
     if (sel) sel.value = t;
-    try {
-      localStorage.setItem(STORAGE_KEYS.THEME, t);
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEYS.THEME, t); } catch (e) {}
   }
 
   function loadState() {
     try {
-      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || "light";
-      applyTheme(savedTheme);
+      applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || "orange");
     } catch (e) {
-      applyTheme("light");
+      applyTheme("orange");
     }
 
     try {
@@ -847,6 +919,12 @@ input[type="text"] { flex: 1; min-width: 140px; }
       state.lookup = Array.isArray(parsedL) ? parsedL : [];
     } catch (e) {
       state.lookup = [];
+    }
+
+    try {
+      state.activeTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB) || "analysis";
+    } catch (e) {
+      state.activeTab = "analysis";
     }
 
     sortDecksDesc();
@@ -882,9 +960,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
   }
 
   function saveLookup() {
-    try {
-      localStorage.setItem(STORAGE_KEYS.LOOKUP, JSON.stringify(state.lookup));
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEYS.LOOKUP, JSON.stringify(state.lookup)); } catch (e) {}
     updateLookupBadge();
   }
 
@@ -892,6 +968,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
     try {
       localStorage.setItem(STORAGE_KEYS.ACTIVE_DECK, state.activeDeckId || "");
       localStorage.setItem(STORAGE_KEYS.ACTIVE_ITEM, String(state.activeItemIndex));
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, state.activeTab || "analysis");
     } catch (e) {}
   }
 
@@ -997,11 +1074,11 @@ input[type="text"] { flex: 1; min-width: 140px; }
       genreBadge.textContent = "未読込";
       genreBadge.classList.remove("is-gossip");
       deckLabel.textContent = "JSONデータ未読込";
-      statsLabel.textContent = "0デッキ";
+      statsLabel.textContent = "0件";
       rankStrip.innerHTML = "";
       container.innerHTML = `<div class="card empty-hero">
         <h2 style="margin-top:0;">JSONデータがまだ読み込まれていません</h2>
-        <p style="color:var(--text-sub);font-size:14px;">右上の「＋ JSON読込」から、生成したJSONファイルまたはJSONテキストを読み込んでください。</p>
+        <p style="color:var(--text-sub);font-size:14px;">右上の「JSON読込」から、生成したJSONファイルまたはJSONテキストを読み込んでください。</p>
         <button type="button" class="primary" id="btnEmptyOpenImport">＋ JSONを読み込む</button>
       </div>`;
       return;
@@ -1012,13 +1089,13 @@ input[type="text"] { flex: 1; min-width: 140px; }
     genreBadge.classList.toggle("is-gossip", isGossip);
 
     deckLabel.textContent = `${deck.date || ""} ${deck.slot ? "(" + deck.slot + ")" : ""} [${deck.genre || "総合"}] ${deck.title || ""}`;
-    statsLabel.textContent = `全${state.decks.length}デッキ蓄積中 / 全${countTotalArticles()}記事`;
+    statsLabel.textContent = `${state.decks.length}デッキ / ${countTotalArticles()}記事`;
 
     const items = Array.isArray(deck.items) ? deck.items : [];
     rankStrip.innerHTML = items.map((it, idx) => {
       const activeCls = idx === state.activeItemIndex ? "active" : "";
       const rLabel = it.rank ? `${it.rank}位` : `#${idx + 1}`;
-      const shortTitle = (it.title || "").slice(0, 14) + ((it.title || "").length > 14 ? "…" : "");
+      const shortTitle = (it.title || "").slice(0, 13) + ((it.title || "").length > 13 ? "…" : "");
       return `<button type="button" class="rank-chip ${activeCls}" data-item-idx="${idx}">${escHtml(rLabel)}: ${escHtml(shortTitle)}</button>`;
     }).join("");
 
@@ -1027,10 +1104,33 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
+    // Build available tabs dynamically based on content
+    const analysisCount = (item.deep_analysis || []).length + (item.player_impacts || []).length + (item.gossip_notes || []).length;
+    const connectCount = (item.relations || []).length + (item.connections || []).length;
+    const interviewCount = (item.interview_prep || []).length + (item.ortho_questions || []).length + (item.deep_questions || []).length;
+    const entityCount = (item.people || []).length + (item.organizations || []).length + (item.keywords || []).length;
+    const quizCount = (item.quizzes || []).length;
+
+    const tabs = [
+      { id: "analysis", label: "構造・損得", count: analysisCount },
+      { id: "connect", label: "相関・接続", count: connectCount },
+      { id: "interview", label: "取材質問", count: interviewCount },
+      { id: "entities", label: "人物・用語", count: entityCount },
+      { id: "quiz", label: "学問クイズ", count: quizCount },
+      { id: "all", label: "全表示", count: null }
+    ];
+    if (!tabs.some(t => t.id === state.activeTab)) {
+      state.activeTab = "analysis";
+    }
+
     let html = "";
 
     // Hero Card
     html += `<article class="card ${isGossip ? "gossip-theme" : ""}">
+      <div class="swipe-hint">
+        <span>← 左右スワイプで順位切替 (${state.activeItemIndex + 1} / ${items.length}) →</span>
+        <span>文字選択で「後で調べる」追加</span>
+      </div>
       <div class="meta-line">
         <span class="tag">${item.rank ? escHtml(item.rank + "位") : "TOP"}</span>
         ${item.category ? `<span class="tag">${escHtml(item.category)}</span>` : ""}
@@ -1038,196 +1138,227 @@ input[type="text"] { flex: 1; min-width: 140px; }
       </div>
       <h1 class="article-title">${escHtml(item.title || "無題")}</h1>
       <div class="legend-bar">
-        <span><span class="hl-kw">黄色</span>＝キーワード</span>
-        <span><span class="hl-person">水色</span>＝登場人物</span>
-        <span><span class="hl-org">紫色</span>＝組織・役職</span>
-        <span>※文字選択で「後で調べる」追加可</span>
+        <span><span class="hl-kw">黄</span>＝キーワード</span>
+        <span><span class="hl-person">水色</span>＝人物</span>
+        <span><span class="hl-org">紫</span>＝組織・役職</span>
       </div>
       <div class="summary-box">${highlightText(item.summary || "", item)}</div>
       ${renderSourceLinks(item.source_links)}
     </article>`;
 
-    // 1. Deep Analysis
-    if (Array.isArray(item.deep_analysis) && item.deep_analysis.length > 0) {
-      html += `<section class="card">
-        <h2 class="sec-title"><span>🧠 行間解説・構造分析</span><span style="font-size:12px;color:var(--text-muted);">${item.deep_analysis.length}件</span></h2>
-        ${item.deep_analysis.map(d => `
-          <div class="sub-item">
-            <div class="sub-item-head">${escHtml(d.heading || "")}</div>
-            <div>${highlightText(d.body || "", item)}</div>
-            ${renderCitation(d.source_label, d.source_url, d.fact_type)}
-          </div>
-        `).join("")}
-      </section>`;
+    // Section Tabs Bar
+    html += `<div class="section-tabs" role="tablist">
+      ${tabs.map(t => `
+        <button type="button" class="tab-btn ${state.activeTab === t.id ? "active" : ""}" data-tab-id="${t.id}">
+          ${escHtml(t.label)}${t.count !== null ? `<span class="tab-count">(${t.count})</span>` : ""}
+        </button>
+      `).join("")}
+    </div>`;
+
+    const showTab = (tabKey) => state.activeTab === "all" || state.activeTab === tabKey;
+
+    // TAB: analysis (Deep Analysis + Player Impacts + Gossip Notes)
+    if (showTab("analysis")) {
+      if (Array.isArray(item.deep_analysis) && item.deep_analysis.length > 0) {
+        html += `<section class="card">
+          <h2 class="sec-title"><span>行間解説・構造分析</span><span style="font-size:12px;color:var(--text-muted);">${item.deep_analysis.length}件</span></h2>
+          ${item.deep_analysis.map(d => `
+            <div class="sub-item">
+              <div class="sub-item-head">${escHtml(d.heading || "")}</div>
+              <div>${highlightText(d.body || "", item)}</div>
+              ${renderCitation(d.source_label, d.source_url, d.fact_type)}
+            </div>
+          `).join("")}
+        </section>`;
+      }
+
+      if (Array.isArray(item.player_impacts) && item.player_impacts.length > 0) {
+        html += `<section class="card">
+          <h2 class="sec-title"><span>プレイヤー主観の損得・インセンティブ</span><span style="font-size:12px;color:var(--text-muted);">${item.player_impacts.length}件</span></h2>
+          ${item.player_impacts.map(p => {
+            const st = p.stance || "";
+            const stCls = st.includes("得") || st.includes("勝") ? "stance-win" : (st.includes("損") || st.includes("敗") ? "stance-lose" : "stance-mid");
+            return `<div class="sub-item">
+              <div class="sub-item-head">
+                <span>${highlightText(p.player || "", item)}</span>
+                ${st ? `<span class="${stCls}">${escHtml(st)}</span>` : ""}
+              </div>
+              <div>${highlightText(p.impact || "", item)}</div>
+              ${renderCitation(p.source_label, p.source_url, p.fact_type)}
+            </div>`;
+          }).join("")}
+        </section>`;
+      }
+
+      if (Array.isArray(item.gossip_notes) && item.gossip_notes.length > 0) {
+        html += `<section class="card gossip-theme">
+          <h2 class="sec-title"><span>業界力学・噂・雑談ネタ帳</span><span style="font-size:12px;color:var(--text-muted);">${item.gossip_notes.length}件</span></h2>
+          ${item.gossip_notes.map(g => {
+            const isRumor = (g.fact_type || "").includes("噂") || (g.fact_type || "").includes("文脈");
+            return `<div class="sub-item">
+              <div class="sub-item-head">
+                <span class="${isRumor ? "rumor-badge" : "fact-badge"}">${escHtml(g.fact_type || "業界文脈")}</span>
+                <span>${escHtml(g.topic || "")}</span>
+              </div>
+              <div>${highlightText(g.detail || "", item)}</div>
+              ${renderCitation(g.source_label, g.source_url, null)}
+            </div>`;
+          }).join("")}
+        </section>`;
+      }
+
+      if (state.activeTab === "analysis" && analysisCount === 0) {
+        html += `<div class="card"><p style="color:var(--text-muted);margin:0;">このタブの項目はありません。</p></div>`;
+      }
     }
 
-    // 2. Player主観の影響
-    if (Array.isArray(item.player_impacts) && item.player_impacts.length > 0) {
-      html += `<section class="card">
-        <h2 class="sec-title"><span>⚖️ プレイヤー主観の損得・インセンティブ</span><span style="font-size:12px;color:var(--text-muted);">${item.player_impacts.length}件</span></h2>
-        ${item.player_impacts.map(p => {
-          const st = p.stance || "";
-          const stCls = st.includes("得") || st.includes("勝") ? "stance-win" : (st.includes("損") || st.includes("敗") ? "stance-lose" : "stance-mid");
-          return `<div class="sub-item">
-            <div class="sub-item-head">
-              <span>${highlightText(p.player || "", item)}</span>
-              ${st ? `<span class="${stCls}">${escHtml(st)}</span>` : ""}
+    // TAB: connect (Relations + Organic Connections)
+    if (showTab("connect")) {
+      if (Array.isArray(item.relations) && item.relations.length > 0) {
+        html += `<section class="card">
+          <h2 class="sec-title"><span>人間関係・組織の相関</span><span style="font-size:12px;color:var(--text-muted);">${item.relations.length}件</span></h2>
+          ${item.relations.map(r => `
+            <div class="sub-item">
+              <div class="sub-item-head">
+                <span>${highlightText(r.from || "", item)}</span>
+                <span class="tag">${escHtml(r.type || "関係")}</span>
+                <span>${highlightText(r.to || "", item)}</span>
+              </div>
+              <div>${highlightText(r.detail || "", item)}</div>
+              ${renderCitation(r.source_label, r.source_url, r.fact_type)}
             </div>
-            <div>${highlightText(p.impact || "", item)}</div>
-            ${renderCitation(p.source_label, p.source_url, p.fact_type)}
+          `).join("")}
+        </section>`;
+      }
+
+      if (Array.isArray(item.connections) && item.connections.length > 0) {
+        html += `<section class="card">
+          <h2 class="sec-title"><span>有機的コネクト（他領域・歴史接続）</span><span style="font-size:12px;color:var(--text-muted);">${item.connections.length}件</span></h2>
+          ${item.connections.map(c => `
+            <div class="sub-item">
+              <div class="sub-item-head">${escHtml(c.title || "")}</div>
+              <div>${highlightText(c.detail || "", item)}</div>
+              ${renderCitation(c.source_label, c.source_url, c.fact_type)}
+            </div>
+          `).join("")}
+        </section>`;
+      }
+
+      if (state.activeTab === "connect" && connectCount === 0) {
+        html += `<div class="card"><p style="color:var(--text-muted);margin:0;">相関・接続データはありません。</p></div>`;
+      }
+    }
+
+    // TAB: interview (Prep + Ortho + Deep Questions with Always-Visible Intent)
+    if (showTab("interview")) {
+      const hasPrep = Array.isArray(item.interview_prep) && item.interview_prep.length > 0;
+      const hasOrtho = Array.isArray(item.ortho_questions) && item.ortho_questions.length > 0;
+      const hasDeepQ = Array.isArray(item.deep_questions) && item.deep_questions.length > 0;
+      if (hasPrep || hasOrtho || hasDeepQ) {
+        html += `<section class="card">
+          <h2 class="sec-title"><span>取材カンペ・質問設計（意図常時表示）</span></h2>`;
+        if (hasPrep) {
+          html += `<div class="sub-item">
+            <div class="sub-item-head">事前確認・データ下調べ</div>
+            <ul style="margin:4px 0 0 18px;padding:0;">
+              ${item.interview_prep.map(p => `<li>${highlightText(p, item)}</li>`).join("")}
+            </ul>
           </div>`;
-        }).join("")}
-      </section>`;
-    }
-
-    // 3. Gossip / Entertainment / Sports
-    if (Array.isArray(item.gossip_notes) && item.gossip_notes.length > 0) {
-      html += `<section class="card gossip-theme">
-        <h2 class="sec-title"><span>🍸 業界力学・噂・雑談ネタ帳</span><span style="font-size:12px;color:var(--text-muted);">${item.gossip_notes.length}件</span></h2>
-        ${item.gossip_notes.map(g => {
-          const isRumor = (g.fact_type || "").includes("噂") || (g.fact_type || "").includes("文脈");
-          return `<div class="sub-item">
-            <div class="sub-item-head">
-              <span class="${isRumor ? "rumor-badge" : "fact-badge"}">${escHtml(g.fact_type || "業界文脈")}</span>
-              <span>${escHtml(g.topic || "")}</span>
+        }
+        if (hasOrtho) {
+          html += `<div style="font-weight:700;font-size:13px;margin:10px 0 6px 0;color:var(--text-sub);">オーソドックスな質問 (${item.ortho_questions.length}件)</div>`;
+          html += item.ortho_questions.map(q => `
+            <div class="sub-item">
+              <div class="sub-item-head">Q. ${highlightText(q.question || "", item)}</div>
+              <div class="intent-always"><strong>意図：</strong>${highlightText(q.intent || "", item)}</div>
             </div>
-            <div>${highlightText(g.detail || "", item)}</div>
-            ${renderCitation(g.source_label, g.source_url, null)}
-          </div>`;
-        }).join("")}
-      </section>`;
-    }
-
-    // 4. Relations
-    if (Array.isArray(item.relations) && item.relations.length > 0) {
-      html += `<section class="card">
-        <h2 class="sec-title"><span>🕸️ 人間関係・組織の相関</span><span style="font-size:12px;color:var(--text-muted);">${item.relations.length}件</span></h2>
-        ${item.relations.map(r => `
-          <div class="sub-item">
-            <div class="sub-item-head">
-              <span>${highlightText(r.from || "", item)}</span>
-              <span class="tag">${escHtml(r.type || "関係")}</span>
-              <span>${highlightText(r.to || "", item)}</span>
+          `).join("");
+        }
+        if (hasDeepQ) {
+          html += `<div style="font-weight:700;font-size:13px;margin:10px 0 6px 0;color:var(--text-sub);">深掘り・核心を突く質問 (${item.deep_questions.length}件)</div>`;
+          html += item.deep_questions.map(q => `
+            <div class="sub-item">
+              <div class="sub-item-head">Q. ${highlightText(q.question || "", item)}</div>
+              <div class="intent-always"><strong>意図：</strong>${highlightText(q.intent || "", item)}</div>
             </div>
-            <div>${highlightText(r.detail || "", item)}</div>
-            ${renderCitation(r.source_label, r.source_url, r.fact_type)}
-          </div>
-        `).join("")}
-      </section>`;
+          `).join("");
+        }
+        html += `</section>`;
+      } else if (state.activeTab === "interview") {
+        html += `<div class="card"><p style="color:var(--text-muted);margin:0;">取材質問データはありません。</p></div>`;
+      }
     }
 
-    // 5. Connections
-    if (Array.isArray(item.connections) && item.connections.length > 0) {
-      html += `<section class="card">
-        <h2 class="sec-title"><span>🔗 有機的コネクト（他領域・歴史接続）</span><span style="font-size:12px;color:var(--text-muted);">${item.connections.length}件</span></h2>
-        ${item.connections.map(c => `
-          <div class="sub-item">
-            <div class="sub-item-head">${escHtml(c.title || "")}</div>
-            <div>${highlightText(c.detail || "", item)}</div>
-            ${renderCitation(c.source_label, c.source_url, c.fact_type)}
-          </div>
-        `).join("")}
-      </section>`;
+    // TAB: entities (People + Orgs + Keywords)
+    if (showTab("entities")) {
+      const hasPeople = Array.isArray(item.people) && item.people.length > 0;
+      const hasOrgs = Array.isArray(item.organizations) && item.organizations.length > 0;
+      const hasKws = Array.isArray(item.keywords) && item.keywords.length > 0;
+      if (hasPeople || hasOrgs || hasKws) {
+        html += `<section class="card">
+          <h2 class="sec-title"><span>登場人物・組織/役職・キーワード一覧（タップで詳細）</span></h2>
+          <div class="entity-grid">`;
+        if (hasPeople) {
+          item.people.forEach((p, idx) => {
+            html += `<div class="entity-card" data-entity-type="person" data-entity-idx="${idx}">
+              <div style="font-size:11px;color:var(--person-text);font-weight:800;">登場人物</div>
+              <div style="font-weight:800;">${escHtml(p.name || p.term || "")}</div>
+              <div style="font-size:12px;color:var(--text-sub);">${escHtml(p.role || "")}</div>
+            </div>`;
+          });
+        }
+        if (hasOrgs) {
+          item.organizations.forEach((o, idx) => {
+            html += `<div class="entity-card" data-entity-type="org" data-entity-idx="${idx}">
+              <div style="font-size:11px;color:var(--org-text);font-weight:800;">組織・役職</div>
+              <div style="font-weight:800;">${escHtml(o.name || o.term || "")}</div>
+              <div style="font-size:12px;color:var(--text-sub);">${escHtml((o.description || o.summary || "").slice(0, 36))}…</div>
+            </div>`;
+          });
+        }
+        if (hasKws) {
+          item.keywords.forEach((k, idx) => {
+            html += `<div class="entity-card" data-entity-type="kw" data-entity-idx="${idx}">
+              <div style="font-size:11px;color:var(--kw-text);font-weight:800;">キーワード</div>
+              <div style="font-weight:800;">${escHtml(k.term || k.name || "")}</div>
+              <div style="font-size:12px;color:var(--text-sub);">${escHtml((k.summary || k.description || "").slice(0, 36))}…</div>
+            </div>`;
+          });
+        }
+        html += `</div></section>`;
+      } else if (state.activeTab === "entities") {
+        html += `<div class="card"><p style="color:var(--text-muted);margin:0;">登場人物・組織・キーワードはありません。</p></div>`;
+      }
     }
 
-    // 6. Journalism Prep & Questions
-    const hasPrep = Array.isArray(item.interview_prep) && item.interview_prep.length > 0;
-    const hasOrtho = Array.isArray(item.ortho_questions) && item.ortho_questions.length > 0;
-    const hasDeepQ = Array.isArray(item.deep_questions) && item.deep_questions.length > 0;
-    if (hasPrep || hasOrtho || hasDeepQ) {
-      html += `<section class="card">
-        <h2 class="sec-title"><span>🎤 取材カンペ・質問設計（意図常時表示）</span></h2>`;
-      if (hasPrep) {
-        html += `<div class="sub-item">
-          <div class="sub-item-head">事前確認・データ下調べ</div>
-          <ul style="margin:4px 0 0 18px;padding:0;">
-            ${item.interview_prep.map(p => `<li>${highlightText(p, item)}</li>`).join("")}
-          </ul>
-        </div>`;
-      }
-      if (hasOrtho) {
-        html += `<div style="font-weight:700;font-size:13px;margin:10px 0 6px 0;color:var(--text-sub);">オーソドックスな質問 (${item.ortho_questions.length}件)</div>`;
-        html += item.ortho_questions.map(q => `
-          <div class="sub-item">
-            <div class="sub-item-head">Q. ${highlightText(q.question || "", item)}</div>
-            <div class="intent-always"><strong>意図：</strong>${highlightText(q.intent || "", item)}</div>
-          </div>
-        `).join("");
-      }
-      if (hasDeepQ) {
-        html += `<div style="font-weight:700;font-size:13px;margin:10px 0 6px 0;color:var(--text-sub);">深掘り・核心を突く質問 (${item.deep_questions.length}件)</div>`;
-        html += item.deep_questions.map(q => `
-          <div class="sub-item">
-            <div class="sub-item-head">Q. ${highlightText(q.question || "", item)}</div>
-            <div class="intent-always"><strong>意図：</strong>${highlightText(q.intent || "", item)}</div>
-          </div>
-        `).join("");
-      }
-      html += `</section>`;
-    }
-
-    // 7. Entities Directory
-    const hasPeople = Array.isArray(item.people) && item.people.length > 0;
-    const hasOrgs = Array.isArray(item.organizations) && item.organizations.length > 0;
-    const hasKws = Array.isArray(item.keywords) && item.keywords.length > 0;
-    if (hasPeople || hasOrgs || hasKws) {
-      html += `<section class="card">
-        <h2 class="sec-title"><span>📚 登場人物・組織/役職・キーワード一覧（タップで詳細）</span></h2>
-        <div class="entity-grid">`;
-      if (hasPeople) {
-        item.people.forEach((p, idx) => {
-          html += `<div class="entity-card" data-entity-type="person" data-entity-idx="${idx}">
-            <div style="font-size:11px;color:var(--person-text);font-weight:800;">👤 登場人物</div>
-            <div style="font-weight:800;">${escHtml(p.name || p.term || "")}</div>
-            <div style="font-size:12px;color:var(--text-sub);">${escHtml(p.role || "")}</div>
-          </div>`;
-        });
-      }
-      if (hasOrgs) {
-        item.organizations.forEach((o, idx) => {
-          html += `<div class="entity-card" data-entity-type="org" data-entity-idx="${idx}">
-            <div style="font-size:11px;color:var(--org-text);font-weight:800;">🏛️ 組織・役職</div>
-            <div style="font-weight:800;">${escHtml(o.name || o.term || "")}</div>
-            <div style="font-size:12px;color:var(--text-sub);">${escHtml((o.description || o.summary || "").slice(0, 36))}…</div>
-          </div>`;
-        });
-      }
-      if (hasKws) {
-        item.keywords.forEach((k, idx) => {
-          html += `<div class="entity-card" data-entity-type="kw" data-entity-idx="${idx}">
-            <div style="font-size:11px;color:var(--kw-text);font-weight:800;">🔑 キーワード</div>
-            <div style="font-weight:800;">${escHtml(k.term || k.name || "")}</div>
-            <div style="font-size:12px;color:var(--text-sub);">${escHtml((k.summary || k.description || "").slice(0, 36))}…</div>
-          </div>`;
-        });
-      }
-      html += `</div></section>`;
-    }
-
-    // 8. Quizzes
-    if (Array.isArray(item.quizzes) && item.quizzes.length > 0) {
-      html += `<section class="card">
-        <h2 class="sec-title"><span>🎓 学問視点クイズ（政治・経済・法・社会学ほか）</span><span style="font-size:12px;color:var(--text-muted);">${item.quizzes.length}問</span></h2>
-        ${item.quizzes.map((qz, qIdx) => `
-          <div class="sub-item" data-quiz-idx="${qIdx}">
-            <div class="sub-item-head">
-              <span class="tag">${escHtml(qz.field || "学問")}</span>
-              <span>${escHtml(qz.question || "")}</span>
+    // TAB: quiz
+    if (showTab("quiz")) {
+      if (Array.isArray(item.quizzes) && item.quizzes.length > 0) {
+        html += `<section class="card">
+          <h2 class="sec-title"><span>学問視点クイズ（政治・経済・法・社会学ほか）</span><span style="font-size:12px;color:var(--text-muted);">${item.quizzes.length}問</span></h2>
+          ${item.quizzes.map((qz, qIdx) => `
+            <div class="sub-item" data-quiz-idx="${qIdx}">
+              <div class="sub-item-head">
+                <span class="tag">${escHtml(qz.field || "学問")}</span>
+                <span>${escHtml(qz.question || "")}</span>
+              </div>
+              <div class="quiz-options">
+                ${(qz.options || []).map((opt, oIdx) => `
+                  <button type="button" class="quiz-opt-btn" data-quiz-idx="${qIdx}" data-opt-idx="${oIdx}">
+                    ${escHtml(opt)}
+                  </button>
+                `).join("")}
+              </div>
+              <div class="quiz-exp" id="quizExp_${qIdx}">
+                <strong>解説：</strong>${escHtml(qz.explanation || "")}
+                ${renderCitation(qz.source_label, qz.source_url, null)}
+              </div>
             </div>
-            <div class="quiz-options">
-              ${(qz.options || []).map((opt, oIdx) => `
-                <button type="button" class="quiz-opt-btn" data-quiz-idx="${qIdx}" data-opt-idx="${oIdx}">
-                  ${escHtml(opt)}
-                </button>
-              `).join("")}
-            </div>
-            <div class="quiz-exp" id="quizExp_${qIdx}">
-              <strong>解説：</strong>${escHtml(qz.explanation || "")}
-              ${renderCitation(qz.source_label, qz.source_url, null)}
-            </div>
-          </div>
-        `).join("")}
-      </section>`;
+          `).join("")}
+        </section>`;
+      } else if (state.activeTab === "quiz") {
+        html += `<div class="card"><p style="color:var(--text-muted);margin:0;">クイズデータはありません。</p></div>`;
+      }
     }
 
     container.innerHTML = html;
@@ -1238,7 +1369,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
     return `<div class="source-links">
       ${links.map(l => `
         <a class="source-link-chip" href="${escHtml(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">
-          🔗 元記事：${escHtml(l.label || "ニュースソース")}
+          元記事：${escHtml(l.label || "ニュースソース")}
         </a>
       `).join("")}
     </div>`;
@@ -1269,7 +1400,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
     if (type === "person" && item.people && item.people[idx]) {
       const p = item.people[idx];
       wordToSave = p.name || p.term || "";
-      titleEl.textContent = `👤 ${wordToSave || "登場人物"}`;
+      titleEl.textContent = wordToSave || "登場人物";
       html = `
         <div class="sub-item"><strong>肩書き・立場：</strong>${escHtml(p.role || "不明")}</div>
         ${p.profile ? `<div class="sub-item"><strong>経歴・代表作・基本情報：</strong>${escHtml(p.profile)}</div>` : ""}
@@ -1281,7 +1412,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
     } else if (type === "org" && item.organizations && item.organizations[idx]) {
       const o = item.organizations[idx];
       wordToSave = o.name || o.term || "";
-      titleEl.textContent = `🏛️ ${wordToSave || "組織・役職"}`;
+      titleEl.textContent = wordToSave || "組織・役職";
       html = `
         <div class="sub-item">${escHtml(o.description || o.summary || "")}</div>
         ${renderCitation(o.source_label, o.source_url, "出典")}
@@ -1289,7 +1420,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
     } else if (type === "kw" && item.keywords && item.keywords[idx]) {
       const k = item.keywords[idx];
       wordToSave = k.term || k.name || "";
-      titleEl.textContent = `🔑 ${wordToSave || "キーワード"}`;
+      titleEl.textContent = wordToSave || "キーワード";
       html = `
         <div class="sub-item">${escHtml(k.summary || k.description || "")}</div>
         ${renderCitation(k.source_label, k.source_url, "出典")}
@@ -1300,7 +1431,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
       const gUrl = `https://www.google.com/search?q=${encodeURIComponent(wordToSave)}`;
       html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
         <button type="button" class="primary" id="btnModalSendLookup" data-word="${escHtml(wordToSave)}">＋ 後で調べるリストへ送る</button>
-        <a class="btn" href="${escHtml(gUrl)}" target="_blank" rel="noopener noreferrer">🔍 今すぐGoogle検索</a>
+        <a class="btn" href="${escHtml(gUrl)}" target="_blank" rel="noopener noreferrer">Google検索</a>
       </div>`;
     }
 
@@ -1383,7 +1514,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
           <div class="lookup-meta">${escHtml(entry.date || "")} ・ ${escHtml(entry.category || "その他")} ・ タップでGoogle検索</div>
         </div>
         <span class="count-pill ${cnt === 0 ? "zero" : ""}">×${cnt}</span>
-        <button type="button" class="small" data-delete-lookup="${escHtml(entry.id)}" title="削除">🗑️</button>
+        <button type="button" class="small" data-delete-lookup="${escHtml(entry.id)}">削除</button>
       </div>`;
     }).join("");
   }
@@ -1432,12 +1563,11 @@ input[type="text"] { flex: 1; min-width: 140px; }
     }).join("");
   }
 
-  /* Robust JSON Extraction & Normalization */
+  /* JSON Extraction & Normalization */
   function extractJsonFromText(rawText) {
-    let text = String(rawText || "").replace(/^﻿/, "").trim();
+    let text = String(rawText || "").replace(/^\uFEFF/, "").trim();
     if (!text) throw new Error("入力が空です");
 
-    // Strip markdown code fences if present anywhere
     const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
     if (fenceMatch && fenceMatch[1]) {
       text = fenceMatch[1].trim();
@@ -1446,7 +1576,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
     try {
       return JSON.parse(text);
     } catch (firstErr) {
-      // Fallback: slice from first { or [ to last } or ]
       const firstObj = text.indexOf("{");
       const firstArr = text.indexOf("[");
       let start = -1;
@@ -1459,8 +1588,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
         end = text.lastIndexOf("]");
       }
       if (start !== -1 && end > start) {
-        const sliced = text.slice(start, end + 1);
-        return JSON.parse(sliced);
+        return JSON.parse(text.slice(start, end + 1));
       }
       throw firstErr;
     }
@@ -1468,8 +1596,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
 
   function normalizeDeckObject(obj, indexHint) {
     if (!obj || typeof obj !== "object") return null;
-
-    // Accept items / articles / news / entries / data
     let rawItems = null;
     if (Array.isArray(obj.items)) rawItems = obj.items;
     else if (Array.isArray(obj.articles)) rawItems = obj.articles;
@@ -1477,10 +1603,8 @@ input[type="text"] { flex: 1; min-width: 140px; }
     else if (Array.isArray(obj.entries)) rawItems = obj.entries;
     else if (Array.isArray(obj.top10)) rawItems = obj.top10;
     else if (obj.title && (obj.summary || obj.deep_analysis || obj.keywords)) {
-      // Single article object passed directly
       rawItems = [obj];
     }
-
     if (!Array.isArray(rawItems) || rawItems.length === 0) return null;
 
     const today = new Date().toISOString().slice(0, 10);
@@ -1502,7 +1626,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
   function ingestParsedPayload(payload) {
     if (!payload) throw new Error("空のデータです");
 
-    // 1. Full backup format
     if (payload.backup_version && Array.isArray(payload.decks)) {
       let importedCount = 0;
       payload.decks.forEach((d, i) => {
@@ -1516,16 +1639,13 @@ input[type="text"] { flex: 1; min-width: 140px; }
         payload.lookup.forEach(lk => {
           if (!lk || !lk.word) return;
           const ex = state.lookup.find(x => x.word.toLowerCase() === lk.word.toLowerCase());
-          if (!ex) {
-            state.lookup.push(lk);
-          } else {
-            ex.searchCount = Math.max(ex.searchCount || 0, lk.searchCount || 0);
-          }
+          if (!ex) state.lookup.push(lk);
+          else ex.searchCount = Math.max(ex.searchCount || 0, lk.searchCount || 0);
         });
         saveLookup();
       }
       if (importedCount === 0 && (!payload.lookup || payload.lookup.length === 0)) {
-        throw new Error("バックアップ内に有効な記事データが見つかりませんでした");
+        throw new Error("バックアップ内に有効なデータが見つかりませんでした");
       }
       sortDecksDesc();
       saveDecks();
@@ -1537,7 +1657,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
       return;
     }
 
-    // 2. Array (either array of decks OR array of article items)
     if (Array.isArray(payload)) {
       if (payload.length === 0) throw new Error("配列が空です");
       const first = payload[0];
@@ -1550,7 +1669,7 @@ input[type="text"] { flex: 1; min-width: 140px; }
             if (!lastDeckId) lastDeckId = norm.deck_id;
           }
         });
-        if (!lastDeckId) throw new Error("配列内に有効なデッキが見つかりませんでした");
+        if (!lastDeckId) throw new Error("有効なデッキが見つかりませんでした");
         sortDecksDesc();
         saveDecks();
         state.activeDeckId = lastDeckId;
@@ -1558,7 +1677,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
         saveSelectionState();
         return;
       } else {
-        // Array of article items directly
         const norm = normalizeDeckObject({ items: payload }, 0);
         if (!norm) throw new Error("記事配列の形式を認識できませんでした");
         upsertDeck(norm);
@@ -1571,7 +1689,6 @@ input[type="text"] { flex: 1; min-width: 140px; }
       }
     }
 
-    // 3. Single deck object or single article object
     const norm = normalizeDeckObject(payload, 0);
     if (norm) {
       upsertDeck(norm);
@@ -1589,16 +1706,13 @@ input[type="text"] { flex: 1; min-width: 140px; }
   function upsertDeck(newDeck) {
     if (!newDeck || !Array.isArray(newDeck.items) || newDeck.items.length === 0) return;
     const idx = state.decks.findIndex(d => d.deck_id === newDeck.deck_id);
-    if (idx >= 0) {
-      state.decks[idx] = newDeck;
-    } else {
-      state.decks.push(newDeck);
-    }
+    if (idx >= 0) state.decks[idx] = newDeck;
+    else state.decks.push(newDeck);
   }
 
   function exportAllBackup() {
     const backup = {
-      backup_version: 3,
+      backup_version: 4,
       exported_at: new Date().toISOString(),
       decks: state.decks,
       lookup: state.lookup
@@ -1623,6 +1737,39 @@ input[type="text"] { flex: 1; min-width: 140px; }
     const el = document.getElementById(id);
     if (el) el.classList.remove("show");
   }
+
+  /* Swipe Navigation between Rankings */
+  let touchStartX = 0;
+  let touchStartY = 0;
+  const swipeArea = document.getElementById("swipeArea");
+  swipeArea.addEventListener("touchstart", function(e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  swipeArea.addEventListener("touchend", function(e) {
+    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return; // Do not swipe while selecting text
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      const deck = getActiveDeck();
+      if (!deck || !Array.isArray(deck.items) || deck.items.length <= 1) return;
+      if (dx < 0 && state.activeItemIndex < deck.items.length - 1) {
+        state.activeItemIndex++;
+        saveSelectionState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (dx > 0 && state.activeItemIndex > 0) {
+        state.activeItemIndex--;
+        saveSelectionState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  }, { passive: true });
 
   /* Text Selection Floating Bar */
   function handleSelectionChange() {
@@ -1672,6 +1819,14 @@ input[type="text"] { flex: 1; min-width: 140px; }
       saveSelectionState();
       renderAll();
       window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    const tabBtn = target.closest("[data-tab-id]");
+    if (tabBtn) {
+      state.activeTab = tabBtn.getAttribute("data-tab-id");
+      saveSelectionState();
+      renderAll();
       return;
     }
 
