@@ -1068,20 +1068,6 @@
     background: var(--kw-bg);
     color: var(--kw-text);
   }
-  .merge-check-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-main);
-    background: var(--bg-sub);
-    border: 1px solid var(--border);
-    padding: 6px 10px;
-    border-radius: 8px;
-    margin-bottom: 8px;
-    cursor: pointer;
-  }
 
   /* Bottom 6-Tab Bar */
   nav.bottom-tabs {
@@ -1318,7 +1304,7 @@
 
 <!-- TOP10 & Clips & Cross-Search Overview Modal -->
 <div class="modal-backdrop" id="overviewModal" onclick="if(event.target===this) closeOverviewModal()">
-  <div class="modal-card">
+  <div class="modal-card" id="overviewModalCard">
     <div class="modal-header">
       <h3 class="modal-title" id="overviewModalTitle">記事一覧・クリップ・横断検索</h3>
       <button class="close-btn" onclick="closeOverviewModal()">閉じる</button>
@@ -1348,14 +1334,14 @@
 // 1. Storage & Legacy Cleanup (No Preset Data)
 // ==========================================
 const STORAGE_KEYS = {
-  DECKS: "news_deck_v8_decks",
-  CLIPS: "news_deck_v8_clips",
-  LOOKUP: "news_deck_v8_lookup",
-  ACTIVE_BATCH: "news_deck_v8_active_batch",
-  ACTIVE_DECK: "news_deck_v8_active_deck",
-  ACTIVE_GENRE: "news_deck_v8_active_genre",
+  DECKS: "news_deck_v7_decks",
+  CLIPS: "news_deck_v7_clips",
+  LOOKUP: "news_deck_v7_lookup",
+  ACTIVE_BATCH: "news_deck_v7_active_batch",
+  ACTIVE_DECK: "news_deck_v7_active_deck",
+  ACTIVE_GENRE: "news_deck_v7_active_genre",
   THEME: "news_study_theme_pref",
-  FONT_SIZE: "news_deck_v8_fontsize"
+  FONT_SIZE: "news_deck_v6_fontsize"
 };
 
 const LEGACY_KEYS = [
@@ -1363,8 +1349,7 @@ const LEGACY_KEYS = [
   "nils_decks_v3", "nils_lookup_v3", "nils_active_deck_v3", "nils_active_item_v3", "nils_theme_v3",
   "nils_decks_v4", "nils_lookup_v4", "nils_active_deck_v4", "nils_active_item_v4", "nils_active_tab_v4", "nils_theme_v4",
   "news_deck_datasets_v2", "news_deck_progress_v2", "news_deck_active_date_v2",
-  "news_deck_v5_decks", "news_deck_v5_lookup", "news_deck_v5_active_deck", "news_deck_v5_active_genre",
-  "news_deck_v6_decks", "news_deck_v6_clips", "news_deck_v6_lookup", "news_deck_v6_active_deck", "news_deck_v6_active_genre", "news_deck_v6_fontsize"
+  "news_deck_v5_decks", "news_deck_v5_lookup", "news_deck_v5_active_deck", "news_deck_v5_active_genre"
 ];
 
 const GENRE_ORDER = [
@@ -1439,16 +1424,25 @@ let overviewMode = "today";
 let clipGenreFilter = "all";
 let crossSearchQuery = "";
 let armedDeleteKey = "";
-let mergeIntoCurrentBatch = false;
+let lastImportBanner = "";
+
+function slotWeight(slot) {
+  const s = String(slot || "");
+  if (s.indexOf("夜") !== -1 || s.indexOf("夕") !== -1) return 3;
+  if (s.indexOf("午後") !== -1 || s.indexOf("pm") !== -1 || s.indexOf("PM") !== -1) return 2;
+  if (s.indexOf("午前") !== -1 || s.indexOf("朝") !== -1 || s.indexOf("am") !== -1 || s.indexOf("AM") !== -1) return 1;
+  return 0;
+}
 
 function sortDecksDesc() {
   allDecks.sort(function(a, b) {
-    const ta = Number(a.imported_at) || 0;
-    const tb = Number(b.imported_at) || 0;
-    if (tb !== ta) return tb - ta;
-    const ka = (a.date || "") + "_" + (a.slot || "") + "_" + (a.deck_id || "");
-    const kb = (b.date || "") + "_" + (b.slot || "") + "_" + (b.deck_id || "");
-    return kb.localeCompare(ka);
+    const dateCmp = String(b.date || "").localeCompare(String(a.date || ""));
+    if (dateCmp !== 0) return dateCmp;
+    const swCmp = slotWeight(b.slot) - slotWeight(a.slot);
+    if (swCmp !== 0) return swCmp;
+    const impCmp = (Number(b.imported_at) || 0) - (Number(a.imported_at) || 0);
+    if (impCmp !== 0) return impCmp;
+    return String(b.deck_id || "").localeCompare(String(a.deck_id || ""));
   });
 }
 
@@ -1493,50 +1487,37 @@ function getBatchKey(deck) {
   return String(deck.deck_id || ((deck.date || "") + "_" + (deck.slot || "")));
 }
 
-function getCurrentBatchDecks() {
-  if (allDecks.length === 0) return [];
-  if (activeBatchId) {
-    const inBatch = allDecks.filter(function(d) { return getBatchKey(d) === activeBatchId; });
-    if (inBatch.length > 0) return inBatch;
-  }
-  const latestBatch = getBatchKey(allDecks[0]);
-  activeBatchId = latestBatch;
-  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
-  return allDecks.filter(function(d) { return getBatchKey(d) === activeBatchId; });
-}
-
 function ensureActiveDeck() {
   sortDecksDesc();
   if (allDecks.length === 0) {
-    activeBatchId = "";
     activeDeckId = "";
+    activeBatchId = "";
     return null;
   }
 
-  // First look inside the currently selected batch (e.g., 2026-12-02 PM)
-  const batchDecks = getCurrentBatchDecks();
-  const normG = normalizeGenreName(activeGenre);
-
-  let deck = batchDecks.find(function(d) {
-    return d.deck_id === activeDeckId && normalizeGenreName(d.genre) === normG;
-  });
-  if (!deck) {
-    deck = batchDecks.find(function(d) {
-      return normalizeGenreName(d.genre) === normG;
-    });
+  // Ensure activeBatchId points to a valid batch (default to newest deck's batch)
+  if (!activeBatchId || !allDecks.some(function(d) { return getBatchKey(d) === activeBatchId; })) {
+    activeBatchId = getBatchKey(allDecks[0]);
+    safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   }
 
-  // If the current batch doesn't have this genre (e.g. clipped restored deck or single-genre import), fallback to latest deck of that genre
+  const normG = normalizeGenreName(activeGenre);
+
+  // 1. Prefer deck matching BOTH activeBatchId AND activeGenre
+  let deck = allDecks.find(function(d) {
+    return getBatchKey(d) === activeBatchId && normalizeGenreName(d.genre) === normG;
+  });
+
+  // 2. If not in activeBatchId, look in allDecks for activeGenre (newest first)
   if (!deck) {
-    const anyByGenre = allDecks.filter(function(d) {
+    const byGenre = allDecks.filter(function(d) {
       return normalizeGenreName(d.genre) === normG;
     });
-    if (anyByGenre.length > 0) {
-      deck = anyByGenre[0];
-    } else {
+    if (byGenre.length === 0) {
       activeDeckId = "";
       return null;
     }
+    deck = byGenre.find(function(d) { return d.deck_id === activeDeckId; }) || byGenre[0];
   }
 
   activeDeckId = deck.deck_id;
@@ -1561,13 +1542,13 @@ function getActiveItem() {
   return item;
 }
 
-/* Clip ID includes batch_id + genre + title so AM/PM or different dates NEVER collide */
 function computeClipId(deck, item) {
   if (!deck || !item) return "";
-  const bKey = getBatchKey(deck);
-  const gNorm = normalizeGenreName(deck.genre);
-  const titleSig = String(item.title || "").trim().slice(0, 40);
-  return bKey + "::" + gNorm + "::" + titleSig;
+  // Include batch_id + deck_id + genre + title so AM/PM or different days NEVER collide
+  const bk = getBatchKey(deck);
+  const g = normalizeGenreName(deck.genre);
+  const titleKey = String(item.title || "").trim().slice(0, 40);
+  return bk + "__" + g + "__" + titleKey;
 }
 
 function isArticleClipped(deck, item) {
@@ -1588,7 +1569,6 @@ function toggleArticleClip() {
     clippedArticles.unshift({
       clip_id: cid,
       clipped_at: Date.now(),
-      batch_id: getBatchKey(deck),
       deck_id: deck.deck_id,
       date: deck.date || "",
       slot: deck.slot || "",
@@ -1736,15 +1716,6 @@ function updateHeaderBadges() {
   const deck = getActiveDeck();
   const badge = document.getElementById("uiDateBadge");
   if (!deck) {
-    // Show active batch date/slot even if selected genre is empty in this batch
-    const batchDecks = getCurrentBatchDecks();
-    if (batchDecks.length > 0) {
-      const bd = batchDecks[0];
-      const parts = (bd.date || "").split("-");
-      const shortD = parts.length === 3 ? (parseInt(parts[1], 10) + "/" + parseInt(parts[2], 10)) : (bd.date || "");
-      badge.textContent = shortD + (bd.slot ? " " + bd.slot : "");
-      return;
-    }
     badge.textContent = "未読込";
     return;
   }
@@ -1757,21 +1728,16 @@ function renderGenreAndRankScrollers() {
   const genreEl = document.getElementById("genreScroller");
   const rankEl = document.getElementById("rankScroller");
   const deck = getActiveDeck();
-  const batchDecks = getCurrentBatchDecks();
 
   const existingGenres = new Set(allDecks.map(function(d) { return normalizeGenreName(d.genre); }));
   const allGenres = Array.from(new Set(GENRE_ORDER.concat(Array.from(existingGenres))));
 
   genreEl.innerHTML = allGenres.map(function(g) {
-    // Show article count inside current batch first; if 0 in current batch, show total decks count
-    const inBatchDeck = batchDecks.find(function(d) { return normalizeGenreName(d.genre) === g; });
-    const countLabel = inBatchDeck && Array.isArray(inBatchDeck.items)
-      ? " (" + inBatchDeck.items.length + ")"
-      : "";
+    const count = allDecks.filter(function(d) { return normalizeGenreName(d.genre) === g; }).length;
     const isAct = normalizeGenreName(activeGenre) === g;
     const isGossip = g.indexOf("ゴシップ") !== -1 || g.indexOf("芸能") !== -1;
     return '<button type="button" class="genre-chip ' + (isAct ? "active" : "") + ' ' + (isGossip ? "is-gossip" : "") + '" onclick="selectGenre(\'' + escHtml(g) + '\')">' +
-      escHtml(g) + countLabel +
+      escHtml(g) + (count > 0 ? " (" + count + ")" : "") +
     '</button>';
   }).join("");
 
@@ -1800,12 +1766,13 @@ function selectGenre(genreName) {
   activeGenre = normG;
   safeSet(STORAGE_KEYS.ACTIVE_GENRE, normG);
 
-  // Prioritize the deck inside the CURRENTLY ACTIVE BATCH (so PM stays PM across genres)
-  const batchDecks = getCurrentBatchDecks();
-  let targetDeck = batchDecks.find(function(d) { return normalizeGenreName(d.genre) === normG; });
+  // Stay within current activeBatchId if available!
+  let targetDeck = allDecks.find(function(d) {
+    return getBatchKey(d) === activeBatchId && normalizeGenreName(d.genre) === normG;
+  });
   if (!targetDeck) {
-    const fallback = allDecks.filter(function(d) { return normalizeGenreName(d.genre) === normG; });
-    targetDeck = fallback[0] || null;
+    const matching = allDecks.filter(function(d) { return normalizeGenreName(d.genre) === normG; });
+    targetDeck = matching[0] || null;
   }
 
   if (targetDeck) {
@@ -1819,7 +1786,6 @@ function selectGenre(genreName) {
     safeSet(STORAGE_KEYS.ACTIVE_DECK, "");
     currentRank = 1;
   }
-
   allExpanded = false;
   updateExpandBtnLabel();
   if (currentTab === "lookup" || currentTab === "data") {
@@ -1895,14 +1861,8 @@ function openRandomArticle() {
   allDecks.forEach(function(d) {
     (d.items || []).forEach(function(it, idx) {
       const r = Number(it.rank) || (idx + 1);
-      // Exclude currently displayed article so Random always jumps to a different article
       if (d.deck_id === activeDeckId && r === currentRank) return;
-      pool.push({
-        batchId: getBatchKey(d),
-        deckId: d.deck_id,
-        genre: normalizeGenreName(d.genre),
-        rank: r
-      });
+      pool.push({ deckId: d.deck_id, batchId: getBatchKey(d), genre: d.genre || "総合", rank: r });
     });
   });
   if (pool.length === 0) {
@@ -1910,14 +1870,14 @@ function openRandomArticle() {
     return;
   }
   const pick = pool[Math.floor(Math.random() * pool.length)];
-  activeBatchId = pick.batchId;
   activeDeckId = pick.deckId;
-  activeGenre = pick.genre;
+  activeBatchId = pick.batchId;
+  activeGenre = normalizeGenreName(pick.genre);
   currentRank = pick.rank;
   allExpanded = false;
   updateExpandBtnLabel();
-  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
   if (currentTab === "lookup" || currentTab === "data") {
     currentTab = "analysis";
@@ -1972,7 +1932,7 @@ function renderMain() {
         '<div class="empty-state-card">' +
           '<div class="empty-icon-wrap">' + ICONS.db + '</div>' +
           '<h2 class="empty-title">「' + escHtml(activeGenre) + '」のJSONはまだ未登録です</h2>' +
-          '<p class="empty-desc">「JSON読込」タブで「現在の回にジャンルを追記マージ」にチェックを入れて後半ジャンルのJSONを読み込むと統合されます。</p>' +
+          '<p class="empty-desc">「' + escHtml(activeGenre) + '」ジャンルのJSONを読み込むと、ここで切り替えて閲覧できます。</p>' +
           '<button type="button" class="empty-cta-btn" onclick="switchTab(\'data\')">' +
             ICONS.db + ' <span>JSONを読み込む</span>' +
           '</button>' +
@@ -2321,6 +2281,7 @@ function renderMain() {
     }
   }
 
+  // Bottom Next/Prev Article Navigation (supports cross-genre at edges)
   const bottomNavHtml =
     '<div class="next-article-bar">' +
       '<button type="button" class="std-btn" onclick="' + prevBtnAction + '" ' + (!prevBtnAction ? "disabled" : "") + '>' +
@@ -2331,7 +2292,14 @@ function renderMain() {
       '</button>' +
     '</div>';
 
-  main.innerHTML = heroHtml + bodyHtml + bottomNavHtml;
+  const bannerHtml = lastImportBanner
+    ? '<div style="background:var(--win-bg);color:var(--win-text);border:1px solid #16a34a;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<span>' + escHtml(lastImportBanner) + '</span>' +
+        '<button type="button" style="background:none;border:none;color:inherit;font-weight:900;cursor:pointer;font-size:14px;" onclick="lastImportBanner=\'\'; renderMain();">×</button>' +
+      '</div>'
+    : '';
+
+  main.innerHTML = bannerHtml + heroHtml + bodyHtml + bottomNavHtml;
 }
 
 function copyJournalismNotes(btn) {
@@ -2345,7 +2313,7 @@ function copyJournalismNotes(btn) {
   const deepQ = Array.isArray(j.deep_questions) ? j.deep_questions : (Array.isArray(item.deep_questions) ? item.deep_questions : []);
 
   let lines = [];
-  lines.push("【" + (deck.date || "") + " " + (deck.slot || "") + " " + normalizeGenreName(deck.genre) + " #" + (item.rank || "") + "】" + (item.title || ""));
+  lines.push("【" + (deck.date || "") + " " + normalizeGenreName(deck.genre) + " #" + (item.rank || "") + "】" + (item.title || ""));
   if (policy) lines.push("\n■ 記事化方針\n" + policy);
   if (prep.length > 0) {
     lines.push("\n■ 事前確認・下調べ");
@@ -2392,7 +2360,7 @@ function addLookupWord(word, catOverride) {
   if (!clean) return;
   const deck = getActiveDeck();
   const item = getActiveItem();
-  const today = (deck && deck.date) ? (deck.date + (deck.slot ? " " + deck.slot : "")) : new Date().toISOString().slice(0, 10);
+  const today = (deck && deck.date) ? deck.date : new Date().toISOString().slice(0, 10);
   const cat = catOverride || (deck && normalizeGenreName(deck.genre)) || (item && item.category) || "総合";
 
   const existing = lookupList.find(function(x) { return x.word.toLowerCase() === clean.toLowerCase(); });
@@ -2522,7 +2490,7 @@ function renderLookupTab(container) {
 }
 
 // ==========================================
-// 6. Tab 6: JSON Import (Unique Batch ID + Append Merge) & Delete
+// 6. Tab 6: JSON Import, Batch/Deck Delete & PC Sync
 // ==========================================
 function extractJsonFromText(rawText) {
   let text = String(rawText || "").replace(/^\uFEFF/, "").trim();
@@ -2549,34 +2517,63 @@ function extractJsonFromText(rawText) {
   }
 }
 
-function expandObjectToDecks(obj, hint, forcedBatchId, importedAt) {
+function findAutoMergeBatchId(dateStr, slotStr, incomingGenres) {
+  // Auto-merge ONLY when:
+  // 1) Incoming JSON does NOT contain "総合" (i.e. it is Part 2: 社会/テック/ゴシップ), AND
+  // 2) An existing batch has the same `date` + `slot` and lacks those incoming genres
+  const hasGeneral = incomingGenres.some(function(g) { return normalizeGenreName(g) === "総合"; });
+  if (hasGeneral) return null;
+
+  sortDecksDesc();
+  const candidates = allDecks.filter(function(d) {
+    return String(d.date || "") === String(dateStr || "") && String(d.slot || "") === String(slotStr || "");
+  });
+  if (candidates.length === 0) return null;
+
+  // Group candidates by batch_id (newest first)
+  const batchIds = Array.from(new Set(candidates.map(function(d) { return getBatchKey(d); })));
+  for (let i = 0; i < batchIds.length; i++) {
+    const bk = batchIds[i];
+    const batchDecks = candidates.filter(function(d) { return getBatchKey(d) === bk; });
+    const existingGenres = new Set(batchDecks.map(function(d) { return normalizeGenreName(d.genre); }));
+    const overlap = incomingGenres.some(function(g) { return existingGenres.has(normalizeGenreName(g)); });
+    if (!overlap) {
+      return bk;
+    }
+  }
+  return null;
+}
+
+function expandObjectToDecks(obj, hint, allowAutoMerge) {
   if (!obj || typeof obj !== "object") return [];
   const today = new Date().toISOString().slice(0, 10);
   const dateStr = String(obj.date || today);
   const slotStr = String(obj.slot || "");
-  // Always use a unique batch_id per import unless user explicitly checked "mergeIntoCurrentBatch"
-  const baseId = forcedBatchId || ("b_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) + "_" + (hint || 0));
-  const ts = importedAt || Date.now();
-  const resultDecks = [];
+  const nowTs = Date.now();
 
   if (obj.genres && typeof obj.genres === "object" && !Array.isArray(obj.genres)) {
-    Object.keys(obj.genres).forEach(function(gKey) {
-      const arr = obj.genres[gKey];
-      if (Array.isArray(arr) && arr.length > 0) {
-        const normG = normalizeGenreName(gKey);
-        resultDecks.push({
-          batch_id: baseId,
-          deck_id: baseId + "__" + normG,
-          imported_at: ts,
-          date: dateStr,
-          slot: slotStr,
-          genre: normG,
-          title: String(obj.title || (dateStr + " " + slotStr)) + " [" + normG + "]",
-          items: arr
-        });
-      }
+    const validKeys = Object.keys(obj.genres).filter(function(k) {
+      return Array.isArray(obj.genres[k]) && obj.genres[k].length > 0;
     });
-    if (resultDecks.length > 0) return resultDecks;
+    if (validKeys.length === 0) return [];
+    const normGenres = validKeys.map(normalizeGenreName);
+    const mergedBatchId = allowAutoMerge ? findAutoMergeBatchId(dateStr, slotStr, normGenres) : null;
+    const baseId = mergedBatchId || (dateStr + "_" + (slotStr || "batch") + "_" + nowTs + "_" + (hint || 0));
+
+    return validKeys.map(function(gKey) {
+      const normG = normalizeGenreName(gKey);
+      return {
+        batch_id: baseId,
+        deck_id: baseId + "__" + normG,
+        imported_at: nowTs,
+        date: dateStr,
+        slot: slotStr,
+        genre: normG,
+        title: String(obj.title || (dateStr + " " + slotStr)) + " [" + normG + "]",
+        items: obj.genres[gKey],
+        _wasMerged: Boolean(mergedBatchId)
+      };
+    });
   }
 
   let items = null;
@@ -2595,16 +2592,22 @@ function expandObjectToDecks(obj, hint, forcedBatchId, importedAt) {
     grouped.get(itemGenre).push(it);
   });
 
+  const normGenres = Array.from(grouped.keys());
+  const mergedBatchId = allowAutoMerge ? findAutoMergeBatchId(dateStr, slotStr, normGenres) : null;
+  const baseId = mergedBatchId || (dateStr + "_" + (slotStr || "batch") + "_" + nowTs + "_" + (hint || 0));
+
+  const resultDecks = [];
   grouped.forEach(function(gItems, normG) {
     resultDecks.push({
       batch_id: baseId,
       deck_id: baseId + "__" + normG,
-      imported_at: ts,
+      imported_at: nowTs,
       date: dateStr,
       slot: slotStr,
       genre: normG,
       title: String(obj.title || (dateStr + " " + slotStr + " " + normG)).trim(),
-      items: gItems
+      items: gItems,
+      _wasMerged: Boolean(mergedBatchId)
     });
   });
 
@@ -2613,59 +2616,67 @@ function expandObjectToDecks(obj, hint, forcedBatchId, importedAt) {
 
 function upsertDeck(deck) {
   if (!deck || !Array.isArray(deck.items) || deck.items.length === 0) return;
-  const idx = allDecks.findIndex(function(d) { return d.deck_id === deck.deck_id; });
-  if (idx >= 0) allDecks[idx] = deck;
-  else allDecks.push(deck);
+  const cleanDeck = Object.assign({}, deck);
+  delete cleanDeck._wasMerged;
+  const idx = allDecks.findIndex(function(d) { return d.deck_id === cleanDeck.deck_id; });
+  if (idx >= 0) allDecks[idx] = cleanDeck;
+  else allDecks.push(cleanDeck);
 }
 
-function resetTransientUiState() {
-  pendingSelection = "";
+function resetTransientUiOnDatasetChange() {
   allExpanded = false;
   armedDeleteKey = "";
+  pendingSelection = "";
   updateExpandBtnLabel();
-  clearSelectionBar();
+  const bar = document.getElementById("selectionBar");
+  if (bar) bar.classList.remove("show");
   closeEntityModal();
   closeOverviewModal();
-  const sel = window.getSelection();
-  if (sel) sel.removeAllRanges();
 }
 
-function selectPreferredAfterIngest(newDecks, wasMerged) {
+function selectPreferredAfterIngest(newDecks) {
   sortDecksDesc();
   saveDecks();
-  resetTransientUiState();
+  resetTransientUiOnDatasetChange();
   if (!newDecks || newDecks.length === 0) return;
 
+  const targetBatch = getBatchKey(newDecks[0]);
+  const batchAllDecks = allDecks.filter(function(d) { return getBatchKey(d) === targetBatch; });
+  const batchGenres = batchAllDecks.map(function(d) { return normalizeGenreName(d.genre); });
+  const addedGenres = newDecks.map(function(d) { return normalizeGenreName(d.genre); });
+  const wasMerged = newDecks.some(function(d) { return d._wasMerged; });
+
+  const d0 = newDecks[0];
+  const labelHead = (d0.date || "") + (d0.slot ? " " + d0.slot : "");
   if (wasMerged) {
-    // Stay on current batch, switch to first newly added genre in this batch
-    const firstNew = newDecks[0];
-    activeBatchId = getBatchKey(firstNew);
-    activeDeckId = firstNew.deck_id;
-    activeGenre = normalizeGenreName(firstNew.genre);
-    currentRank = Number(firstNew.items[0] && firstNew.items[0].rank) || 1;
+    lastImportBanner = "✓ 【" + labelHead + "】に後半ジャンル（" + addedGenres.join("・") + "）を自動統合しました（計 " + batchGenres.length + "/5ジャンル揃い）";
+  } else if (batchGenres.length < 5) {
+    lastImportBanner = "✓ 新規回【" + labelHead + "】を登録しました（" + addedGenres.join("・") + " / " + batchGenres.length + "ジャンル）。同日・同時間帯の後半JSONを読み込むと自動でこの回に統合されます。";
   } else {
-    // New batch: jump to "総合" 1位 (or first genre in the new batch)
-    const generalDeck = newDecks.find(function(d) { return normalizeGenreName(d.genre) === "総合"; }) || newDecks[0];
-    activeBatchId = getBatchKey(generalDeck);
-    activeDeckId = generalDeck.deck_id;
-    activeGenre = normalizeGenreName(generalDeck.genre);
-    currentRank = Number(generalDeck.items[0] && generalDeck.items[0].rank) || 1;
+    lastImportBanner = "✓ 新規回【" + labelHead + "】を全5ジャンル一括で登録しました。";
   }
 
-  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
+  // Prefer "総合" in that batch, or the first newly added genre
+  const preferredDeck =
+    batchAllDecks.find(function(d) { return normalizeGenreName(d.genre) === "総合"; }) ||
+    newDecks[0];
+
+  activeDeckId = preferredDeck.deck_id;
+  activeBatchId = targetBatch;
+  activeGenre = normalizeGenreName(preferredDeck.genre);
+  currentRank = Number(preferredDeck.items[0] && preferredDeck.items[0].rank) || 1;
   safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
 }
 
 function ingestPayload(payload) {
   if (!payload) throw new Error("空のデータです");
-  const nowTs = Date.now();
 
   if (payload.backup_version && Array.isArray(payload.decks)) {
     let added = [];
     payload.decks.forEach(function(d, i) {
-      const preservedBatch = d.batch_id || ("bk_" + nowTs + "_" + i);
-      const list = expandObjectToDecks(d, i, preservedBatch, Number(d.imported_at) || (nowTs - i));
+      const list = expandObjectToDecks(d, i, false);
       list.forEach(function(nd) { upsertDeck(nd); added.push(nd); });
     });
     if (Array.isArray(payload.clips)) {
@@ -2686,17 +2697,9 @@ function ingestPayload(payload) {
       });
       saveLookup();
     }
-    selectPreferredAfterIngest(added.length > 0 ? added : allDecks, false);
+    selectPreferredAfterIngest(added.length > 0 ? added : allDecks);
     return;
   }
-
-  const shouldMerge = mergeIntoCurrentBatch && Boolean(activeBatchId) && getCurrentBatchDecks().length > 0;
-  const targetBatchId = shouldMerge
-    ? activeBatchId
-    : ("b_" + nowTs + "_" + Math.random().toString(36).slice(2, 6));
-  const targetTs = shouldMerge
-    ? (Number(getCurrentBatchDecks()[0].imported_at) || nowTs)
-    : nowTs;
 
   if (Array.isArray(payload)) {
     if (payload.length === 0) throw new Error("配列が空です");
@@ -2704,25 +2707,25 @@ function ingestPayload(payload) {
     if (first && (Array.isArray(first.items) || Array.isArray(first.articles) || first.genres)) {
       let added = [];
       payload.forEach(function(d, i) {
-        const list = expandObjectToDecks(d, i, targetBatchId, targetTs);
+        const list = expandObjectToDecks(d, i, true);
         list.forEach(function(nd) { upsertDeck(nd); added.push(nd); });
       });
       if (added.length === 0) throw new Error("有効なデッキが見つかりませんでした");
-      selectPreferredAfterIngest(added, shouldMerge);
+      selectPreferredAfterIngest(added);
       return;
     } else {
-      const list = expandObjectToDecks({ items: payload }, 0, targetBatchId, targetTs);
+      const list = expandObjectToDecks({ items: payload }, 0, true);
       if (list.length === 0) throw new Error("記事配列を認識できませんでした");
       list.forEach(upsertDeck);
-      selectPreferredAfterIngest(list, shouldMerge);
+      selectPreferredAfterIngest(list);
       return;
     }
   }
 
-  const list = expandObjectToDecks(payload, 0, targetBatchId, targetTs);
+  const list = expandObjectToDecks(payload, 0, true);
   if (list.length > 0) {
     list.forEach(upsertDeck);
-    selectPreferredAfterIngest(list, shouldMerge);
+    selectPreferredAfterIngest(list);
     return;
   }
 
@@ -2749,7 +2752,6 @@ function handleJsonFileUpload(event) {
         if (errMsg) {
           alert("読込エラー: " + errMsg);
         } else {
-          mergeIntoCurrentBatch = false;
           currentTab = "analysis";
           syncBottomTabActive();
           renderAll();
@@ -2767,7 +2769,6 @@ function handlePastedJsonSubmit() {
     const parsed = extractJsonFromText(ta.value);
     ingestPayload(parsed);
     ta.value = "";
-    mergeIntoCurrentBatch = false;
     currentTab = "analysis";
     syncBottomTabActive();
     renderAll();
@@ -2779,19 +2780,20 @@ function handlePastedJsonSubmit() {
 function selectSavedDeck(deckId) {
   const deck = allDecks.find(function(d) { return d.deck_id === deckId; });
   if (!deck) return;
-  resetTransientUiState();
-  activeBatchId = getBatchKey(deck);
+  resetTransientUiOnDatasetChange();
   activeDeckId = deck.deck_id;
+  activeBatchId = getBatchKey(deck);
   activeGenre = normalizeGenreName(deck.genre);
   currentRank = Number(deck.items[0] && deck.items[0].rank) || 1;
-  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
   currentTab = "analysis";
   syncBottomTabActive();
   renderAll();
 }
 
+/* Two-step tap delete (no browser confirm() dialog issues on iOS Safari) */
 function handleArmOrDeleteBatch(batchKey) {
   const key = "batch:" + batchKey;
   if (armedDeleteKey !== key) {
@@ -2802,10 +2804,8 @@ function handleArmOrDeleteBatch(batchKey) {
   armedDeleteKey = "";
   allDecks = allDecks.filter(function(d) { return getBatchKey(d) !== batchKey; });
   saveDecks();
-  if (activeBatchId === batchKey) {
-    activeBatchId = allDecks[0] ? getBatchKey(allDecks[0]) : "";
+  if (!allDecks.some(function(d) { return d.deck_id === activeDeckId; })) {
     activeDeckId = allDecks[0] ? allDecks[0].deck_id : "";
-    safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
     safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
   }
   renderAll();
@@ -2822,11 +2822,7 @@ function handleArmOrDeleteSingleDeck(deckId) {
   allDecks = allDecks.filter(function(d) { return d.deck_id !== deckId; });
   saveDecks();
   if (activeDeckId === deckId) {
-    const sameBatch = allDecks.filter(function(d) { return getBatchKey(d) === activeBatchId; });
-    const nextDeck = sameBatch[0] || allDecks[0] || null;
-    activeBatchId = nextDeck ? getBatchKey(nextDeck) : "";
-    activeDeckId = nextDeck ? nextDeck.deck_id : "";
-    safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
+    activeDeckId = allDecks[0] ? allDecks[0].deck_id : "";
     safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
   }
   renderAll();
@@ -2841,18 +2837,16 @@ function handleArmOrWipeAllDecks() {
   }
   armedDeleteKey = "";
   allDecks = [];
-  activeBatchId = "";
   activeDeckId = "";
   saveDecks();
   purgeLegacyStorage();
-  safeSet(STORAGE_KEYS.ACTIVE_BATCH, "");
   safeSet(STORAGE_KEYS.ACTIVE_DECK, "");
   renderAll();
 }
 
 function exportFullBackup() {
   const payload = {
-    backup_version: 8,
+    backup_version: 6,
     exported_at: new Date().toISOString(),
     decks: allDecks,
     clips: clippedArticles,
@@ -2879,6 +2873,7 @@ function renderDataTab(container) {
       })
     : allDecks;
 
+  // Group decks by batch_id so a 5-genre import can be deleted either as a whole batch or per genre
   const batchMap = new Map();
   filteredDecks.forEach(function(d) {
     const bk = getBatchKey(d);
@@ -2894,25 +2889,19 @@ function renderDataTab(container) {
   });
 
   const isWipeArmed = armedDeleteKey === "wipe_all";
-  const curBatch = getCurrentBatchDecks();
-  const curBatchLabel = curBatch.length > 0
-    ? ((curBatch[0].date || "") + " " + (curBatch[0].slot || "") + " [" + curBatch.map(function(d) { return normalizeGenreName(d.genre); }).join("・") + "]")
-    : "";
 
   let html =
+    (lastImportBanner
+      ? '<div style="background:var(--win-bg);color:var(--win-text);border:1px solid #16a34a;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:12px;font-weight:700;">' + escHtml(lastImportBanner) + '</div>'
+      : '') +
     '<div class="section-card">' +
-      '<h2 class="section-title"><span class="section-title-left">' + ICONS.db + ' <span>新規JSON読み込み</span></span></h2>' +
-      (curBatch.length > 0
-        ? '<label class="merge-check-label">' +
-            '<input type="checkbox" ' + (mergeIntoCurrentBatch ? "checked" : "") + ' onchange="mergeIntoCurrentBatch=this.checked;">' +
-            '<span>現在表示中の回（' + escHtml(curBatchLabel) + '）に後半ジャンルを追記マージする</span>' +
-          '</label>'
-        : '') +
+      '<h2 class="section-title"><span class="section-title-left">' + ICONS.db + ' <span>新規JSON読み込み（自動統合対応）</span></span></h2>' +
+      '<p style="font-size:12px;color:var(--text-muted);margin:0 0 10px 0;">同じ日付・時間帯（例：2026-12-02 午前）の後半ジャンルJSONを読み込むと、操作不要で自動的に同じ回へ統合されます。</p>' +
       '<div class="form-row">' +
         '<label class="std-btn primary" style="cursor:pointer;">JSONファイル選択<input type="file" accept=".json,application/json,text/plain" multiple style="display:none;" onchange="handleJsonFileUpload(event)"></label>' +
         '<button type="button" class="std-btn" onclick="exportFullBackup()">PC連携出力 (' + allDecks.length + '件 / ★' + clippedArticles.length + ')</button>' +
       '</div>' +
-      '<textarea id="dataJsonTextarea" class="std-textarea" placeholder=\'{"date": "2026-12-02", "slot": "午後", "genres": {"総合": [...], "経済・市場": [...]}}\'></textarea>' +
+      '<textarea id="dataJsonTextarea" class="std-textarea" placeholder=\'{"date": "2026-12-02", "slot": "午前", "genres": {"総合": [...], "経済・市場": [...]}}\'></textarea>' +
       '<div class="form-row">' +
         '<button type="button" class="std-btn primary" style="flex:1;" onclick="handlePastedJsonSubmit()">貼り付けJSONを取り込む</button>' +
         '<button type="button" class="std-btn" onclick="document.getElementById(\'dataJsonTextarea\').value=\'\'">クリア</button>' +
@@ -2920,7 +2909,7 @@ function renderDataTab(container) {
     '</div>' +
     '<div class="section-card">' +
       '<h2 class="section-title">' +
-        '<span class="section-title-left"><span>蓄積済みJSON一覧（新しい読込順）</span></span>' +
+        '<span class="section-title-left"><span>蓄積済みJSON一覧（回・ジャンル別）</span></span>' +
         '<span style="font-size:11.5px;color:var(--text-muted);">' + batchMap.size + '回分 / ' + totalArticles + '記事</span>' +
       '</h2>' +
       '<div class="form-row">' +
@@ -2938,15 +2927,20 @@ function renderDataTab(container) {
     batchMap.forEach(function(group) {
       const bKey = group.batchKey;
       const isBArmed = armedDeleteKey === ("batch:" + bKey);
-      const isCurBatch = bKey === activeBatchId;
       const bArticles = group.decks.reduce(function(acc, d) { return acc + (d.items ? d.items.length : 0); }, 0);
 
-      html += '<div class="sub-card" style="margin-bottom:10px;' + (isCurBatch ? "border-color:var(--primary);" : "") + '">' +
+      const presentSet = new Set(group.decks.map(function(d) { return normalizeGenreName(d.genre); }));
+      const missingGenres = GENRE_ORDER.filter(function(g) { return !presentSet.has(g); });
+      const statusBadge = missingGenres.length === 0
+        ? '<span style="font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;background:var(--win-bg);color:var(--win-text);">全5ジャンル完了</span>'
+        : '<span style="font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;background:var(--kw-bg);color:var(--kw-text);">未統合: ' + escHtml(missingGenres.join(" / ")) + '</span>';
+
+      html += '<div class="sub-card" style="margin-bottom:10px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);">' +
           '<div>' +
-            '<div style="font-size:13px;font-weight:800;">' +
-              (isCurBatch ? '<span style="color:var(--primary);">● 選択中：</span>' : '') +
-              escHtml(group.date) + ' ' + escHtml(group.slot) +
+            '<div style="font-size:13px;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+              '<span>' + escHtml(group.date) + ' ' + escHtml(group.slot) + '</span>' +
+              statusBadge +
             '</div>' +
             '<div style="font-size:11px;color:var(--text-muted);">' + group.decks.length + 'ジャンル ・ 計' + bArticles + '記事</div>' +
           '</div>' +
@@ -2999,32 +2993,29 @@ function openClippedArticle(clipId) {
   const clip = clippedArticles.find(function(c) { return c.clip_id === clipId; });
   if (!clip) return;
 
+  // Check if original deck still exists; if not, mount a temporary/restored single-item view or switch to deck
   const existingDeck = allDecks.find(function(d) { return d.deck_id === clip.deck_id; });
   if (existingDeck) {
-    activeBatchId = getBatchKey(existingDeck);
     activeDeckId = existingDeck.deck_id;
     activeGenre = normalizeGenreName(existingDeck.genre);
     currentRank = Number(clip.rank) || 1;
   } else {
-    const restoredBatch = "clipped_restored";
+    // Restore clipped item into a standalone deck so user can read full tabs even after source JSON deletion
     const restoredDeck = {
-      batch_id: restoredBatch,
+      batch_id: "clipped_restored",
       deck_id: "clip_deck_" + clip.clip_id,
-      imported_at: Date.now(),
       date: clip.date || "",
       slot: clip.slot || "",
       genre: normalizeGenreName(clip.genre),
-      title: "★クリップ復元: " + (clip.date || "") + " " + (clip.slot || ""),
+      title: "★クリップ復元: " + (clip.date || ""),
       items: [clip.item]
     };
     upsertDeck(restoredDeck);
     saveDecks();
-    activeBatchId = restoredBatch;
     activeDeckId = restoredDeck.deck_id;
     activeGenre = restoredDeck.genre;
     currentRank = Number(clip.item.rank) || 1;
   }
-  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
   safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
   currentTab = "analysis";
@@ -3050,7 +3041,7 @@ function copyClipsAsMarkdown(btn) {
 
   const md = list.map(function(c) {
     const it = c.item || {};
-    let out = "### [" + (c.date || "") + " " + (c.slot || "") + " / " + normalizeGenreName(c.genre) + " #" + (c.rank || "") + "] " + (it.title || "") + "\n";
+    let out = "### [" + (c.date || "") + " / " + normalizeGenreName(c.genre) + " #" + (c.rank || "") + "] " + (it.title || "") + "\n";
     if (it.summary) out += "- **要約**: " + it.summary + "\n";
     if (Array.isArray(it.deep_analysis)) {
       it.deep_analysis.forEach(function(d) {
@@ -3069,12 +3060,9 @@ function copyClipsAsMarkdown(btn) {
 }
 
 function jumpToCrossSearchHit(deckId, genre, rank) {
-  const targetDeck = allDecks.find(function(d) { return d.deck_id === deckId; });
-  activeBatchId = targetDeck ? getBatchKey(targetDeck) : activeBatchId;
   activeDeckId = deckId;
   activeGenre = normalizeGenreName(genre);
   currentRank = Number(rank) || 1;
-  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
   safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
   currentTab = "analysis";
@@ -3099,11 +3087,24 @@ function renderOverviewModal() {
 
   if (overviewMode === "today") {
     const deck = getActiveDeck();
+    const prevG = getAdjacentGenreInfo("prev");
+    const nextG = getAdjacentGenreInfo("next");
+    const navHeader =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;margin-bottom:8px;border-radius:8px;background:var(--bg-sub);border:1px solid var(--border);font-size:11.5px;">' +
+        '<button type="button" class="swipe-nav-btn" onclick="switchOverviewGenre(\'prev\')" ' + (!prevG ? 'disabled' : '') + '>' +
+          ICONS.chevLeft + ' <span>' + escHtml(prevG ? prevG.genre : '前ジャンル') + '</span>' +
+        '</button>' +
+        '<span style="font-weight:800;color:var(--text-main);">[' + escHtml(normalizeGenreName(activeGenre)) + '] ←スワイプ切替→</span>' +
+        '<button type="button" class="swipe-nav-btn" onclick="switchOverviewGenre(\'next\')" ' + (!nextG ? 'disabled' : '') + '>' +
+          '<span>' + escHtml(nextG ? nextG.genre : '次ジャンル') + '</span> ' + ICONS.chevRight +
+        '</button>' +
+      '</div>';
+
     if (!deck || !Array.isArray(deck.items) || deck.items.length === 0) {
-      body.innerHTML = '<div style="padding:16px;text-align:center;font-size:13px;color:var(--text-muted);">表示できる記事がありません</div>';
+      body.innerHTML = navHeader + '<div style="padding:16px;text-align:center;font-size:13px;color:var(--text-muted);">このジャンルの記事はありません</div>';
       return;
     }
-    body.innerHTML = deck.items.map(function(it, idx) {
+    body.innerHTML = navHeader + deck.items.map(function(it, idx) {
       const r = Number(it.rank) || (idx + 1);
       const clipped = isArticleClipped(deck, it);
       return '<div class="overview-item" onclick="selectRank(' + r + '); closeOverviewModal();">' +
@@ -3138,7 +3139,7 @@ function renderOverviewModal() {
         const it = c.item || {};
         return '<div class="lookup-row">' +
           '<div class="lookup-link" onclick="openClippedArticle(\'' + escHtml(c.clip_id) + '\')">' +
-            '<div class="overview-rank">★ ' + escHtml(c.date || "") + ' ' + escHtml(c.slot || "") + ' ｜ [' + escHtml(normalizeGenreName(c.genre)) + '] #' + escHtml(c.rank || "") + '</div>' +
+            '<div class="overview-rank">★ ' + escHtml(c.date || "") + ' ｜ [' + escHtml(normalizeGenreName(c.genre)) + '] #' + escHtml(c.rank || "") + '</div>' +
             '<div class="overview-title">' + escHtml(it.title || "") + '</div>' +
           '</div>' +
           '<button type="button" class="std-btn danger" style="padding:4px 8px;font-size:11px;" onclick="removeClipById(\'' + escHtml(c.clip_id) + '\')">解除</button>' +
@@ -3160,7 +3161,6 @@ function renderOverviewModal() {
             hits.push({
               deckId: d.deck_id,
               date: d.date || "",
-              slot: d.slot || "",
               genre: normalizeGenreName(d.genre),
               rank: Number(it.rank) || (idx + 1),
               title: it.title || ""
@@ -3182,7 +3182,7 @@ function renderOverviewModal() {
       html += '<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">ヒット件数: ' + hits.length + '件</div>';
       html += hits.map(function(h) {
         return '<div class="overview-item" onclick="jumpToCrossSearchHit(\'' + escHtml(h.deckId) + '\',\'' + escHtml(h.genre) + '\',' + h.rank + ')">' +
-          '<div class="overview-rank">' + escHtml(h.date) + ' ' + escHtml(h.slot) + ' ｜ [' + escHtml(h.genre) + '] #' + h.rank + '</div>' +
+          '<div class="overview-rank">' + escHtml(h.date) + ' ｜ [' + escHtml(h.genre) + '] #' + h.rank + '</div>' +
           '<div class="overview-title">' + escHtml(h.title) + '</div>' +
         '</div>';
       }).join("");
@@ -3337,7 +3337,7 @@ function clearSelectionBar() {
   document.getElementById("selectionBar").classList.remove("show");
 }
 
-/* Swipe Navigation (within current batch first, fallback to other populated genres) */
+/* Swipe Navigation */
 let touchStartX = 0;
 let touchStartY = 0;
 const mainEl = document.getElementById("mainContent");
@@ -3349,9 +3349,7 @@ mainEl.addEventListener("touchstart", function(e) {
 }, { passive: true });
 
 function getOrderedPopulatedGenres() {
-  const batchDecks = getCurrentBatchDecks();
-  const sourceDecks = batchDecks.length > 0 ? batchDecks : allDecks;
-  const existing = new Set(sourceDecks.map(function(d) { return normalizeGenreName(d.genre); }));
+  const existing = new Set(allDecks.map(function(d) { return normalizeGenreName(d.genre); }));
   const ordered = Array.from(new Set(GENRE_ORDER.concat(Array.from(existing))));
   return ordered.filter(function(g) { return existing.has(g); });
 }
@@ -3369,11 +3367,13 @@ function getAdjacentGenreInfo(direction) {
   const targetGenre = populated[targetIdx];
   if (targetGenre === curNorm) return null;
 
-  const batchDecks = getCurrentBatchDecks();
-  let targetDeck = batchDecks.find(function(d) { return normalizeGenreName(d.genre) === targetGenre; });
+  // Prefer deck in the same activeBatchId!
+  let targetDeck = allDecks.find(function(d) {
+    return getBatchKey(d) === activeBatchId && normalizeGenreName(d.genre) === targetGenre;
+  });
   if (!targetDeck) {
-    const fallback = allDecks.filter(function(d) { return normalizeGenreName(d.genre) === targetGenre; });
-    targetDeck = fallback[0] || null;
+    const matching = allDecks.filter(function(d) { return normalizeGenreName(d.genre) === targetGenre; });
+    targetDeck = matching[0] || null;
   }
   if (!targetDeck || !Array.isArray(targetDeck.items) || targetDeck.items.length === 0) return null;
 
@@ -3398,8 +3398,8 @@ function navigateAdjacentGenre(direction) {
   currentRank = info.rank;
   allExpanded = false;
   updateExpandBtnLabel();
-  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
   safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
   if (currentTab === "lookup" || currentTab === "data") {
     currentTab = "analysis";
@@ -3447,6 +3447,46 @@ function renderAll() {
   renderGenreAndRankScrollers();
   renderMain();
 }
+
+function switchOverviewGenre(direction) {
+  const info = getAdjacentGenreInfo(direction);
+  if (!info) return;
+  activeGenre = info.genre;
+  activeDeckId = info.deck.deck_id;
+  activeBatchId = getBatchKey(info.deck);
+  currentRank = Number(info.deck.items[0] && info.deck.items[0].rank) || 1;
+  safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+  safeSet(STORAGE_KEYS.ACTIVE_BATCH, activeBatchId);
+  safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  updateHeaderBadges();
+  renderGenreAndRankScrollers();
+  renderMain();
+  renderOverviewModal();
+}
+
+(function attachOverviewSwipe() {
+  let ovStartX = 0;
+  let ovStartY = 0;
+  const ovCard = document.getElementById("overviewModalCard");
+  if (!ovCard) return;
+  ovCard.addEventListener("touchstart", function(e) {
+    if (e.target.closest("input, select")) return;
+    ovStartX = e.changedTouches[0].screenX;
+    ovStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+  ovCard.addEventListener("touchend", function(e) {
+    if (!ovStartX) return;
+    const dx = e.changedTouches[0].screenX - ovStartX;
+    const dy = e.changedTouches[0].screenY - ovStartY;
+    ovStartX = 0;
+    ovStartY = 0;
+    if (overviewMode !== "today") return;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+      if (dx < 0) switchOverviewGenre("next");
+      else switchOverviewGenre("prev");
+    }
+  }, { passive: true });
+})();
 
 // Boot
 purgeLegacyStorage();
