@@ -1905,14 +1905,29 @@ function renderMain() {
       }).join("") + '</div>'
     : "";
 
+  const prevGenreInfo = prevRank === null ? getAdjacentGenreInfo("prev") : null;
+  const nextGenreInfo = nextRank === null ? getAdjacentGenreInfo("next") : null;
+  const prevBtnAction = prevRank !== null
+    ? ('selectRank(' + prevRank + ')')
+    : (prevGenreInfo ? 'navigateAdjacentGenre(\'prev\')' : '');
+  const nextBtnAction = nextRank !== null
+    ? ('selectRank(' + nextRank + ')')
+    : (nextGenreInfo ? 'navigateAdjacentGenre(\'next\')' : '');
+  const prevBtnLabel = prevRank !== null
+    ? '前の順位'
+    : (prevGenreInfo ? (prevGenreInfo.genre + ' ' + prevGenreInfo.rank + '位') : '前の順位');
+  const nextBtnLabel = nextRank !== null
+    ? '次の順位'
+    : (nextGenreInfo ? (nextGenreInfo.genre + ' ' + nextGenreInfo.rank + '位') : '次の順位');
+
   const heroHtml =
     '<div class="swipe-hint">' +
-      '<button type="button" class="swipe-nav-btn" onclick="selectRank(' + (prevRank || 1) + ')" ' + (prevRank === null ? "disabled" : "") + '>' +
-        ICONS.chevLeft + ' <span>前の順位</span>' +
+      '<button type="button" class="swipe-nav-btn" onclick="' + prevBtnAction + '" ' + (!prevBtnAction ? "disabled" : "") + '>' +
+        ICONS.chevLeft + ' <span>' + escHtml(prevBtnLabel) + '</span>' +
       '</button>' +
-      '<span>左右スワイプで順位切替（' + (curIdx + 1) + ' / ' + items.length + '）</span>' +
-      '<button type="button" class="swipe-nav-btn" onclick="selectRank(' + (nextRank || 1) + ')" ' + (nextRank === null ? "disabled" : "") + '>' +
-        '<span>次の順位</span> ' + ICONS.chevRight +
+      '<span>スワイプ切替（' + (curIdx + 1) + '/' + items.length + '）</span>' +
+      '<button type="button" class="swipe-nav-btn" onclick="' + nextBtnAction + '" ' + (!nextBtnAction ? "disabled" : "") + '>' +
+        '<span>' + escHtml(nextBtnLabel) + '</span> ' + ICONS.chevRight +
       '</button>' +
     '</div>' +
     '<div class="hero-card ' + (isGossip ? "gossip-mode" : "") + '">' +
@@ -2211,14 +2226,14 @@ function renderMain() {
     }
   }
 
-  // Bottom Next/Prev Article Navigation
+  // Bottom Next/Prev Article Navigation (supports cross-genre at edges)
   const bottomNavHtml =
     '<div class="next-article-bar">' +
-      '<button type="button" class="std-btn" onclick="selectRank(' + (prevRank || 1) + ')" ' + (prevRank === null ? "disabled" : "") + '>' +
-        ICONS.chevLeft + ' <span>前の順位へ</span>' +
+      '<button type="button" class="std-btn" onclick="' + prevBtnAction + '" ' + (!prevBtnAction ? "disabled" : "") + '>' +
+        ICONS.chevLeft + ' <span>' + escHtml(prevRank !== null ? "前の順位へ" : (prevGenreInfo ? prevGenreInfo.genre + " " + prevGenreInfo.rank + "位へ" : "前の順位へ")) + '</span>' +
       '</button>' +
-      '<button type="button" class="std-btn primary" onclick="selectRank(' + (nextRank || 1) + ')" ' + (nextRank === null ? "disabled" : "") + '>' +
-        '<span>次の順位へ進む</span> ' + ICONS.chevRight +
+      '<button type="button" class="std-btn primary" onclick="' + nextBtnAction + '" ' + (!nextBtnAction ? "disabled" : "") + '>' +
+        '<span>' + escHtml(nextRank !== null ? "次の順位へ進む" : (nextGenreInfo ? nextGenreInfo.genre + " " + nextGenreInfo.rank + "位へ" : "次の順位へ進む")) + '</span> ' + ICONS.chevRight +
       '</button>' +
     '</div>';
 
@@ -3166,6 +3181,62 @@ mainEl.addEventListener("touchstart", function(e) {
   touchStartY = e.changedTouches[0].screenY;
 }, { passive: true });
 
+function getOrderedPopulatedGenres() {
+  const existing = new Set(allDecks.map(function(d) { return normalizeGenreName(d.genre); }));
+  const ordered = Array.from(new Set(GENRE_ORDER.concat(Array.from(existing))));
+  return ordered.filter(function(g) { return existing.has(g); });
+}
+
+function getAdjacentGenreInfo(direction) {
+  // direction: "next" (10位 -> next genre 1位) or "prev" (1位 -> prev genre last位)
+  const populated = getOrderedPopulatedGenres();
+  if (populated.length <= 1) return null;
+  const curNorm = normalizeGenreName(activeGenre);
+  const gIdx = populated.indexOf(curNorm);
+  if (gIdx === -1) return null;
+
+  const targetIdx = direction === "next"
+    ? (gIdx + 1) % populated.length
+    : (gIdx - 1 + populated.length) % populated.length;
+  const targetGenre = populated[targetIdx];
+  if (targetGenre === curNorm) return null;
+
+  const matching = allDecks.filter(function(d) { return normalizeGenreName(d.genre) === targetGenre; });
+  if (matching.length === 0) return null;
+  const targetDeck = matching[0];
+  if (!Array.isArray(targetDeck.items) || targetDeck.items.length === 0) return null;
+
+  const targetItem = direction === "next"
+    ? targetDeck.items[0]
+    : targetDeck.items[targetDeck.items.length - 1];
+  const targetRank = Number(targetItem.rank) || (direction === "next" ? 1 : targetDeck.items.length);
+
+  return {
+    genre: targetGenre,
+    deck: targetDeck,
+    rank: targetRank
+  };
+}
+
+function navigateAdjacentGenre(direction) {
+  const info = getAdjacentGenreInfo(direction);
+  if (!info) return false;
+  activeGenre = info.genre;
+  activeDeckId = info.deck.deck_id;
+  currentRank = info.rank;
+  allExpanded = false;
+  updateExpandBtnLabel();
+  safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+  safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  if (currentTab === "lookup" || currentTab === "data") {
+    currentTab = "analysis";
+    syncBottomTabActive();
+  }
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  return true;
+}
+
 mainEl.addEventListener("touchend", function(e) {
   if (!touchStartX) return;
   const dx = e.changedTouches[0].screenX - touchStartX;
@@ -3178,13 +3249,21 @@ mainEl.addEventListener("touchend", function(e) {
   if (sel && !sel.isCollapsed) return;
 
   const deck = getActiveDeck();
-  if (!deck || !Array.isArray(deck.items) || deck.items.length <= 1) return;
+  if (!deck || !Array.isArray(deck.items) || deck.items.length === 0) return;
   const curIdx = deck.items.findIndex(function(it) { return Number(it.rank) === currentRank; });
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) {
-    if (dx < 0 && curIdx < deck.items.length - 1) {
-      selectRank(Number(deck.items[curIdx + 1].rank) || (curIdx + 2));
-    } else if (dx > 0 && curIdx > 0) {
-      selectRank(Number(deck.items[curIdx - 1].rank) || curIdx);
+    if (dx < 0) {
+      if (curIdx < deck.items.length - 1) {
+        selectRank(Number(deck.items[curIdx + 1].rank) || (curIdx + 2));
+      } else {
+        navigateAdjacentGenre("next");
+      }
+    } else if (dx > 0) {
+      if (curIdx > 0) {
+        selectRank(Number(deck.items[curIdx - 1].rank) || curIdx);
+      } else {
+        navigateAdjacentGenre("prev");
+      }
     }
   }
 }, { passive: true });
