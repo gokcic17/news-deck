@@ -41,6 +41,9 @@
     --lose-text: #991b1b;
     --gossip-accent: #be185d;
     --gossip-soft: #fdf2f8;
+    --clip-gold: #d97706;
+    --clip-bg: #fef3c7;
+    --base-font: 15px;
   }
 
   [data-theme="navy"] {
@@ -102,6 +105,12 @@
     --lose-text: #fecaca;
     --gossip-accent: #f472b6;
     --gossip-soft: #500724;
+    --clip-gold: #fbbf24;
+    --clip-bg: #451a03;
+  }
+
+  [data-fontsize="large"] {
+    --base-font: 17.5px;
   }
 
   * {
@@ -111,10 +120,11 @@
 
   body {
     margin: 0;
-    padding: 0 0 calc(84px + env(safe-area-inset-bottom)) 0;
+    padding: 0 0 calc(86px + env(safe-area-inset-bottom)) 0;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
     background-color: var(--bg-body);
     color: var(--text-main);
+    font-size: var(--base-font);
     line-height: 1.68;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
@@ -180,7 +190,7 @@
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3.5px;
     flex-shrink: 0;
   }
 
@@ -195,8 +205,8 @@
     flex-shrink: 0;
   }
   .theme-dot {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     border: 1.5px solid transparent;
     cursor: pointer;
@@ -213,14 +223,14 @@
     background: var(--bg-sub);
     border: 1px solid var(--border);
     border-radius: 7px;
-    padding: 4px 6px;
-    font-size: 11px;
+    padding: 4px 5.5px;
+    font-size: 10.5px;
     font-weight: 700;
     color: var(--text-main);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 2.5px;
+    gap: 2px;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -248,7 +258,7 @@
 
   .genre-chip {
     flex: 0 0 auto;
-    padding: 3px 10px;
+    padding: 3px 9px;
     border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--bg-sub);
@@ -271,7 +281,7 @@
 
   .rank-chip {
     flex: 0 0 auto;
-    padding: 4px 11px;
+    padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--bg-card);
@@ -282,7 +292,7 @@
     transition: all 0.15s ease;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     white-space: nowrap;
   }
   .rank-chip.active {
@@ -290,6 +300,13 @@
     color: #ffffff;
     border-color: var(--primary);
     box-shadow: 0 2px 6px var(--primary-shadow);
+  }
+  .rank-chip .clip-star {
+    color: var(--clip-gold);
+    font-size: 11px;
+  }
+  .rank-chip.active .clip-star {
+    color: #fde047;
   }
 
   /* Main Container */
@@ -391,7 +408,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .hero-meta-left {
+    display: flex;
+    align-items: center;
     gap: 6px;
     flex-wrap: wrap;
   }
@@ -410,8 +433,28 @@
     padding: 2px 8px;
     border-radius: 6px;
   }
+  .clip-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-sub);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .clip-toggle-btn.clipped {
+    background: var(--clip-bg);
+    color: var(--clip-gold);
+    border-color: var(--clip-gold);
+  }
+
   .hero-title {
-    font-size: 17px;
+    font-size: calc(var(--base-font) + 2.5px);
     font-weight: 800;
     line-height: 1.42;
     margin: 0 0 8px 0;
@@ -425,7 +468,7 @@
     margin-bottom: 8px;
   }
   .hero-summary {
-    font-size: 14px;
+    font-size: calc(var(--base-font) - 0.5px);
     margin: 0;
     background: var(--bg-sub);
     padding: 10px 12px;
@@ -521,7 +564,7 @@
     border-bottom: none;
   }
   .analysis-heading {
-    font-size: 14px;
+    font-size: calc(var(--base-font) - 0.5px);
     font-weight: 800;
     margin: 0 0 4px 0;
     display: flex;
@@ -537,7 +580,7 @@
     flex-shrink: 0;
   }
   .analysis-text {
-    font-size: 13.5px;
+    font-size: calc(var(--base-font) - 1px);
     margin: 0;
     padding-left: 12px;
   }
@@ -585,7 +628,7 @@
   }
   .sub-card:last-child { margin-bottom: 0; }
   .sub-card-head {
-    font-size: 13.5px;
+    font-size: calc(var(--base-font) - 1px);
     font-weight: 800;
     margin-bottom: 4px;
     display: flex;
@@ -611,6 +654,103 @@
     cursor: pointer;
   }
   .entity-box:active { opacity: 0.8; }
+
+  /* Decorated Entity Popup Styles */
+  .popup-hero {
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+  }
+  .popup-hero.type-person {
+    background: var(--person-bg);
+    border-color: var(--person-border);
+    color: var(--person-text);
+  }
+  .popup-hero.type-org {
+    background: var(--org-bg);
+    border-color: var(--org-border);
+    color: var(--org-text);
+  }
+  .popup-hero.type-kw {
+    background: var(--kw-bg);
+    border-color: var(--kw-border);
+    color: var(--kw-text);
+  }
+  .popup-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    margin-bottom: 6px;
+  }
+  [data-theme="dark"] .popup-type-badge {
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .popup-entity-name {
+    font-size: 18px;
+    font-weight: 900;
+    margin: 0 0 3px 0;
+    line-height: 1.35;
+  }
+  .popup-entity-sub {
+    font-size: 12.5px;
+    font-weight: 700;
+    opacity: 0.9;
+    margin: 0;
+  }
+  .popup-block {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+  }
+  .popup-block.dict-style {
+    border-left: 4px solid var(--kw-border);
+  }
+  .popup-block.org-style {
+    border-left: 4px solid var(--org-border);
+  }
+  .popup-block.rumor-box {
+    background: var(--gossip-soft);
+    border-color: var(--gossip-accent);
+  }
+  .popup-block-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .popup-block.rumor-box .popup-block-label {
+    color: var(--gossip-accent);
+  }
+  .popup-cite-footer {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg-sub);
+    border: 1px dashed var(--border);
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .popup-cite-footer a {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: underline;
+  }
 
   /* Connect */
   .connect-box {
@@ -640,7 +780,7 @@
     border-left: 3px solid var(--accent);
   }
   .connect-detail {
-    font-size: 13.5px;
+    font-size: calc(var(--base-font) - 1px);
     margin: 0;
   }
 
@@ -663,7 +803,7 @@
     margin-bottom: 4px;
   }
   .essay-prompt {
-    font-size: 13.5px;
+    font-size: calc(var(--base-font) - 1px);
     font-weight: 700;
     margin: 0 0 10px 0;
   }
@@ -692,7 +832,7 @@
     background: var(--bg-card);
     border-radius: 8px;
     border: 1px solid var(--border);
-    font-size: 13.5px;
+    font-size: calc(var(--base-font) - 1px);
     white-space: pre-line;
   }
   .answer-drawer.show {
@@ -780,7 +920,7 @@
   .prep-list {
     margin: 0;
     padding-left: 18px;
-    font-size: 13.5px;
+    font-size: calc(var(--base-font) - 1px);
   }
   .prep-list li { margin-bottom: 5px; }
   .policy-box {
@@ -788,7 +928,7 @@
     border: 1px solid var(--primary-border);
     padding: 10px 12px;
     border-radius: 10px;
-    font-size: 13.5px;
+    font-size: calc(var(--base-font) - 1px);
     font-weight: 500;
   }
   .q-card {
@@ -802,7 +942,7 @@
     border-left: 4px solid var(--primary);
   }
   .q-text {
-    font-size: 13.5px;
+    font-size: calc(var(--base-font) - 1px);
     font-weight: 800;
     margin: 0 0 8px 0;
   }
@@ -815,7 +955,16 @@
     color: var(--text-main);
   }
 
-  /* Look Up Later & Data Tabs */
+  /* Next Article Bottom CTA */
+  .next-article-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  /* Forms & Lists */
   .form-row {
     display: flex;
     gap: 6px;
@@ -856,6 +1005,9 @@
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   .std-btn.primary {
     background: var(--primary);
@@ -866,6 +1018,16 @@
     color: #dc2626;
     border-color: #fecaca;
     background: #fef2f2;
+  }
+  [data-theme="dark"] .std-btn.danger {
+    background: rgba(220, 38, 38, 0.18);
+    border-color: rgba(220, 38, 38, 0.4);
+    color: #fca5a5;
+  }
+  .std-btn.confirm-armed {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border-color: #dc2626 !important;
   }
   .lookup-row {
     display: flex;
@@ -881,6 +1043,7 @@
   .lookup-link {
     flex: 1;
     cursor: pointer;
+    min-width: 0;
   }
   .lookup-word {
     font-size: 14.5px;
@@ -993,7 +1156,7 @@
     max-width: 600px;
     border-radius: 16px;
     padding: 16px;
-    margin-top: 16px;
+    margin-top: 12px;
     margin-bottom: 30px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.25);
   }
@@ -1020,6 +1183,28 @@
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+  }
+  .modal-sub-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .modal-sub-tab {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-sub);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .modal-sub-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
   }
   .overview-item {
     padding: 10px;
@@ -1060,11 +1245,12 @@
         <button class="theme-dot" data-theme-btn="forest" style="background:#15803d;" onclick="setTheme('forest')" aria-label="フォレスト"></button>
         <button class="theme-dot" data-theme-btn="dark" style="background:#1e293b;" onclick="setTheme('dark')" aria-label="ダーク"></button>
       </div>
+      <button class="icon-btn" onclick="toggleFontSize()" id="fontSizeBtn" title="文字サイズ切替">文字:標準</button>
       <button class="icon-btn" onclick="openRandomArticle()" title="過去記事ランダム表示">
         <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
         <span>ランダム</span>
       </button>
-      <button class="icon-btn" onclick="openOverviewModal()">
+      <button class="icon-btn" onclick="openOverviewModal('today')">
         <svg class="svg-icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span>一覧</span>
       </button>
@@ -1116,18 +1302,23 @@
   </button>
 </nav>
 
-<!-- TOP10 Overview Modal -->
+<!-- TOP10 & Clips & Cross-Search Overview Modal -->
 <div class="modal-backdrop" id="overviewModal" onclick="if(event.target===this) closeOverviewModal()">
   <div class="modal-card">
     <div class="modal-header">
-      <h3 class="modal-title" id="overviewModalTitle">記事一覧</h3>
+      <h3 class="modal-title" id="overviewModalTitle">記事一覧・クリップ・横断検索</h3>
       <button class="close-btn" onclick="closeOverviewModal()">閉じる</button>
     </div>
-    <div id="overviewList"></div>
+    <div class="modal-sub-tabs">
+      <button type="button" class="modal-sub-tab active" id="ovTabToday" onclick="switchOverviewMode('today')">現在のTOP10</button>
+      <button type="button" class="modal-sub-tab" id="ovTabClips" onclick="switchOverviewMode('clips')">★ クリップ (<span id="clipCountModal">0</span>)</button>
+      <button type="button" class="modal-sub-tab" id="ovTabSearch" onclick="switchOverviewMode('search')">過去横断検索</button>
+    </div>
+    <div id="overviewBody"></div>
   </div>
 </div>
 
-<!-- Entity Detail Modal (Keyword / Person / Org) -->
+<!-- Decorated Entity Detail Modal (Keyword / Person / Org) -->
 <div class="modal-backdrop" id="entityModal" onclick="if(event.target===this) closeEntityModal()">
   <div class="modal-card">
     <div class="modal-header">
@@ -1140,15 +1331,25 @@
 
 <script>
 // ==========================================
-// 1. Storage & State (No Preset Data)
+// 1. Storage & Legacy Cleanup (No Preset Data)
 // ==========================================
 const STORAGE_KEYS = {
-  DECKS: "news_deck_v5_decks",
-  LOOKUP: "news_deck_v5_lookup",
-  ACTIVE_DECK: "news_deck_v5_active_deck",
-  ACTIVE_GENRE: "news_deck_v5_active_genre",
-  THEME: "news_study_theme_pref"
+  DECKS: "news_deck_v6_decks",
+  CLIPS: "news_deck_v6_clips",
+  LOOKUP: "news_deck_v6_lookup",
+  ACTIVE_DECK: "news_deck_v6_active_deck",
+  ACTIVE_GENRE: "news_deck_v6_active_genre",
+  THEME: "news_study_theme_pref",
+  FONT_SIZE: "news_deck_v6_fontsize"
 };
+
+const LEGACY_KEYS = [
+  "nils_decks_v2", "nils_lookup_v2", "nils_active_deck_v2", "nils_active_item_v2",
+  "nils_decks_v3", "nils_lookup_v3", "nils_active_deck_v3", "nils_active_item_v3", "nils_theme_v3",
+  "nils_decks_v4", "nils_lookup_v4", "nils_active_deck_v4", "nils_active_item_v4", "nils_active_tab_v4", "nils_theme_v4",
+  "news_deck_datasets_v2", "news_deck_progress_v2", "news_deck_active_date_v2",
+  "news_deck_v5_decks", "news_deck_v5_lookup", "news_deck_v5_active_deck", "news_deck_v5_active_genre"
+];
 
 const GENRE_ORDER = [
   "総合",
@@ -1176,12 +1377,26 @@ function safeSet(key, val) {
   }
 }
 
+function purgeLegacyStorage() {
+  LEGACY_KEYS.forEach(function(k) {
+    try { localStorage.removeItem(k); } catch (e) {}
+  });
+}
+
 let allDecks = [];
 try {
   const parsed = JSON.parse(safeGet(STORAGE_KEYS.DECKS, "[]"));
   allDecks = Array.isArray(parsed) ? parsed : [];
 } catch (e) {
   allDecks = [];
+}
+
+let clippedArticles = [];
+try {
+  const parsedC = JSON.parse(safeGet(STORAGE_KEYS.CLIPS, "[]"));
+  clippedArticles = Array.isArray(parsedC) ? parsedC : [];
+} catch (e) {
+  clippedArticles = [];
 }
 
 let lookupList = [];
@@ -1203,6 +1418,10 @@ let lookupFilterStatus = "all";
 let lookupFilterCategory = "all";
 let lookupFilterDate = "all";
 let lookupSortBy = "newest";
+let overviewMode = "today";
+let clipGenreFilter = "all";
+let crossSearchQuery = "";
+let armedDeleteKey = "";
 
 function sortDecksDesc() {
   allDecks.sort(function(a, b) {
@@ -1214,8 +1433,14 @@ function sortDecksDesc() {
 
 function saveDecks() {
   if (!safeSet(STORAGE_KEYS.DECKS, JSON.stringify(allDecks))) {
-    alert("ブラウザの保存容量上限に達しました。古いJSONを削除するかバックアップ後に整理してください。");
+    alert("ブラウザの保存容量上限に達しました。不要なバッチを削除するかバックアップ後に整理してください。");
   }
+}
+
+function saveClips() {
+  safeSet(STORAGE_KEYS.CLIPS, JSON.stringify(clippedArticles));
+  const el = document.getElementById("clipCountModal");
+  if (el) el.textContent = String(clippedArticles.length);
 }
 
 function saveLookup() {
@@ -1239,6 +1464,14 @@ function normalizeGenreName(g) {
   return s;
 }
 
+function getBatchKey(deck) {
+  if (!deck) return "";
+  if (deck.batch_id) return String(deck.batch_id);
+  const idx = String(deck.deck_id || "").indexOf("__");
+  if (idx > 0) return String(deck.deck_id).slice(0, idx);
+  return String(deck.deck_id || ((deck.date || "") + "_" + (deck.slot || "")));
+}
+
 function ensureActiveDeck() {
   sortDecksDesc();
   if (allDecks.length === 0) {
@@ -1249,7 +1482,6 @@ function ensureActiveDeck() {
     return normalizeGenreName(d.genre) === normalizeGenreName(activeGenre);
   });
   if (byGenre.length === 0) {
-    // Keep activeGenre as selected by user so empty-state for that genre renders properly
     activeDeckId = "";
     return null;
   }
@@ -1277,6 +1509,43 @@ function getActiveItem() {
   return item;
 }
 
+function computeClipId(deck, item) {
+  if (!deck || !item) return "";
+  if (item.id) return String(item.id);
+  return String(deck.date || "") + "__" + normalizeGenreName(deck.genre) + "__" + String(item.title || "").slice(0, 32);
+}
+
+function isArticleClipped(deck, item) {
+  const cid = computeClipId(deck, item);
+  if (!cid) return false;
+  return clippedArticles.some(function(c) { return c.clip_id === cid; });
+}
+
+function toggleArticleClip() {
+  const deck = getActiveDeck();
+  const item = getActiveItem();
+  if (!deck || !item) return;
+  const cid = computeClipId(deck, item);
+  const idx = clippedArticles.findIndex(function(c) { return c.clip_id === cid; });
+  if (idx >= 0) {
+    clippedArticles.splice(idx, 1);
+  } else {
+    clippedArticles.unshift({
+      clip_id: cid,
+      clipped_at: Date.now(),
+      deck_id: deck.deck_id,
+      date: deck.date || "",
+      slot: deck.slot || "",
+      genre: normalizeGenreName(deck.genre),
+      rank: Number(item.rank) || 1,
+      item: JSON.parse(JSON.stringify(item))
+    });
+  }
+  saveClips();
+  renderGenreAndRankScrollers();
+  renderMain();
+}
+
 // ==========================================
 // 2. Icons & Utilities
 // ==========================================
@@ -1292,7 +1561,10 @@ const ICONS = {
   chevLeft: '<svg class="svg-icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>',
   chevRight: '<svg class="svg-icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
   pin: '<svg class="svg-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-  db: '<svg class="svg-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
+  db: '<svg class="svg-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+  copy: '<svg class="svg-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  user: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  building: '<svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="6" x2="9" y2="6.01"/><line x1="15" y1="6" x2="15" y2="6.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/><line x1="9" y1="14" x2="9" y2="14.01"/><line x1="15" y1="14" x2="15" y2="14.01"/></svg>'
 };
 
 function escHtml(str) {
@@ -1373,7 +1645,7 @@ function highlightEntities(rawText, item) {
 }
 
 // ==========================================
-// 3. Theme & Header Controls
+// 3. Theme, Font Size & Header Controls
 // ==========================================
 function setTheme(themeName) {
   if (themeName === "orange") {
@@ -1385,6 +1657,23 @@ function setTheme(themeName) {
   document.querySelectorAll(".theme-dot").forEach(function(dot) {
     dot.classList.toggle("active", dot.dataset.themeBtn === themeName);
   });
+}
+
+function applyFontSize(sz) {
+  const btn = document.getElementById("fontSizeBtn");
+  if (sz === "large") {
+    document.documentElement.setAttribute("data-fontsize", "large");
+    if (btn) btn.textContent = "文字:大";
+  } else {
+    document.documentElement.removeAttribute("data-fontsize");
+    if (btn) btn.textContent = "文字:標準";
+  }
+  safeSet(STORAGE_KEYS.FONT_SIZE, sz);
+}
+
+function toggleFontSize() {
+  const cur = safeGet(STORAGE_KEYS.FONT_SIZE, "normal");
+  applyFontSize(cur === "large" ? "normal" : "large");
 }
 
 function updateHeaderBadges() {
@@ -1424,7 +1713,10 @@ function renderGenreAndRankScrollers() {
   rankEl.innerHTML = deck.items.map(function(item, idx) {
     const r = Number(item.rank) || (idx + 1);
     const isAct = r === currentRank;
-    return '<button class="rank-chip ' + (isAct ? "active" : "") + '" onclick="selectRank(' + r + ')">' + r + '位</button>';
+    const clipped = isArticleClipped(deck, item);
+    return '<button type="button" class="rank-chip ' + (isAct ? "active" : "") + '" onclick="selectRank(' + r + ')">' +
+      (clipped ? '<span class="clip-star">★</span>' : '') + r + '位' +
+    '</button>';
   }).join("");
 
   const activeChip = rankEl.querySelector(".rank-chip.active");
@@ -1481,6 +1773,7 @@ function syncBottomTabActive() {
 function switchTab(tab) {
   currentTab = tab;
   allExpanded = false;
+  armedDeleteKey = "";
   updateExpandBtnLabel();
   syncBottomTabActive();
   renderMain();
@@ -1557,13 +1850,11 @@ function renderMain() {
   const main = document.getElementById("mainContent");
   updateLookupBadge();
 
-  // Dedicated Tab 5: Look Up Later
   if (currentTab === "lookup") {
     renderLookupTab(main);
     return;
   }
 
-  // Dedicated Tab 6: JSON Import & Data Management
   if (currentTab === "data") {
     renderDataTab(main);
     return;
@@ -1606,8 +1897,8 @@ function renderMain() {
   const prevRank = curIdx > 0 ? (Number(items[curIdx - 1].rank) || curIdx) : null;
   const nextRank = curIdx < items.length - 1 ? (Number(items[curIdx + 1].rank) || (curIdx + 2)) : null;
   const isGossip = (deck.genre || "").indexOf("ゴシップ") !== -1 || (deck.genre || "").indexOf("芸能") !== -1;
+  const clipped = isArticleClipped(deck, item);
 
-  // Hero Card (Always shown at top of article tabs)
   const sourceLinksHtml = (Array.isArray(item.source_links) && item.source_links.length > 0)
     ? '<div class="source-links">' + item.source_links.map(function(l) {
         return '<a class="source-chip" href="' + escHtml(safeUrl(l.url)) + '" target="_blank" rel="noopener noreferrer">元記事：' + escHtml(l.label || "ソース") + '</a>';
@@ -1616,18 +1907,23 @@ function renderMain() {
 
   const heroHtml =
     '<div class="swipe-hint">' +
-      '<button class="swipe-nav-btn" onclick="selectRank(' + (prevRank || 1) + ')" ' + (prevRank === null ? "disabled" : "") + '>' +
+      '<button type="button" class="swipe-nav-btn" onclick="selectRank(' + (prevRank || 1) + ')" ' + (prevRank === null ? "disabled" : "") + '>' +
         ICONS.chevLeft + ' <span>前の順位</span>' +
       '</button>' +
       '<span>左右スワイプで順位切替（' + (curIdx + 1) + ' / ' + items.length + '）</span>' +
-      '<button class="swipe-nav-btn" onclick="selectRank(' + (nextRank || 1) + ')" ' + (nextRank === null ? "disabled" : "") + '>' +
+      '<button type="button" class="swipe-nav-btn" onclick="selectRank(' + (nextRank || 1) + ')" ' + (nextRank === null ? "disabled" : "") + '>' +
         '<span>次の順位</span> ' + ICONS.chevRight +
       '</button>' +
     '</div>' +
     '<div class="hero-card ' + (isGossip ? "gossip-mode" : "") + '">' +
       '<div class="hero-meta">' +
-        '<span class="rank-label">RANKING #' + escHtml(item.rank || (curIdx + 1)) + '</span>' +
-        '<span class="cat-badge">' + escHtml(deck.genre || "総合") + (item.category ? " ｜ " + escHtml(item.category) : "") + '</span>' +
+        '<div class="hero-meta-left">' +
+          '<span class="rank-label">RANKING #' + escHtml(item.rank || (curIdx + 1)) + '</span>' +
+          '<span class="cat-badge">' + escHtml(deck.genre || "総合") + (item.category ? " ｜ " + escHtml(item.category) : "") + '</span>' +
+        '</div>' +
+        '<button type="button" class="clip-toggle-btn ' + (clipped ? "clipped" : "") + '" onclick="toggleArticleClip()">' +
+          (clipped ? '★ クリップ済' : '☆ クリップ') +
+        '</button>' +
       '</div>' +
       '<h1 class="hero-title">' + escHtml(item.title || "") + '</h1>' +
       '<div class="legend-row">' +
@@ -1642,7 +1938,7 @@ function renderMain() {
 
   let bodyHtml = "";
 
-  // TAB 1: 行間・構造 (Deep Analysis + Player Impacts + Gossip/Backstage + Entities Directory)
+  // TAB 1: 行間・構造
   if (currentTab === "analysis") {
     if (Array.isArray(item.deep_analysis) && item.deep_analysis.length > 0) {
       bodyHtml += '<div class="section-card">' +
@@ -1669,7 +1965,7 @@ function renderMain() {
               '<span>' + highlightEntities(p.player || "", item) + '</span>' +
               (st ? '<span class="' + stCls + '">' + escHtml(st) + '</span>' : '') +
             '</div>' +
-            '<div style="font-size:13.5px;">' + highlightEntities(p.impact || "", item) + '</div>' +
+            '<div style="font-size:calc(var(--base-font) - 1px);">' + highlightEntities(p.impact || "", item) + '</div>' +
             renderCitation(p.source_label, p.source_url, p.fact_type) +
           '</div>';
         }).join("") +
@@ -1686,14 +1982,13 @@ function renderMain() {
               '<span class="' + (isR ? "rumor-pill" : "fact-pill") + '">' + escHtml(g.fact_type || "業界文脈") + '</span>' +
               '<span>' + escHtml(g.topic || "") + '</span>' +
             '</div>' +
-            '<div style="font-size:13.5px;">' + highlightEntities(g.detail || "", item) + '</div>' +
+            '<div style="font-size:calc(var(--base-font) - 1px);">' + highlightEntities(g.detail || "", item) + '</div>' +
             renderCitation(g.source_label, g.source_url, null) +
           '</div>';
         }).join("") +
       '</div>';
     }
 
-    // People, Organizations, Keywords Directory
     const hasP = Array.isArray(item.people) && item.people.length > 0;
     const hasO = Array.isArray(item.organizations) && item.organizations.length > 0;
     const hasK = Array.isArray(item.keywords) && item.keywords.length > 0;
@@ -1734,7 +2029,7 @@ function renderMain() {
     }
   }
 
-  // TAB 2: 有機コネクト (Organic Connections + Human/Org Relations)
+  // TAB 2: 有機コネクト
   if (currentTab === "connect") {
     if (Array.isArray(item.connections) && item.connections.length > 0) {
       bodyHtml += '<div class="section-card">' +
@@ -1760,7 +2055,7 @@ function renderMain() {
               '<span class="cat-badge">' + escHtml(r.type || "関係") + '</span>' +
               '<span>' + highlightEntities(r.to || "", item) + '</span>' +
             '</div>' +
-            '<div style="font-size:13.5px;">' + highlightEntities(r.detail || "", item) + '</div>' +
+            '<div style="font-size:calc(var(--base-font) - 1px);">' + highlightEntities(r.detail || "", item) + '</div>' +
             renderCitation(r.source_label, r.source_url, r.fact_type) +
           '</div>';
         }).join("") +
@@ -1772,7 +2067,7 @@ function renderMain() {
     }
   }
 
-  // TAB 3: 多視点・論文 (Core Essay Module + Academic Quizzes)
+  // TAB 3: 多視点・論文
   if (currentTab === "essay") {
     const essay = item.essay || null;
     if (essay) {
@@ -1788,7 +2083,7 @@ function renderMain() {
         bodyHtml += '<div class="essay-block">' +
           '<div class="essay-label">' + escHtml(sq.label || ("小問" + (idx + 1))) + '</div>' +
           '<p class="essay-prompt">' + escHtml(sq.prompt || "") + '</p>' +
-          '<button class="toggle-btn" onclick="toggleDrawer(\'sq_' + idx + '\', this)">' +
+          '<button type="button" class="toggle-btn" onclick="toggleDrawer(\'sq_' + idx + '\', this)">' +
             '<span>模範解答を見る</span>' +
             '<span class="arrow">▼ 開く</span>' +
           '</button>' +
@@ -1800,7 +2095,7 @@ function renderMain() {
         bodyHtml += '<div class="essay-block main-essay">' +
           '<div class="essay-label">' + escHtml(mainQ.label || "総合設問（800字想定）") + '</div>' +
           '<p class="essay-prompt">' + escHtml(mainQ.prompt || "") + '</p>' +
-          '<button class="toggle-btn" onclick="toggleDrawer(\'main_q\', this)">' +
+          '<button type="button" class="toggle-btn" onclick="toggleDrawer(\'main_q\', this)">' +
             '<span>本問の完全模範解答を見る</span>' +
             '<span class="arrow">▼ 開く</span>' +
           '</button>' +
@@ -1829,7 +2124,6 @@ function renderMain() {
       bodyHtml += '</div>';
     }
 
-    // Academic Quizzes
     if (Array.isArray(item.quizzes) && item.quizzes.length > 0) {
       bodyHtml += '<div class="section-card">' +
         '<h2 class="section-title"><span class="section-title-left"><span>学問視点クイズ（政治・経済・法・社会学ほか）</span></span></h2>' +
@@ -1858,13 +2152,19 @@ function renderMain() {
     }
   }
 
-  // TAB 4: 取材カンペ (Prep + Policy + Ortho & Deep Questions with Always-Visible Intent)
+  // TAB 4: 取材カンペ
   if (currentTab === "journalism") {
     const j = item.journalism || {};
     const prep = Array.isArray(j.prep) ? j.prep : (Array.isArray(item.interview_prep) ? item.interview_prep : []);
     const policy = j.policy || "";
     const ortho = Array.isArray(j.ortho_questions) ? j.ortho_questions : (Array.isArray(item.ortho_questions) ? item.ortho_questions : []);
     const deepQ = Array.isArray(j.deep_questions) ? j.deep_questions : (Array.isArray(item.deep_questions) ? item.deep_questions : []);
+
+    bodyHtml += '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;">' +
+      '<button type="button" class="std-btn primary" onclick="copyJournalismNotes(this)">' +
+        ICONS.copy + ' <span>取材カンペを一括コピー</span>' +
+      '</button>' +
+    '</div>';
 
     if (prep.length > 0 || policy) {
       bodyHtml += '<div class="section-card">' +
@@ -1906,12 +2206,73 @@ function renderMain() {
       '</div>';
     }
 
-    if (!bodyHtml) {
+    if (prep.length === 0 && !policy && ortho.length === 0 && deepQ.length === 0) {
       bodyHtml = '<div class="section-card"><p style="color:var(--text-muted);margin:0;">取材カンペデータはありません。</p></div>';
     }
   }
 
-  main.innerHTML = heroHtml + bodyHtml;
+  // Bottom Next/Prev Article Navigation
+  const bottomNavHtml =
+    '<div class="next-article-bar">' +
+      '<button type="button" class="std-btn" onclick="selectRank(' + (prevRank || 1) + ')" ' + (prevRank === null ? "disabled" : "") + '>' +
+        ICONS.chevLeft + ' <span>前の順位へ</span>' +
+      '</button>' +
+      '<button type="button" class="std-btn primary" onclick="selectRank(' + (nextRank || 1) + ')" ' + (nextRank === null ? "disabled" : "") + '>' +
+        '<span>次の順位へ進む</span> ' + ICONS.chevRight +
+      '</button>' +
+    '</div>';
+
+  main.innerHTML = heroHtml + bodyHtml + bottomNavHtml;
+}
+
+function copyJournalismNotes(btn) {
+  const deck = getActiveDeck();
+  const item = getActiveItem();
+  if (!deck || !item) return;
+  const j = item.journalism || {};
+  const prep = Array.isArray(j.prep) ? j.prep : (Array.isArray(item.interview_prep) ? item.interview_prep : []);
+  const policy = j.policy || "";
+  const ortho = Array.isArray(j.ortho_questions) ? j.ortho_questions : (Array.isArray(item.ortho_questions) ? item.ortho_questions : []);
+  const deepQ = Array.isArray(j.deep_questions) ? j.deep_questions : (Array.isArray(item.deep_questions) ? item.deep_questions : []);
+
+  let lines = [];
+  lines.push("【" + (deck.date || "") + " " + normalizeGenreName(deck.genre) + " #" + (item.rank || "") + "】" + (item.title || ""));
+  if (policy) lines.push("\n■ 記事化方針\n" + policy);
+  if (prep.length > 0) {
+    lines.push("\n■ 事前確認・下調べ");
+    prep.forEach(function(p) { lines.push("・" + p); });
+  }
+  if (ortho.length > 0) {
+    lines.push("\n■ オーソドックス質問");
+    ortho.forEach(function(q, i) {
+      lines.push((i + 1) + ". " + (q.q || q.question || ""));
+      if (q.intent) lines.push("   （意図：" + q.intent + "）");
+    });
+  }
+  if (deepQ.length > 0) {
+    lines.push("\n■ 深掘り質問");
+    deepQ.forEach(function(q, i) {
+      lines.push((i + 1) + ". " + (q.q || q.question || ""));
+      if (q.intent) lines.push("   （意図：" + q.intent + "）");
+    });
+  }
+
+  const text = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span>✓ コピーしました</span>';
+      setTimeout(function() { btn.innerHTML = orig; }, 1600);
+    });
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    btn.innerHTML = '<span>✓ コピーしました</span>';
+  }
 }
 
 // ==========================================
@@ -1923,7 +2284,7 @@ function addLookupWord(word, catOverride) {
   const deck = getActiveDeck();
   const item = getActiveItem();
   const today = (deck && deck.date) ? deck.date : new Date().toISOString().slice(0, 10);
-  const cat = catOverride || (deck && deck.genre) || (item && item.category) || "総合";
+  const cat = catOverride || (deck && normalizeGenreName(deck.genre)) || (item && item.category) || "総合";
 
   const existing = lookupList.find(function(x) { return x.word.toLowerCase() === clean.toLowerCase(); });
   if (existing) {
@@ -1946,7 +2307,15 @@ function addLookupWord(word, catOverride) {
 
 function quickAddLookup(word) {
   addLookupWord(word);
-  alert("「" + word + "」を後で検索リストに追加しました。");
+  const prev = document.getElementById("selectionPreviewText");
+  const bar = document.getElementById("selectionBar");
+  if (prev && bar) {
+    prev.textContent = "追加済み: 「" + word + "」";
+    bar.classList.add("show");
+    setTimeout(function() {
+      if (!pendingSelection) bar.classList.remove("show");
+    }, 1500);
+  }
 }
 
 function triggerLookupSearch(id) {
@@ -2044,7 +2413,7 @@ function renderLookupTab(container) {
 }
 
 // ==========================================
-// 6. Tab 6: JSON Import & Deck Archive & PC Sync
+// 6. Tab 6: JSON Import, Batch/Deck Delete & PC Sync
 // ==========================================
 function extractJsonFromText(rawText) {
   let text = String(rawText || "").replace(/^\uFEFF/, "").trim();
@@ -2076,16 +2445,16 @@ function expandObjectToDecks(obj, hint) {
   const today = new Date().toISOString().slice(0, 10);
   const dateStr = String(obj.date || today);
   const slotStr = String(obj.slot || "");
-  const baseId = String(obj.deck_id || (dateStr + "_" + (slotStr || "daily") + "_" + Date.now() + "_" + (hint || 0)));
+  const baseId = String(obj.batch_id || obj.deck_id || (dateStr + "_" + (slotStr || "daily") + "_" + Date.now() + "_" + (hint || 0)));
   const resultDecks = [];
 
-  // Pattern A: { genres: { "総合": [...], "経済・市場": [...], ... } }
   if (obj.genres && typeof obj.genres === "object" && !Array.isArray(obj.genres)) {
-    Object.keys(obj.genres).forEach(function(gKey, idx) {
+    Object.keys(obj.genres).forEach(function(gKey) {
       const arr = obj.genres[gKey];
       if (Array.isArray(arr) && arr.length > 0) {
         const normG = normalizeGenreName(gKey);
         resultDecks.push({
+          batch_id: baseId,
           deck_id: baseId + "__" + normG,
           date: dateStr,
           slot: slotStr,
@@ -2098,7 +2467,6 @@ function expandObjectToDecks(obj, hint) {
     if (resultDecks.length > 0) return resultDecks;
   }
 
-  // Pattern B: { items: [ { genre: "総合", ... }, { genre: "経済・市場", ... }, ... ] }
   let items = null;
   if (Array.isArray(obj.items)) items = obj.items;
   else if (Array.isArray(obj.articles)) items = obj.articles;
@@ -2107,7 +2475,6 @@ function expandObjectToDecks(obj, hint) {
 
   if (!Array.isArray(items) || items.length === 0) return [];
 
-  // Group items by item.genre if present, otherwise fallback to obj.genre || "総合"
   const grouped = new Map();
   items.forEach(function(it) {
     if (!it || typeof it !== "object") return;
@@ -2118,6 +2485,7 @@ function expandObjectToDecks(obj, hint) {
 
   grouped.forEach(function(gItems, normG) {
     resultDecks.push({
+      batch_id: baseId,
       deck_id: grouped.size === 1 ? baseId : (baseId + "__" + normG),
       date: dateStr,
       slot: slotStr,
@@ -2158,6 +2526,15 @@ function ingestPayload(payload) {
       const list = expandObjectToDecks(d, i);
       list.forEach(function(nd) { upsertDeck(nd); added.push(nd); });
     });
+    if (Array.isArray(payload.clips)) {
+      payload.clips.forEach(function(cl) {
+        if (!cl || !cl.clip_id) return;
+        if (!clippedArticles.some(function(x) { return x.clip_id === cl.clip_id; })) {
+          clippedArticles.push(cl);
+        }
+      });
+      saveClips();
+    }
     if (Array.isArray(payload.lookup)) {
       payload.lookup.forEach(function(lk) {
         if (!lk || !lk.word) return;
@@ -2251,7 +2628,7 @@ function selectSavedDeck(deckId) {
   const deck = allDecks.find(function(d) { return d.deck_id === deckId; });
   if (!deck) return;
   activeDeckId = deck.deck_id;
-  activeGenre = deck.genre || "総合";
+  activeGenre = normalizeGenreName(deck.genre);
   currentRank = Number(deck.items[0] && deck.items[0].rank) || 1;
   safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
   safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
@@ -2260,21 +2637,63 @@ function selectSavedDeck(deckId) {
   renderAll();
 }
 
-function deleteSavedDeck(deckId) {
-  if (!confirm("このJSONデッキを削除しますか？")) return;
+/* Two-step tap delete (no browser confirm() dialog issues on iOS Safari) */
+function handleArmOrDeleteBatch(batchKey) {
+  const key = "batch:" + batchKey;
+  if (armedDeleteKey !== key) {
+    armedDeleteKey = key;
+    renderMain();
+    return;
+  }
+  armedDeleteKey = "";
+  allDecks = allDecks.filter(function(d) { return getBatchKey(d) !== batchKey; });
+  saveDecks();
+  if (!allDecks.some(function(d) { return d.deck_id === activeDeckId; })) {
+    activeDeckId = allDecks[0] ? allDecks[0].deck_id : "";
+    safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  }
+  renderAll();
+}
+
+function handleArmOrDeleteSingleDeck(deckId) {
+  const key = "deck:" + deckId;
+  if (armedDeleteKey !== key) {
+    armedDeleteKey = key;
+    renderMain();
+    return;
+  }
+  armedDeleteKey = "";
   allDecks = allDecks.filter(function(d) { return d.deck_id !== deckId; });
   saveDecks();
   if (activeDeckId === deckId) {
     activeDeckId = allDecks[0] ? allDecks[0].deck_id : "";
+    safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
   }
+  renderAll();
+}
+
+function handleArmOrWipeAllDecks() {
+  const key = "wipe_all";
+  if (armedDeleteKey !== key) {
+    armedDeleteKey = key;
+    renderMain();
+    return;
+  }
+  armedDeleteKey = "";
+  allDecks = [];
+  activeDeckId = "";
+  saveDecks();
+  purgeLegacyStorage();
+  safeSet(STORAGE_KEYS.ACTIVE_DECK, "");
   renderAll();
 }
 
 function exportFullBackup() {
   const payload = {
-    backup_version: 5,
+    backup_version: 6,
     exported_at: new Date().toISOString(),
     decks: allDecks,
+    clips: clippedArticles,
     lookup: lookupList
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -2298,39 +2717,84 @@ function renderDataTab(container) {
       })
     : allDecks;
 
+  // Group decks by batch_id so a 5-genre import can be deleted either as a whole batch or per genre
+  const batchMap = new Map();
+  filteredDecks.forEach(function(d) {
+    const bk = getBatchKey(d);
+    if (!batchMap.has(bk)) {
+      batchMap.set(bk, {
+        batchKey: bk,
+        date: d.date || "",
+        slot: d.slot || "",
+        decks: []
+      });
+    }
+    batchMap.get(bk).decks.push(d);
+  });
+
+  const isWipeArmed = armedDeleteKey === "wipe_all";
+
   let html =
     '<div class="section-card">' +
       '<h2 class="section-title"><span class="section-title-left">' + ICONS.db + ' <span>新規JSON読み込み</span></span></h2>' +
       '<div class="form-row">' +
         '<label class="std-btn primary" style="cursor:pointer;">JSONファイル選択<input type="file" accept=".json,application/json,text/plain" multiple style="display:none;" onchange="handleJsonFileUpload(event)"></label>' +
-        '<button type="button" class="std-btn" onclick="exportFullBackup()">PC連携エクスポート (' + allDecks.length + 'デッキ)</button>' +
+        '<button type="button" class="std-btn" onclick="exportFullBackup()">PC連携出力 (' + allDecks.length + '件 / ★' + clippedArticles.length + ')</button>' +
       '</div>' +
-      '<textarea id="dataJsonTextarea" class="std-textarea" placeholder=\'{"deck_id": "2026-12-02-am-general", "date": "2026-12-02", "genre": "総合", "items": [...]}\'></textarea>' +
+      '<textarea id="dataJsonTextarea" class="std-textarea" placeholder=\'{"date": "2026-12-02", "slot": "午前", "genres": {"総合": [...], "経済・市場": [...]}}\'></textarea>' +
       '<div class="form-row">' +
         '<button type="button" class="std-btn primary" style="flex:1;" onclick="handlePastedJsonSubmit()">貼り付けJSONを取り込む</button>' +
         '<button type="button" class="std-btn" onclick="document.getElementById(\'dataJsonTextarea\').value=\'\'">クリア</button>' +
       '</div>' +
     '</div>' +
     '<div class="section-card">' +
-      '<h2 class="section-title"><span class="section-title-left"><span>蓄積済みJSONデッキ一覧</span></span><span style="font-size:11.5px;color:var(--text-muted);">' + allDecks.length + 'デッキ / ' + totalArticles + '記事</span></h2>' +
+      '<h2 class="section-title">' +
+        '<span class="section-title-left"><span>蓄積済みJSON一覧（回・ジャンル別）</span></span>' +
+        '<span style="font-size:11.5px;color:var(--text-muted);">' + batchMap.size + '回分 / ' + totalArticles + '記事</span>' +
+      '</h2>' +
       '<div class="form-row">' +
         '<input type="text" class="std-input" value="' + escHtml(deckSearchQuery) + '" placeholder="日付・ジャンル・記事タイトルで検索..." oninput="deckSearchQuery=this.value; renderMain();">' +
+        (allDecks.length > 0
+          ? '<button type="button" class="std-btn danger ' + (isWipeArmed ? "confirm-armed" : "") + '" onclick="handleArmOrWipeAllDecks()">' +
+              (isWipeArmed ? '本当に全JSON消去？' : '全JSON一括消去') +
+            '</button>'
+          : '') +
       '</div>';
 
-  if (filteredDecks.length === 0) {
-    html += '<p style="font-size:13px;color:var(--text-muted);margin:0;">保存されているJSONデッキはありません。</p>';
+  if (batchMap.size === 0) {
+    html += '<p style="font-size:13px;color:var(--text-muted);margin:0;">保存されているJSONデータはありません。</p>';
   } else {
-    html += filteredDecks.map(function(d) {
-      const isAct = d.deck_id === activeDeckId;
-      const cnt = Array.isArray(d.items) ? d.items.length : 0;
-      return '<div class="lookup-row" style="' + (isAct ? "border-color:var(--primary);background:var(--primary-light);" : "") + '">' +
-        '<div class="lookup-link" onclick="selectSavedDeck(\'' + escHtml(d.deck_id) + '\')">' +
-          '<div style="font-size:11px;color:var(--text-muted);">' + escHtml(d.date || "") + ' ' + escHtml(d.slot || "") + ' ・ [' + escHtml(d.genre || "総合") + '] ・ ' + cnt + '記事</div>' +
-          '<div style="font-size:13.5px;font-weight:800;">' + escHtml(d.title || d.deck_id) + '</div>' +
+    batchMap.forEach(function(group) {
+      const bKey = group.batchKey;
+      const isBArmed = armedDeleteKey === ("batch:" + bKey);
+      const bArticles = group.decks.reduce(function(acc, d) { return acc + (d.items ? d.items.length : 0); }, 0);
+
+      html += '<div class="sub-card" style="margin-bottom:10px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);">' +
+          '<div>' +
+            '<div style="font-size:13px;font-weight:800;">' + escHtml(group.date) + ' ' + escHtml(group.slot) + '</div>' +
+            '<div style="font-size:11px;color:var(--text-muted);">' + group.decks.length + 'ジャンル ・ 計' + bArticles + '記事</div>' +
+          '</div>' +
+          '<button type="button" class="std-btn danger ' + (isBArmed ? "confirm-armed" : "") + '" style="padding:5px 9px;font-size:11.5px;" onclick="handleArmOrDeleteBatch(\'' + escHtml(bKey) + '\')">' +
+            (isBArmed ? '確定：全ジャンル削除' : 'この回を丸ごと削除') +
+          '</button>' +
         '</div>' +
-        '<button type="button" class="std-btn danger" style="padding:5px 8px;font-size:11.5px;" onclick="deleteSavedDeck(\'' + escHtml(d.deck_id) + '\')">削除</button>' +
+        group.decks.map(function(d) {
+          const isAct = d.deck_id === activeDeckId;
+          const cnt = Array.isArray(d.items) ? d.items.length : 0;
+          const isDArmed = armedDeleteKey === ("deck:" + d.deck_id);
+          return '<div class="lookup-row" style="margin-bottom:6px;' + (isAct ? "border-color:var(--primary);background:var(--primary-light);" : "") + '">' +
+            '<div class="lookup-link" onclick="selectSavedDeck(\'' + escHtml(d.deck_id) + '\')">' +
+              '<div style="font-size:12.5px;font-weight:800;">[' + escHtml(normalizeGenreName(d.genre)) + '] ' + cnt + '記事</div>' +
+              '<div style="font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(d.title || d.deck_id) + '</div>' +
+            '</div>' +
+            '<button type="button" class="std-btn danger ' + (isDArmed ? "confirm-armed" : "") + '" style="padding:4px 8px;font-size:11px;" onclick="handleArmOrDeleteSingleDeck(\'' + escHtml(d.deck_id) + '\')">' +
+              (isDArmed ? '確定削除' : '削除') +
+            '</button>' +
+          '</div>';
+        }).join("") +
       '</div>';
-    }).join("");
+    });
   }
 
   html += '</div>';
@@ -2338,9 +2802,219 @@ function renderDataTab(container) {
 }
 
 // ==========================================
-// 7. Modals & Quiz & Selection Bar
+// 7. Overview Modal (TOP10 / Clips / Cross-Search) & Entity Modal
 // ==========================================
-function answerQuiz(qIdx, optIdx, btn) {
+function openOverviewModal(mode) {
+  if (mode) overviewMode = mode;
+  document.getElementById("clipCountModal").textContent = String(clippedArticles.length);
+  document.getElementById("overviewModal").classList.add("show");
+  renderOverviewModal();
+}
+
+function closeOverviewModal() {
+  document.getElementById("overviewModal").classList.remove("show");
+}
+
+function switchOverviewMode(mode) {
+  overviewMode = mode;
+  renderOverviewModal();
+}
+
+function openClippedArticle(clipId) {
+  const clip = clippedArticles.find(function(c) { return c.clip_id === clipId; });
+  if (!clip) return;
+
+  // Check if original deck still exists; if not, mount a temporary/restored single-item view or switch to deck
+  const existingDeck = allDecks.find(function(d) { return d.deck_id === clip.deck_id; });
+  if (existingDeck) {
+    activeDeckId = existingDeck.deck_id;
+    activeGenre = normalizeGenreName(existingDeck.genre);
+    currentRank = Number(clip.rank) || 1;
+  } else {
+    // Restore clipped item into a standalone deck so user can read full tabs even after source JSON deletion
+    const restoredDeck = {
+      batch_id: "clipped_restored",
+      deck_id: "clip_deck_" + clip.clip_id,
+      date: clip.date || "",
+      slot: clip.slot || "",
+      genre: normalizeGenreName(clip.genre),
+      title: "★クリップ復元: " + (clip.date || ""),
+      items: [clip.item]
+    };
+    upsertDeck(restoredDeck);
+    saveDecks();
+    activeDeckId = restoredDeck.deck_id;
+    activeGenre = restoredDeck.genre;
+    currentRank = Number(clip.item.rank) || 1;
+  }
+  safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+  currentTab = "analysis";
+  syncBottomTabActive();
+  closeOverviewModal();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function removeClipById(clipId) {
+  clippedArticles = clippedArticles.filter(function(c) { return c.clip_id !== clipId; });
+  saveClips();
+  renderGenreAndRankScrollers();
+  renderMain();
+  renderOverviewModal();
+}
+
+function copyClipsAsMarkdown(btn) {
+  const list = clipGenreFilter === "all"
+    ? clippedArticles
+    : clippedArticles.filter(function(c) { return normalizeGenreName(c.genre) === clipGenreFilter; });
+  if (list.length === 0) return;
+
+  const md = list.map(function(c) {
+    const it = c.item || {};
+    let out = "### [" + (c.date || "") + " / " + normalizeGenreName(c.genre) + " #" + (c.rank || "") + "] " + (it.title || "") + "\n";
+    if (it.summary) out += "- **要約**: " + it.summary + "\n";
+    if (Array.isArray(it.deep_analysis)) {
+      it.deep_analysis.forEach(function(d) {
+        out += "- **" + (d.heading || "分析") + "**: " + (d.text || d.body || "") + "\n";
+      });
+    }
+    return out;
+  }).join("\n");
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(md).then(function() {
+      btn.textContent = "✓ Markdownコピー完了";
+      setTimeout(function() { btn.textContent = "Markdownまとめコピー"; }, 1600);
+    });
+  }
+}
+
+function jumpToCrossSearchHit(deckId, genre, rank) {
+  activeDeckId = deckId;
+  activeGenre = normalizeGenreName(genre);
+  currentRank = Number(rank) || 1;
+  safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+  currentTab = "analysis";
+  syncBottomTabActive();
+  closeOverviewModal();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openCrossSearchForWord(word) {
+  closeEntityModal();
+  crossSearchQuery = word;
+  openOverviewModal("search");
+}
+
+function renderOverviewModal() {
+  document.getElementById("ovTabToday").classList.toggle("active", overviewMode === "today");
+  document.getElementById("ovTabClips").classList.toggle("active", overviewMode === "clips");
+  document.getElementById("ovTabSearch").classList.toggle("active", overviewMode === "search");
+
+  const body = document.getElementById("overviewBody");
+
+  if (overviewMode === "today") {
+    const deck = getActiveDeck();
+    if (!deck || !Array.isArray(deck.items) || deck.items.length === 0) {
+      body.innerHTML = '<div style="padding:16px;text-align:center;font-size:13px;color:var(--text-muted);">表示できる記事がありません</div>';
+      return;
+    }
+    body.innerHTML = deck.items.map(function(it, idx) {
+      const r = Number(it.rank) || (idx + 1);
+      const clipped = isArticleClipped(deck, it);
+      return '<div class="overview-item" onclick="selectRank(' + r + '); closeOverviewModal();">' +
+        '<div class="overview-rank">' + (clipped ? "★ " : "") + '#' + r + (it.category ? " ｜ " + escHtml(it.category) : "") + '</div>' +
+        '<div class="overview-title">' + escHtml(it.title || "") + '</div>' +
+      '</div>';
+    }).join("");
+    return;
+  }
+
+  if (overviewMode === "clips") {
+    const filtered = clipGenreFilter === "all"
+      ? clippedArticles
+      : clippedArticles.filter(function(c) { return normalizeGenreName(c.genre) === clipGenreFilter; });
+
+    let html = '<div class="form-row">' +
+      '<select class="std-select" onchange="clipGenreFilter=this.value; renderOverviewModal();">' +
+        '<option value="all">全ジャンル (' + clippedArticles.length + ')</option>' +
+        GENRE_ORDER.map(function(g) {
+          return '<option value="' + escHtml(g) + '" ' + (clipGenreFilter === g ? "selected" : "") + '>' + escHtml(g) + '</option>';
+        }).join("") +
+      '</select>' +
+      (filtered.length > 0
+        ? '<button type="button" class="std-btn" onclick="copyClipsAsMarkdown(this)">Markdownまとめコピー</button>'
+        : '') +
+    '</div>';
+
+    if (filtered.length === 0) {
+      html += '<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">クリップされた記事はありません。記事右上の「☆ クリップ」で保存できます。</p>';
+    } else {
+      html += filtered.map(function(c) {
+        const it = c.item || {};
+        return '<div class="lookup-row">' +
+          '<div class="lookup-link" onclick="openClippedArticle(\'' + escHtml(c.clip_id) + '\')">' +
+            '<div class="overview-rank">★ ' + escHtml(c.date || "") + ' ｜ [' + escHtml(normalizeGenreName(c.genre)) + '] #' + escHtml(c.rank || "") + '</div>' +
+            '<div class="overview-title">' + escHtml(it.title || "") + '</div>' +
+          '</div>' +
+          '<button type="button" class="std-btn danger" style="padding:4px 8px;font-size:11px;" onclick="removeClipById(\'' + escHtml(c.clip_id) + '\')">解除</button>' +
+        '</div>';
+      }).join("");
+    }
+    body.innerHTML = html;
+    return;
+  }
+
+  if (overviewMode === "search") {
+    const q = crossSearchQuery.trim().toLowerCase();
+    let hits = [];
+    if (q.length >= 1) {
+      allDecks.forEach(function(d) {
+        (d.items || []).forEach(function(it, idx) {
+          const blob = JSON.stringify(it).toLowerCase();
+          if (blob.indexOf(q) !== -1) {
+            hits.push({
+              deckId: d.deck_id,
+              date: d.date || "",
+              genre: normalizeGenreName(d.genre),
+              rank: Number(it.rank) || (idx + 1),
+              title: it.title || ""
+            });
+          }
+        });
+      });
+    }
+
+    let html = '<div class="form-row">' +
+      '<input type="text" id="crossSearchInp" class="std-input" value="' + escHtml(crossSearchQuery) + '" placeholder="全保存JSONから企業名・人物・制度名を検索..." oninput="crossSearchQuery=this.value; renderOverviewModal();">' +
+    '</div>';
+
+    if (!q) {
+      html += '<p style="font-size:12.5px;color:var(--text-muted);margin:4px 0;">キーワードを入力すると、過去に読み込んだ全ジャンル・全日付の記事から横断検索します。</p>';
+    } else if (hits.length === 0) {
+      html += '<p style="font-size:13px;color:var(--text-muted);margin:4px 0;">「' + escHtml(crossSearchQuery) + '」に一致する過去記事はありません。</p>';
+    } else {
+      html += '<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">ヒット件数: ' + hits.length + '件</div>';
+      html += hits.map(function(h) {
+        return '<div class="overview-item" onclick="jumpToCrossSearchHit(\'' + escHtml(h.deckId) + '\',\'' + escHtml(h.genre) + '\',' + h.rank + ')">' +
+          '<div class="overview-rank">' + escHtml(h.date) + ' ｜ [' + escHtml(h.genre) + '] #' + h.rank + '</div>' +
+          '<div class="overview-title">' + escHtml(h.title) + '</div>' +
+        '</div>';
+      }).join("");
+    }
+    body.innerHTML = html;
+    const inp = document.getElementById("crossSearchInp");
+    if (inp && document.activeElement !== inp) {
+      inp.focus();
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+    }
+  }
+}
+
+function answerQuiz(qIdx, optIdx) {
   const item = getActiveItem();
   if (!item || !Array.isArray(item.quizzes) || !item.quizzes[qIdx]) return;
   const qz = item.quizzes[qIdx];
@@ -2355,30 +3029,7 @@ function answerQuiz(qIdx, optIdx, btn) {
   if (exp) exp.classList.add("show");
 }
 
-function openOverviewModal() {
-  const deck = getActiveDeck();
-  const list = document.getElementById("overviewList");
-  const titleEl = document.getElementById("overviewModalTitle");
-  if (!deck || !Array.isArray(deck.items) || deck.items.length === 0) {
-    titleEl.textContent = "記事一覧";
-    list.innerHTML = '<div style="padding:16px;text-align:center;font-size:13px;color:var(--text-muted);">データがありません</div>';
-  } else {
-    titleEl.textContent = "[" + (deck.genre || "総合") + "] " + (deck.date || "") + " 一覧";
-    list.innerHTML = deck.items.map(function(it, idx) {
-      const r = Number(it.rank) || (idx + 1);
-      return '<div class="overview-item" onclick="selectRank(' + r + '); closeOverviewModal();">' +
-        '<div class="overview-rank">#' + r + (it.category ? " ｜ " + escHtml(it.category) : "") + '</div>' +
-        '<div class="overview-title">' + escHtml(it.title || "") + '</div>' +
-      '</div>';
-    }).join("");
-  }
-  document.getElementById("overviewModal").classList.add("show");
-}
-
-function closeOverviewModal() {
-  document.getElementById("overviewModal").classList.remove("show");
-}
-
+/* Decorated Entity Modal */
 function openEntityModal(type, idx) {
   const item = getActiveItem();
   if (!item) return;
@@ -2390,41 +3041,80 @@ function openEntityModal(type, idx) {
   if (type === "person" && item.people && item.people[idx]) {
     const p = item.people[idx];
     word = p.name || p.term || "";
-    titleEl.textContent = word;
+    titleEl.textContent = "登場人物プロフィール";
     html =
-      '<div class="sub-card"><strong>肩書き・立場：</strong>' + escHtml(p.role || "不明") + '</div>' +
-      (p.profile ? '<div class="sub-card"><strong>経歴・代表作・基本情報：</strong>' + escHtml(p.profile) + '</div>' : '') +
-      (p.power_dynamics ? '<div class="sub-card"><strong>所属・力関係：</strong>' + escHtml(p.power_dynamics) + '</div>' : '') +
-      (p.close_associates ? '<div class="sub-card"><strong>関係が深い人物：</strong>' + escHtml(p.close_associates) + '</div>' : '') +
-      (p.rumors_or_context ? '<div class="sub-card"><strong>よくある噂・業界文脈：</strong>' + escHtml(p.rumors_or_context) + '</div>' : '') +
-      renderCitation(p.source_label, p.source_url, p.fact_type || "出典");
+      '<div class="popup-hero type-person">' +
+        '<div class="popup-type-badge">' + ICONS.user + ' <span>PERSON / 登場人物</span></div>' +
+        '<h4 class="popup-entity-name">' + escHtml(word) + '</h4>' +
+        '<p class="popup-entity-sub">' + escHtml(p.role || "肩書き情報なし") + '</p>' +
+      '</div>' +
+      (p.profile
+        ? '<div class="popup-block"><div class="popup-block-label">経歴・代表作・基本情報</div><div>' + escHtml(p.profile) + '</div></div>'
+        : '') +
+      (p.power_dynamics
+        ? '<div class="popup-block"><div class="popup-block-label">所属・力関係・ポジション</div><div>' + escHtml(p.power_dynamics) + '</div></div>'
+        : '') +
+      (p.close_associates
+        ? '<div class="popup-block"><div class="popup-block-label">関係が深い人物・キーマン</div><div>' + escHtml(p.close_associates) + '</div></div>'
+        : '') +
+      (p.rumors_or_context
+        ? '<div class="popup-block rumor-box"><div class="popup-block-label">よくある噂・業界文脈</div><div>' + escHtml(p.rumors_or_context) + '</div></div>'
+        : '') +
+      renderPopupCitation(p.source_label, p.source_url, p.fact_type || "出典");
   } else if (type === "org" && item.organizations && item.organizations[idx]) {
     const o = item.organizations[idx];
     word = o.name || o.term || "";
-    titleEl.textContent = word;
+    titleEl.textContent = "組織・役職ガイド";
     html =
-      '<div class="sub-card">' + escHtml(o.description || o.summary || "") + '</div>' +
-      renderCitation(o.source_label, o.source_url, "出典");
+      '<div class="popup-hero type-org">' +
+        '<div class="popup-type-badge">' + ICONS.building + ' <span>ORGANIZATION / 組織・役職</span></div>' +
+        '<h4 class="popup-entity-name">' + escHtml(word) + '</h4>' +
+      '</div>' +
+      '<div class="popup-block org-style">' +
+        '<div class="popup-block-label">役割・権限・位置づけ</div>' +
+        '<div>' + escHtml(o.description || o.summary || "") + '</div>' +
+      '</div>' +
+      renderPopupCitation(o.source_label, o.source_url, "公式・参考出典");
   } else if (type === "kw" && item.keywords && item.keywords[idx]) {
     const k = item.keywords[idx];
     word = typeof k === "string" ? k : (k.term || k.name || "");
-    const sum = typeof k === "string" ? "詳細解説なし（Google検索で確認できます）" : (k.summary || k.description || "");
-    titleEl.textContent = word;
+    const sum = typeof k === "string" ? "詳細解説なし（下の検索ボタンから確認できます）" : (k.summary || k.description || "");
+    titleEl.textContent = "キーワード辞典";
     html =
-      '<div class="sub-card">' + escHtml(sum) + '</div>' +
-      (typeof k === "object" ? renderCitation(k.source_label, k.source_url, "出典") : "");
+      '<div class="popup-hero type-kw">' +
+        '<div class="popup-type-badge">' + ICONS.key + ' <span>KEYWORD / 専門用語・制度</span></div>' +
+        '<h4 class="popup-entity-name">' + escHtml(word) + '</h4>' +
+      '</div>' +
+      '<div class="popup-block dict-style">' +
+        '<div class="popup-block-label">定義・ニュース内の文脈</div>' +
+        '<div>' + escHtml(sum) + '</div>' +
+      '</div>' +
+      (typeof k === "object" ? renderPopupCitation(k.source_label, k.source_url, "参考出典") : "");
   }
 
   if (word) {
     const gUrl = "https://www.google.com/search?q=" + encodeURIComponent(word);
+    const wUrl = "https://ja.wikipedia.org/w/index.php?search=" + encodeURIComponent(word);
     html += '<div class="form-row" style="margin-top:12px;margin-bottom:0;">' +
-      '<button type="button" class="std-btn primary" onclick="addLookupWord(\'' + escHtml(word) + '\'); this.textContent=\'追加済み\';">＋ 後で検索リストへ送る</button>' +
-      '<a class="std-btn" style="text-decoration:none;" href="' + escHtml(gUrl) + '" target="_blank" rel="noopener noreferrer">今すぐGoogle検索</a>' +
+      '<button type="button" class="std-btn primary" onclick="addLookupWord(\'' + escHtml(word) + '\'); this.textContent=\'✓ 追加済み\';">＋ 後で検索リスト</button>' +
+      '<a class="std-btn" style="text-decoration:none;" href="' + escHtml(gUrl) + '" target="_blank" rel="noopener noreferrer">Google検索</a>' +
+      '<a class="std-btn" style="text-decoration:none;" href="' + escHtml(wUrl) + '" target="_blank" rel="noopener noreferrer">Wikipedia</a>' +
+      '<button type="button" class="std-btn" onclick="openCrossSearchForWord(\'' + escHtml(word) + '\')">過去記事逆引き</button>' +
     '</div>';
   }
 
   bodyEl.innerHTML = html;
   document.getElementById("entityModal").classList.add("show");
+}
+
+function renderPopupCitation(label, url, badgeText) {
+  if (!label && !url) return "";
+  const gUrl = label ? ("https://www.google.com/search?q=" + encodeURIComponent(label)) : "";
+  const href = url ? safeUrl(url) : gUrl;
+  return '<div class="popup-cite-footer">' +
+    '<span class="fact-pill">' + escHtml(badgeText || "出典") + '</span>' +
+    '<a href="' + escHtml(href) + '" target="_blank" rel="noopener noreferrer">' + escHtml(label || url) + '</a>' +
+  '</div>';
 }
 
 function closeEntityModal() {
@@ -2507,7 +3197,9 @@ function renderAll() {
 }
 
 // Boot
+purgeLegacyStorage();
 setTheme(safeGet(STORAGE_KEYS.THEME, "orange"));
+applyFontSize(safeGet(STORAGE_KEYS.FONT_SIZE, "normal"));
 renderAll();
 </script>
 </body>
