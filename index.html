@@ -2071,29 +2071,63 @@ function extractJsonFromText(rawText) {
   }
 }
 
-function normalizeDeck(obj, hint) {
-  if (!obj || typeof obj !== "object") return null;
+function expandObjectToDecks(obj, hint) {
+  if (!obj || typeof obj !== "object") return [];
+  const today = new Date().toISOString().slice(0, 10);
+  const dateStr = String(obj.date || today);
+  const slotStr = String(obj.slot || "");
+  const baseId = String(obj.deck_id || (dateStr + "_" + (slotStr || "daily") + "_" + Date.now() + "_" + (hint || 0)));
+  const resultDecks = [];
+
+  // Pattern A: { genres: { "総合": [...], "経済・市場": [...], ... } }
+  if (obj.genres && typeof obj.genres === "object" && !Array.isArray(obj.genres)) {
+    Object.keys(obj.genres).forEach(function(gKey, idx) {
+      const arr = obj.genres[gKey];
+      if (Array.isArray(arr) && arr.length > 0) {
+        const normG = normalizeGenreName(gKey);
+        resultDecks.push({
+          deck_id: baseId + "__" + normG,
+          date: dateStr,
+          slot: slotStr,
+          genre: normG,
+          title: String(obj.title || (dateStr + " " + slotStr)) + " [" + normG + "]",
+          items: arr
+        });
+      }
+    });
+    if (resultDecks.length > 0) return resultDecks;
+  }
+
+  // Pattern B: { items: [ { genre: "総合", ... }, { genre: "経済・市場", ... }, ... ] }
   let items = null;
   if (Array.isArray(obj.items)) items = obj.items;
   else if (Array.isArray(obj.articles)) items = obj.articles;
   else if (Array.isArray(obj.news)) items = obj.news;
   else if (obj.title && (obj.summary || obj.deep_analysis || obj.essay)) items = [obj];
-  if (!Array.isArray(items) || items.length === 0) return null;
 
-  const today = new Date().toISOString().slice(0, 10);
-  const dateStr = obj.date || today;
-  const genreStr = normalizeGenreName(obj.genre || "総合");
-  const slotStr = obj.slot || "";
-  const id = obj.deck_id || (dateStr + "_" + (slotStr || "deck") + "_" + genreStr + "_" + Date.now() + "_" + (hint || 0));
+  if (!Array.isArray(items) || items.length === 0) return [];
 
-  return {
-    deck_id: String(id),
-    date: String(dateStr),
-    slot: String(slotStr),
-    genre: String(genreStr),
-    title: String(obj.title || (dateStr + " " + slotStr + " " + genreStr)).trim(),
-    items: items
-  };
+  // Group items by item.genre if present, otherwise fallback to obj.genre || "総合"
+  const grouped = new Map();
+  items.forEach(function(it) {
+    if (!it || typeof it !== "object") return;
+    const itemGenre = normalizeGenreName(it.genre || obj.genre || "総合");
+    if (!grouped.has(itemGenre)) grouped.set(itemGenre, []);
+    grouped.get(itemGenre).push(it);
+  });
+
+  grouped.forEach(function(gItems, normG) {
+    resultDecks.push({
+      deck_id: grouped.size === 1 ? baseId : (baseId + "__" + normG),
+      date: dateStr,
+      slot: slotStr,
+      genre: normG,
+      title: String(obj.title || (dateStr + " " + slotStr + " " + normG)).trim(),
+      items: gItems
+    });
+  });
+
+  return resultDecks;
 }
 
 function upsertDeck(deck) {
@@ -2103,13 +2137,26 @@ function upsertDeck(deck) {
   else allDecks.push(deck);
 }
 
+function selectPreferredAfterIngest(newDecks) {
+  sortDecksDesc();
+  saveDecks();
+  if (!newDecks || newDecks.length === 0) return;
+  const generalDeck = newDecks.find(function(d) { return normalizeGenreName(d.genre) === "総合"; }) || newDecks[0];
+  activeDeckId = generalDeck.deck_id;
+  activeGenre = normalizeGenreName(generalDeck.genre);
+  currentRank = Number(generalDeck.items[0] && generalDeck.items[0].rank) || 1;
+  safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
+  safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+}
+
 function ingestPayload(payload) {
   if (!payload) throw new Error("空のデータです");
 
   if (payload.backup_version && Array.isArray(payload.decks)) {
+    let added = [];
     payload.decks.forEach(function(d, i) {
-      const n = normalizeDeck(d, i);
-      if (n) upsertDeck(n);
+      const list = expandObjectToDecks(d, i);
+      list.forEach(function(nd) { upsertDeck(nd); added.push(nd); });
     });
     if (Array.isArray(payload.lookup)) {
       payload.lookup.forEach(function(lk) {
@@ -2120,68 +2167,39 @@ function ingestPayload(payload) {
       });
       saveLookup();
     }
-    sortDecksDesc();
-    saveDecks();
-    if (allDecks.length > 0) {
-      activeDeckId = allDecks[0].deck_id;
-      activeGenre = allDecks[0].genre || "総合";
-      currentRank = Number(allDecks[0].items[0] && allDecks[0].items[0].rank) || 1;
-      safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
-      safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
-    }
+    selectPreferredAfterIngest(added.length > 0 ? added : allDecks);
     return;
   }
 
   if (Array.isArray(payload)) {
     if (payload.length === 0) throw new Error("配列が空です");
     const first = payload[0];
-    if (first && (Array.isArray(first.items) || Array.isArray(first.articles))) {
-      let firstDeck = null;
+    if (first && (Array.isArray(first.items) || Array.isArray(first.articles) || first.genres)) {
+      let added = [];
       payload.forEach(function(d, i) {
-        const n = normalizeDeck(d, i);
-        if (n) {
-          upsertDeck(n);
-          if (!firstDeck) firstDeck = n;
-        }
+        const list = expandObjectToDecks(d, i);
+        list.forEach(function(nd) { upsertDeck(nd); added.push(nd); });
       });
-      if (!firstDeck) throw new Error("有効なデッキが見つかりませんでした");
-      sortDecksDesc();
-      saveDecks();
-      activeDeckId = firstDeck.deck_id;
-      activeGenre = firstDeck.genre || "総合";
-      currentRank = Number(firstDeck.items[0] && firstDeck.items[0].rank) || 1;
-      safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
-      safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+      if (added.length === 0) throw new Error("有効なデッキが見つかりませんでした");
+      selectPreferredAfterIngest(added);
       return;
     } else {
-      const n = normalizeDeck({ items: payload }, 0);
-      if (!n) throw new Error("記事配列を認識できませんでした");
-      upsertDeck(n);
-      sortDecksDesc();
-      saveDecks();
-      activeDeckId = n.deck_id;
-      activeGenre = n.genre;
-      currentRank = Number(n.items[0] && n.items[0].rank) || 1;
-      safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
-      safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+      const list = expandObjectToDecks({ items: payload }, 0);
+      if (list.length === 0) throw new Error("記事配列を認識できませんでした");
+      list.forEach(upsertDeck);
+      selectPreferredAfterIngest(list);
       return;
     }
   }
 
-  const n = normalizeDeck(payload, 0);
-  if (n) {
-    upsertDeck(n);
-    sortDecksDesc();
-    saveDecks();
-    activeDeckId = n.deck_id;
-    activeGenre = n.genre;
-    currentRank = Number(n.items[0] && n.items[0].rank) || 1;
-    safeSet(STORAGE_KEYS.ACTIVE_DECK, activeDeckId);
-    safeSet(STORAGE_KEYS.ACTIVE_GENRE, activeGenre);
+  const list = expandObjectToDecks(payload, 0);
+  if (list.length > 0) {
+    list.forEach(upsertDeck);
+    selectPreferredAfterIngest(list);
     return;
   }
 
-  throw new Error("対応していないJSON構造です（items配列を含むJSONを指定してください）");
+  throw new Error("対応していないJSON構造です（items配列またはgenresオブジェクトを含むJSONを指定してください）");
 }
 
 function handleJsonFileUpload(event) {
