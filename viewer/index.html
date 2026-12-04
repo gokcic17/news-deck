@@ -35,12 +35,11 @@
     padding-bottom: 80px;
   }
 
-  /* Header */
   header {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(15, 23, 42, 0.92);
+    background: rgba(15, 23, 42, 0.94);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
     padding: 12px 16px;
@@ -58,30 +57,27 @@
     font-size: 1.05rem;
     font-weight: 700;
     color: var(--accent);
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
 
   .header-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
+    flex-wrap: wrap;
   }
 
   .btn {
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
-    padding: 7px 12px;
+    padding: 7px 11px;
     border-radius: 8px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    transition: all 0.15s;
+    gap: 4px;
   }
 
   .btn:active {
@@ -105,7 +101,6 @@
     border-color: rgba(52, 211, 153, 0.4);
   }
 
-  /* Stats & Filter Bar */
   .control-bar {
     max-width: 960px;
     margin: 14px auto 0;
@@ -129,16 +124,10 @@
     align-items: center;
   }
 
-  .stat-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
   .stat-val {
     color: var(--text);
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 
   .filter-row {
@@ -159,15 +148,14 @@
 
   select {
     flex: 1;
-    min-width: 160px;
+    min-width: 150px;
   }
 
   input[type="text"] {
     flex: 2;
-    min-width: 200px;
+    min-width: 180px;
   }
 
-  /* Mode Tabs */
   .mode-tabs {
     display: flex;
     background: var(--surface);
@@ -195,14 +183,12 @@
     color: #0f172a;
   }
 
-  /* Main Layout */
   main {
     max-width: 960px;
     margin: 16px auto;
     padding: 0 16px;
   }
 
-  /* Item List Cards */
   .item-list {
     display: flex;
     flex-direction: column;
@@ -214,11 +200,6 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 16px;
-    transition: border-color 0.15s;
-  }
-
-  .card:hover {
-    border-color: var(--accent);
   }
 
   .card-meta {
@@ -267,7 +248,6 @@
     padding-top: 10px;
   }
 
-  /* Detail View */
   .detail-container {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -301,7 +281,6 @@
     font-weight: 600;
   }
 
-  /* Paragraphs */
   .para-block {
     margin-bottom: 16px;
     background: rgba(15, 23, 42, 0.45);
@@ -326,7 +305,6 @@
     white-space: pre-wrap;
   }
 
-  /* Cloze (Blank) */
   .cloze-blank {
     display: inline-block;
     background: var(--surface-2);
@@ -336,7 +314,6 @@
     border-radius: 4px;
     cursor: pointer;
     user-select: none;
-    transition: all 0.15s;
     margin: 0 2px;
   }
 
@@ -348,7 +325,6 @@
     font-weight: 700;
   }
 
-  /* Structural Breakdown */
   .section-heading {
     font-size: 0.95rem;
     font-weight: 700;
@@ -418,7 +394,6 @@
     border-radius: 0 6px 6px 0;
   }
 
-  /* Typing Dojo */
   .typing-box {
     background: #0b1120;
     border: 1px solid var(--border);
@@ -456,24 +431,10 @@
     user-select: none;
   }
 
-  .char-ok {
-    color: var(--success);
-  }
-
-  .char-ng {
-    color: #fff;
-    background: rgba(248, 113, 113, 0.65);
-    border-radius: 2px;
-  }
-
-  .char-cur {
-    border-bottom: 2px solid var(--accent);
-    background: rgba(56, 189, 248, 0.25);
-  }
-
-  .char-rem {
-    color: var(--text-muted);
-  }
+  .char-ok { color: var(--success); }
+  .char-ng { color: #fff; background: rgba(248, 113, 113, 0.65); border-radius: 2px; }
+  .char-cur { border-bottom: 2px solid var(--accent); background: rgba(56, 189, 248, 0.25); }
+  .char-rem { color: var(--text-muted); }
 
   .typing-input {
     width: 100%;
@@ -501,7 +462,6 @@
     display: none;
   }
 
-  /* Empty / Modal */
   .empty-state {
     text-align: center;
     padding: 40px 20px;
@@ -511,9 +471,41 @@
     color: var(--text-muted);
   }
 
-  #fileInput {
+  /* Paste Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
     display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
   }
+
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .modal-textarea {
+    width: 100%;
+    height: 220px;
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    margin: 10px 0;
+  }
+
+  #fileInput { display: none; }
 
   .toast {
     position: fixed;
@@ -538,87 +530,206 @@
   <div class="header-top">
     <div class="app-title">📘 社会構造マスター教科書</div>
     <div class="header-actions">
-      <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">＋ JSON読込</button>
-      <button class="btn" onclick="exportBackup()">バックアップ</button>
-      <button class="btn btn-danger" onclick="clearAllData()">全消去</button>
-      <input type="file" id="fileInput" accept=".json,application/json" multiple onchange="handleFileUpload(event)">
+      <button class="btn btn-primary" id="btnFileLoad">＋ ファイル読込</button>
+      <button class="btn" id="btnPasteOpen">📋 JSON貼付</button>
+      <button class="btn" id="btnExport">保存書出</button>
+      <button class="btn btn-danger" id="btnClearAll">全消去</button>
+      <input type="file" id="fileInput" accept=".json,application/json,text/plain" multiple>
     </div>
   </div>
 </header>
 
 <div class="control-bar">
   <div class="stats-row">
-    <div class="stat-pill">収録テーマ: <span class="stat-val" id="statTotal">0</span></div>
-    <div class="stat-pill">習得済み: <span class="stat-val" id="statDone" style="color:var(--success)">0</span></div>
-    <div class="stat-pill">保存領域: <span class="stat-val">IndexedDB (大容量対応)</span></div>
+    <div>収録: <span class="stat-val" id="statTotal">0</span>件</div>
+    <div>習得: <span class="stat-val" id="statDone" style="color:var(--success)">0</span></div>
+    <div>保存方式: <span class="stat-val" id="statStorage">初期化中...</span></div>
   </div>
 
   <div class="filter-row" id="listFilters">
-    <select id="domainFilter" onchange="renderList()">
+    <select id="domainFilter">
       <option value="ALL">すべての領域</option>
     </select>
-    <select id="statusFilter" onchange="renderList()">
+    <select id="statusFilter">
       <option value="ALL">すべて表示</option>
       <option value="UNDONE">未習得のみ</option>
       <option value="DONE">習得済みのみ</option>
     </select>
-    <input type="text" id="searchInput" placeholder="キーワード・タイトル・本文検索..." oninput="renderList()">
+    <input type="text" id="searchInput" placeholder="キーワード・タイトル・本文検索...">
   </div>
 </div>
 
 <main id="appMain"></main>
+
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal-box">
+    <div style="font-weight:700;color:var(--accent);">JSONテキストを直接貼り付けて追加</div>
+    <textarea class="modal-textarea" id="pasteTextarea" placeholder='{"deck_id": "...", "items": [...]} をここにペースト'></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn" id="btnPasteCancel">キャンセル</button>
+      <button class="btn btn-primary" id="btnPasteImport">取り込む</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 // ==========================================
-// IndexedDB Storage Manager (No 5MB Quota Limit)
+// Hybrid Storage (IndexedDB with automatic fallback to localStorage/Memory)
 // ==========================================
-const DB_NAME = "SocialStructureTextbookDB";
-const DB_VERSION = 1;
+const DB_NAME = "SocialStructureTextbookDB_v2";
 const STORE_ITEMS = "items";
 const STORE_PROGRESS = "progress";
+const LS_ITEMS_KEY = "sst_items_fallback";
+const LS_PROG_KEY = "sst_prog_fallback";
 
+let storageMode = "MEMORY"; // "IDB" | "LS" | "MEMORY"
 let db = null;
 let allItems = [];
-let progressMap = {}; // { [id]: { done: bool, bestCpm: number, count: number } }
-let currentView = "LIST"; // "LIST" | "DETAIL"
+let progressMap = {};
+let currentView = "LIST";
 let currentItemId = null;
-let currentMode = "READ"; // "READ" | "TYPING" | "CLOZE"
-let typingScope = "ALL"; // "ALL" | "0" | "1" | "2" | "3"
+let currentMode = "READ";
+let typingScope = "ALL";
 let typingStartTime = null;
 let typingTimerInterval = null;
 
-function openDB() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = (e) => {
-      const database = e.target.result;
-      if (!database.objectStoreNames.contains(STORE_ITEMS)) {
-        database.createObjectStore(STORE_ITEMS, { keyPath: "id" });
-      }
-      if (!database.objectStoreNames.contains(STORE_PROGRESS)) {
-        database.createObjectStore(STORE_PROGRESS, { keyPath: "id" });
-      }
-    };
-    req.onsuccess = (e) => {
-      db = e.target.result;
-      resolve(db);
-    };
-    req.onerror = (e) => reject(e.target.error);
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function initStorage() {
+  return new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) throw new Error("No IDB");
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains(STORE_ITEMS)) {
+          database.createObjectStore(STORE_ITEMS, { keyPath: "id" });
+        }
+        if (!database.objectStoreNames.contains(STORE_PROGRESS)) {
+          database.createObjectStore(STORE_PROGRESS, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = (e) => {
+        db = e.target.result;
+        storageMode = "IDB";
+        resolve();
+      };
+      req.onerror = () => {
+        storageMode = testLocalStorage() ? "LS" : "MEMORY";
+        resolve();
+      };
+    } catch (_) {
+      storageMode = testLocalStorage() ? "LS" : "MEMORY";
+      resolve();
+    }
   });
 }
 
-function getAllFromStore(storeName) {
+function testLocalStorage() {
+  try {
+    localStorage.setItem("_test", "1");
+    localStorage.removeItem("_test");
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function loadAllData() {
+  if (storageMode === "IDB" && db) {
+    try {
+      allItems = await idbGetAll(STORE_ITEMS);
+      const progs = await idbGetAll(STORE_PROGRESS);
+      progressMap = {};
+      progs.forEach(p => { progressMap[p.id] = p; });
+      return;
+    } catch (_) {
+      storageMode = testLocalStorage() ? "LS" : "MEMORY";
+    }
+  }
+  if (storageMode === "LS") {
+    try {
+      allItems = JSON.parse(localStorage.getItem(LS_ITEMS_KEY) || "[]");
+      progressMap = JSON.parse(localStorage.getItem(LS_PROG_KEY) || "{}");
+    } catch (_) {
+      allItems = [];
+      progressMap = {};
+    }
+  }
+}
+
+async function saveItems(itemsToUpsert) {
+  itemsToUpsert.forEach(newItem => {
+    const idx = allItems.findIndex(x => x.id === newItem.id);
+    if (idx >= 0) allItems[idx] = newItem;
+    else allItems.push(newItem);
+  });
+
+  if (storageMode === "IDB" && db) {
+    try {
+      await idbPutMany(STORE_ITEMS, itemsToUpsert);
+      return;
+    } catch (_) {}
+  }
+  if (storageMode === "LS") {
+    try {
+      localStorage.setItem(LS_ITEMS_KEY, JSON.stringify(allItems));
+    } catch (e) {
+      showToast("ローカル容量上限のためメモリ上にのみ保持します");
+    }
+  }
+}
+
+async function saveProgress(progObj) {
+  progressMap[progObj.id] = progObj;
+  if (storageMode === "IDB" && db) {
+    try {
+      await idbPutMany(STORE_PROGRESS, [progObj]);
+      return;
+    } catch (_) {}
+  }
+  if (storageMode === "LS") {
+    try {
+      localStorage.setItem(LS_PROG_KEY, JSON.stringify(progressMap));
+    } catch (_) {}
+  }
+}
+
+async function wipeAllStorage() {
+  allItems = [];
+  progressMap = {};
+  if (storageMode === "IDB" && db) {
+    try {
+      await idbClear(STORE_ITEMS);
+      await idbClear(STORE_PROGRESS);
+    } catch (_) {}
+  }
+  if (storageMode === "LS") {
+    try {
+      localStorage.removeItem(LS_ITEMS_KEY);
+      localStorage.removeItem(LS_PROG_KEY);
+    } catch (_) {}
+  }
+}
+
+function idbGetAll(storeName) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readonly");
-    const store = tx.objectStore(storeName);
-    const req = store.getAll();
+    const req = tx.objectStore(storeName).getAll();
     req.onsuccess = () => resolve(req.result || []);
     req.onerror = () => reject(req.error);
   });
 }
 
-function putManyToStore(storeName, records) {
+function idbPutMany(storeName, records) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readwrite");
     const store = tx.objectStore(storeName);
@@ -628,24 +739,18 @@ function putManyToStore(storeName, records) {
   });
 }
 
-function clearStore(storeName) {
+function idbClear(storeName) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readwrite");
-    const store = tx.objectStore(storeName);
-    const req = store.clear();
+    const req = tx.objectStore(storeName).clear();
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
   });
 }
 
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.style.display = "block";
-  setTimeout(() => { el.style.display = "none"; }, 2600);
-}
-
-// Sample initial item so user can test immediately
+// ==========================================
+// Initial Sample Data
+// ==========================================
 const SAMPLE_ITEM = {
   id: "sample_fin_01",
   domain: "領域①：財政・金融・マクロ経済（サンプル）",
@@ -678,89 +783,77 @@ const SAMPLE_ITEM = {
   ]
 };
 
-async function init() {
-  await openDB();
-  let storedItems = await getAllFromStore(STORE_ITEMS);
-  if (storedItems.length === 0) {
-    await putManyToStore(STORE_ITEMS, [SAMPLE_ITEM]);
-    storedItems = [SAMPLE_ITEM];
+// ==========================================
+// JSON Parsing & Import
+// ==========================================
+function parseAndNormalizeJson(rawText) {
+  const cleaned = rawText.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
+  const parsed = JSON.parse(cleaned);
+  let incoming = [];
+  if (Array.isArray(parsed)) {
+    incoming = parsed;
+  } else if (Array.isArray(parsed.items)) {
+    incoming = parsed.items.map((it, idx) => ({
+      ...it,
+      id: it.id || `${parsed.deck_id || "deck"}_${idx + 1}`,
+      domain: it.domain || parsed.domain || "未分類領域"
+    }));
+  } else if (parsed.essay_text) {
+    incoming = [{
+      ...parsed,
+      id: parsed.id || `item_${Date.now()}`
+    }];
   }
-  allItems = storedItems;
-
-  const storedProg = await getAllFromStore(STORE_PROGRESS);
-  progressMap = {};
-  storedProg.forEach(p => { progressMap[p.id] = p; });
-
-  updateFilters();
-  renderList();
+  return incoming.filter(x => x && x.title && x.essay_text);
 }
 
 async function handleFileUpload(event) {
-  const files = Array.from(event.target.files);
+  const files = Array.from(event.target.files || []);
   if (!files.length) return;
-
-  let addedCount = 0;
+  let added = 0;
   for (const file of files) {
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text);
-      let incoming = [];
-      if (Array.isArray(parsed)) {
-        incoming = parsed;
-      } else if (Array.isArray(parsed.items)) {
-        incoming = parsed.items.map(it => ({
-          ...it,
-          domain: it.domain || parsed.domain || "未分類領域"
-        }));
-      } else if (parsed.id && parsed.essay_text) {
-        incoming = [parsed];
-      }
-
-      if (incoming.length > 0) {
-        await putManyToStore(STORE_ITEMS, incoming);
-        addedCount += incoming.length;
+      const items = parseAndNormalizeJson(text);
+      if (items.length > 0) {
+        await saveItems(items);
+        added += items.length;
       }
     } catch (err) {
-      alert(`JSONの読み込みに失敗しました (${file.name}): ${err.message}`);
+      alert(`読込エラー (${file.name}): ${err.message}`);
     }
   }
-
   event.target.value = "";
-  if (addedCount > 0) {
-    allItems = await getAllFromStore(STORE_ITEMS);
+  if (added > 0) {
     updateFilters();
     renderList();
-    showToast(`${addedCount}件のテーマをIndexedDBに保存しました`);
+    showToast(`${added}件のテーマを取り込みました`);
   }
 }
 
-async function clearAllData() {
-  if (!confirm("保存されている全テーマと学習進捗をすべて削除しますか？")) return;
-  await clearStore(STORE_ITEMS);
-  await clearStore(STORE_PROGRESS);
-  allItems = [];
-  progressMap = {};
-  currentView = "LIST";
-  updateFilters();
-  renderList();
-  showToast("全データを消去しました");
+async function handlePasteImport() {
+  const raw = document.getElementById("pasteTextarea").value;
+  if (!raw.trim()) return;
+  try {
+    const items = parseAndNormalizeJson(raw);
+    if (!items.length) {
+      alert("有効なテーマデータ（title と essay_text）が見つかりませんでした。");
+      return;
+    }
+    await saveItems(items);
+    document.getElementById("pasteTextarea").value = "";
+    document.getElementById("pasteModal").style.display = "none";
+    updateFilters();
+    renderList();
+    showToast(`${items.length}件のテーマを取り込みました`);
+  } catch (err) {
+    alert(`JSON構文エラー: ${err.message}`);
+  }
 }
 
-function exportBackup() {
-  const payload = {
-    exported_at: new Date().toISOString(),
-    items: allItems,
-    progress: progressMap
-  };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `textbook_backup_${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
+// ==========================================
+// UI Rendering
+// ==========================================
 function updateFilters() {
   const domainSel = document.getElementById("domainFilter");
   const currentVal = domainSel.value;
@@ -771,7 +864,6 @@ function updateFilters() {
       return `<option value="${escapeHtml(d)}">${escapeHtml(d)} (${cnt})</option>`;
     }).join("");
   if (domains.includes(currentVal)) domainSel.value = currentVal;
-
   updateStats();
 }
 
@@ -779,7 +871,20 @@ function updateStats() {
   document.getElementById("statTotal").textContent = allItems.length;
   const doneCnt = allItems.filter(i => progressMap[i.id]?.done).length;
   document.getElementById("statDone").textContent = `${doneCnt} / ${allItems.length}`;
+  const labelMap = { IDB: "IndexedDB", LS: "LocalStorage", MEMORY: "一時メモリ" };
+  document.getElementById("statStorage").textContent = labelMap[storageMode] || storageMode;
 }
+
+function getParagraphs(text) {
+  return String(text || "").replace(/\\n/g, "\n").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+}
+
+const PARA_LABELS = [
+  "第1段落：定義と歴史的背景",
+  "第2段落：構造的課題と対立軸",
+  "第3段落：一般的な解決アプローチ",
+  "第4段落：他分野への波及と本質"
+];
 
 function renderList() {
   stopTypingTimer();
@@ -802,7 +907,7 @@ function renderList() {
         item.sub_category,
         item.one_line_essence,
         item.essay_text,
-        ...(item.keywords || []).map(k => k.term + " " + k.definition)
+        ...(item.keywords || []).map(k => (k.term || "") + " " + (k.definition || ""))
       ].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
@@ -811,13 +916,13 @@ function renderList() {
 
   const main = document.getElementById("appMain");
   if (filtered.length === 0) {
-    main.innerHTML = `<div class="empty-state">表示できるテーマがありません。「＋ JSON読込」からデータを取り込んでください。</div>`;
+    main.innerHTML = `<div class="empty-state">表示できるテーマがありません。「＋ ファイル読込」または「📋 JSON貼付」からデータを取り込んでください。</div>`;
     return;
   }
 
   main.innerHTML = `<div class="item-list">` + filtered.map(item => {
     const prog = progressMap[item.id] || {};
-    const charLen = (item.essay_text || "").replace(/\n/g, "").length;
+    const charLen = getParagraphs(item.essay_text).join("").length;
     return `
       <div class="card">
         <div class="card-meta">
@@ -835,8 +940,8 @@ function renderList() {
             ${prog.count ? ` (${prog.count}回完了)` : ""}
           </div>
           <div style="display:flex;gap:8px;">
-            <button class="btn" onclick="openDetail('${escapeHtml(item.id)}', 'READ')">📖 読む・構造</button>
-            <button class="btn btn-primary" onclick="openDetail('${escapeHtml(item.id)}', 'TYPING')">⌨️ タイピング</button>
+            <button class="btn" data-action="open-read" data-id="${escapeHtml(item.id)}">📖 読む・構造</button>
+            <button class="btn btn-primary" data-action="open-typing" data-id="${escapeHtml(item.id)}">⌨️ タイピング</button>
           </div>
         </div>
       </div>
@@ -855,23 +960,6 @@ function openDetail(id, mode = "READ") {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function switchMode(mode) {
-  stopTypingTimer();
-  currentMode = mode;
-  renderDetail();
-}
-
-function getParagraphs(text) {
-  return (text || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-}
-
-const PARA_LABELS = [
-  "第1段落：定義と歴史的背景",
-  "第2段落：構造的課題と対立軸",
-  "第3段落：一般的な解決アプローチ",
-  "第4段落：他分野への波及と本質"
-];
-
 function renderDetail() {
   const idx = allItems.findIndex(i => i.id === currentItemId);
   if (idx === -1) return renderList();
@@ -887,7 +975,7 @@ function renderDetail() {
     modeBodyHtml = paragraphs.map((p, i) => `
       <div class="para-block">
         <div class="para-label">
-          <span>${PARA_LABELS[i] || `第${i+1}段落`}</span>
+          <span>${PARA_LABELS[i] || `第${i + 1}段落`}</span>
           <span>${p.length}字</span>
         </div>
         <div class="para-text">${escapeHtml(p)}</div>
@@ -897,36 +985,35 @@ function renderDetail() {
     const terms = (item.keywords || []).map(k => k.term).filter(Boolean);
     modeBodyHtml = `
       <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">
-        ※ 伏せ字部分をタップすると答えが表示されます。構造と用語のつながりを確認してください。
+        ※ 伏せ字部分をタップすると答えが表示されます。
       </div>
     ` + paragraphs.map((p, i) => {
       let html = escapeHtml(p);
       terms.forEach(term => {
         const escTerm = escapeHtml(term);
-        html = html.split(escTerm).join(`<span class="cloze-blank" onclick="this.classList.toggle('revealed')">${escTerm}</span>`);
+        html = html.split(escTerm).join(`<span class="cloze-blank" data-action="reveal">${escTerm}</span>`);
       });
       return `
         <div class="para-block">
-          <div class="para-label"><span>${PARA_LABELS[i] || `第${i+1}段落`}</span></div>
+          <div class="para-label"><span>${PARA_LABELS[i] || `第${i + 1}段落`}</span></div>
           <div class="para-text">${html}</div>
         </div>
       `;
     }).join("");
   } else if (currentMode === "TYPING") {
-    const targetText = typingScope === "ALL"
-      ? paragraphs.join("\n\n")
-      : (paragraphs[Number(typingScope)] || paragraphs[0] || "");
+    const targetText = getCurrentTypingTarget();
+    const totalChars = paragraphs.join("").length;
+    const scopeOptions = [`<option value="ALL" ${typingScope === "ALL" ? "selected" : ""}>全文通し (${totalChars}字)</option>`]
+      .concat(paragraphs.map((p, i) => `<option value="${i}" ${typingScope === String(i) ? "selected" : ""}>第${i + 1}段落のみ (${p.length}字)</option>`))
+      .join("");
 
     modeBodyHtml = `
       <div class="typing-box">
         <div class="typing-controls">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <label style="font-size:0.82rem;color:var(--text-muted)">練習範囲:</label>
-            <select id="scopeSelect" onchange="changeTypingScope(this.value)" style="min-width:140px;padding:5px 8px;font-size:0.82rem;">
-              <option value="ALL" ${typingScope === "ALL" ? "selected" : ""}>全文通し (${paragraphs.join("").length}字)</option>
-              ${paragraphs.map((p, i) => `<option value="${i}" ${typingScope === String(i) ? "selected" : ""}>第${i+1}段落のみ (${p.length}字)</option>`).join("")}
-            </select>
-            <button class="btn" onclick="resetTyping()">リセット</button>
+            <select id="scopeSelect" style="min-width:140px;padding:5px 8px;font-size:0.82rem;">${scopeOptions}</select>
+            <button class="btn" id="btnResetTyping">リセット</button>
           </div>
           <div class="typing-metrics">
             <span>進捗: <span id="tProg" style="color:var(--accent)">0</span> / ${targetText.length}字</span>
@@ -934,7 +1021,7 @@ function renderDetail() {
           </div>
         </div>
         <div class="typing-target" id="typingTargetDisplay"></div>
-        <textarea class="typing-input" id="typingInputArea" placeholder="ここをタップして上の文章をそのまま入力してください（改行はEnter2回、段落単位練習も選べます）..." oninput="onTypingInput()"></textarea>
+        <textarea class="typing-input" id="typingInputArea" placeholder="ここをタップして上の文章をそのまま入力してください（段落間の空行はEnter2回）..."></textarea>
         <div class="typing-result" id="typingResultBanner"></div>
       </div>
     `;
@@ -947,11 +1034,11 @@ function renderDetail() {
   document.getElementById("appMain").innerHTML = `
     <div class="detail-container">
       <div class="detail-nav">
-        <button class="btn" onclick="renderList()">← 一覧へ戻る</button>
+        <button class="btn" id="btnBackList">← 一覧へ戻る</button>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${prevItem ? `<button class="btn" onclick="openDetail('${escapeHtml(prevItem.id)}', '${currentMode}')">◀ 前へ</button>` : ""}
-          ${nextItem ? `<button class="btn" onclick="openDetail('${escapeHtml(nextItem.id)}', '${currentMode}')">次へ ▶</button>` : ""}
-          <button class="btn ${prog.done ? 'btn-success' : ''}" onclick="toggleDone('${escapeHtml(item.id)}')">
+          ${prevItem ? `<button class="btn" data-action="nav-item" data-id="${escapeHtml(prevItem.id)}">◀ 前へ</button>` : ""}
+          ${nextItem ? `<button class="btn" data-action="nav-item" data-id="${escapeHtml(nextItem.id)}">次へ ▶</button>` : ""}
+          <button class="btn ${prog.done ? 'btn-success' : ''}" id="btnToggleDone">
             ${prog.done ? "✓ 習得済み" : "□ 習得済みにする"}
           </button>
         </div>
@@ -969,9 +1056,9 @@ function renderDetail() {
       <div class="essence-box">💡 核心：${escapeHtml(item.one_line_essence || "")}</div>
 
       <div class="mode-tabs" style="margin-bottom:16px;">
-        <button class="mode-tab ${currentMode === 'READ' ? 'active' : ''}" onclick="switchMode('READ')">📖 教科書リーダー</button>
-        <button class="mode-tab ${currentMode === 'TYPING' ? 'active' : ''}" onclick="switchMode('TYPING')">⌨️ タイピング道場</button>
-        <button class="mode-tab ${currentMode === 'CLOZE' ? 'active' : ''}" onclick="switchMode('CLOZE')">🧩 穴埋め暗記</button>
+        <button class="mode-tab ${currentMode === 'READ' ? 'active' : ''}" data-action="mode" data-mode="READ">📖 教科書リーダー</button>
+        <button class="mode-tab ${currentMode === 'TYPING' ? 'active' : ''}" data-action="mode" data-mode="TYPING">⌨️ タイピング道場</button>
+        <button class="mode-tab ${currentMode === 'CLOZE' ? 'active' : ''}" data-action="mode" data-mode="CLOZE">🧩 穴埋め暗記</button>
       </div>
 
       ${modeBodyHtml}
@@ -1018,7 +1105,15 @@ function renderDetail() {
   `;
 
   if (currentMode === "TYPING") {
-    initTypingView();
+    typingStartTime = null;
+    updateTypingDisplay("");
+    document.getElementById("scopeSelect").addEventListener("change", (e) => {
+      stopTypingTimer();
+      typingScope = e.target.value;
+      renderDetail();
+    });
+    document.getElementById("btnResetTyping").addEventListener("click", resetTyping);
+    document.getElementById("typingInputArea").addEventListener("input", onTypingInput);
   }
 }
 
@@ -1034,12 +1129,6 @@ function getCurrentTypingTarget() {
     : (paragraphs[Number(typingScope)] || paragraphs[0] || "");
 }
 
-function changeTypingScope(val) {
-  stopTypingTimer();
-  typingScope = val;
-  renderDetail();
-}
-
 function resetTyping() {
   stopTypingTimer();
   typingStartTime = null;
@@ -1051,11 +1140,6 @@ function resetTyping() {
   }
   const banner = document.getElementById("typingResultBanner");
   if (banner) banner.style.display = "none";
-  updateTypingDisplay("");
-}
-
-function initTypingView() {
-  typingStartTime = null;
   updateTypingDisplay("");
 }
 
@@ -1132,7 +1216,6 @@ async function onTypingInput() {
       banner.textContent = `🎉 完走！ 所要時間: ${elapsedSec}秒 / 速度: ${cpm} 文字/分`;
     }
 
-    // Save progress
     const prev = progressMap[currentItemId] || { id: currentItemId, done: false, bestCpm: 0, count: 0 };
     const updated = {
       id: currentItemId,
@@ -1140,20 +1223,10 @@ async function onTypingInput() {
       bestCpm: Math.max(prev.bestCpm || 0, cpm),
       count: (prev.count || 0) + 1
     };
-    progressMap[currentItemId] = updated;
-    await putManyToStore(STORE_PROGRESS, [updated]);
+    await saveProgress(updated);
     updateStats();
     showToast(`記録を保存しました (${cpm} 文字/分)`);
   }
-}
-
-async function toggleDone(id) {
-  const prev = progressMap[id] || { id, done: false, bestCpm: 0, count: 0 };
-  const updated = { ...prev, done: !prev.done };
-  progressMap[id] = updated;
-  await putManyToStore(STORE_PROGRESS, [updated]);
-  updateStats();
-  renderDetail();
 }
 
 function escapeHtml(str) {
@@ -1166,7 +1239,86 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-init();
+// ==========================================
+// Event Delegation & Boot
+// ==========================================
+document.getElementById("btnFileLoad").addEventListener("click", () => {
+  document.getElementById("fileInput").click();
+});
+document.getElementById("fileInput").addEventListener("change", handleFileUpload);
+
+document.getElementById("btnPasteOpen").addEventListener("click", () => {
+  document.getElementById("pasteModal").style.display = "flex";
+});
+document.getElementById("btnPasteCancel").addEventListener("click", () => {
+  document.getElementById("pasteModal").style.display = "none";
+});
+document.getElementById("btnPasteImport").addEventListener("click", handlePasteImport);
+
+document.getElementById("btnExport").addEventListener("click", () => {
+  const payload = { exported_at: new Date().toISOString(), items: allItems, progress: progressMap };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `textbook_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("btnClearAll").addEventListener("click", async () => {
+  if (!confirm("保存されている全テーマと学習進捗をすべて削除しますか？")) return;
+  await wipeAllStorage();
+  updateFilters();
+  renderList();
+  showToast("全データを消去しました");
+});
+
+document.getElementById("domainFilter").addEventListener("change", renderList);
+document.getElementById("statusFilter").addEventListener("change", renderList);
+document.getElementById("searchInput").addEventListener("input", renderList);
+
+document.getElementById("appMain").addEventListener("click", async (e) => {
+  const target = e.target.closest("[data-action], #btnBackList, #btnToggleDone");
+  if (!target) return;
+
+  if (target.id === "btnBackList") {
+    renderList();
+    return;
+  }
+  if (target.id === "btnToggleDone") {
+    const prev = progressMap[currentItemId] || { id: currentItemId, done: false, bestCpm: 0, count: 0 };
+    await saveProgress({ ...prev, done: !prev.done });
+    updateStats();
+    renderDetail();
+    return;
+  }
+
+  const action = target.getAttribute("data-action");
+  if (action === "open-read") {
+    openDetail(target.getAttribute("data-id"), "READ");
+  } else if (action === "open-typing") {
+    openDetail(target.getAttribute("data-id"), "TYPING");
+  } else if (action === "nav-item") {
+    openDetail(target.getAttribute("data-id"), currentMode);
+  } else if (action === "mode") {
+    stopTypingTimer();
+    currentMode = target.getAttribute("data-mode");
+    renderDetail();
+  } else if (action === "reveal") {
+    target.classList.toggle("revealed");
+  }
+});
+
+(async function boot() {
+  await initStorage();
+  await loadAllData();
+  if (allItems.length === 0) {
+    await saveItems([SAMPLE_ITEM]);
+  }
+  updateFilters();
+  renderList();
+})();
 </script>
 </body>
 </html>
