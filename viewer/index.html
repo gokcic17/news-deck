@@ -1,1 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>社会構造マスター教科書 & タイピング道場</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.15);
+    --success: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --radius: 12px;
+  }
 
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    line-height: 1.7;
+    padding-bottom: 80px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .app-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+
+  .btn-danger {
+    color: var(--danger);
+    border-color: rgba(248, 113, 113, 0.4);
+  }
+
+  .btn-success {
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--success);
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+
+  /* Stats & Filter Bar */
+  .control-bar {
+    max-width: 960px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: var(--surface);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stat-val {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  select, input[type="text"] {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  select {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  input[type="text"] {
+    flex: 2;
+    min-width: 200px;
+  }
+
+  /* Mode Tabs */
+  .mode-tabs {
+    display: flex;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    gap: 4px;
+  }
+
+  .mode-tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--text-muted);
+    border: none;
+    background: transparent;
+  }
+
+  .mode-tab.active {
+    background: var(--accent);
+    color: #0f172a;
+  }
+
+  /* Main Layout */
+  main {
+    max-width: 960px;
+    margin: 16px auto;
+    padding: 0 16px;
+  }
+
+  /* Item List Cards */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 0.74rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .badge-done {
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--success);
+  }
+
+  .card-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin: 4px 0 8px;
+    color: #fff;
+  }
+
+  .card-essence {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 10px;
+  }
+
+  /* Detail View */
+  .detail-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .detail-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .detail-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 6px 0 10px;
+    line-height: 1.4;
+  }
+
+  .essence-box {
+    background: var(--accent-dim);
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  /* Paragraphs */
+  .para-block {
+    margin-bottom: 16px;
+    background: rgba(15, 23, 42, 0.45);
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .para-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .para-text {
+    font-size: 0.98rem;
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+    white-space: pre-wrap;
+  }
+
+  /* Cloze (Blank) */
+  .cloze-blank {
+    display: inline-block;
+    background: var(--surface-2);
+    color: transparent;
+    border-bottom: 2px dashed var(--accent);
+    padding: 0 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+    margin: 0 2px;
+  }
+
+  .cloze-blank.revealed {
+    background: rgba(52, 211, 153, 0.2);
+    color: var(--success);
+    border-bottom-style: solid;
+    border-color: var(--success);
+    font-weight: 700;
+  }
+
+  /* Structural Breakdown */
+  .section-heading {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--warn);
+    margin: 22px 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .struct-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 700px) {
+    .struct-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .struct-box {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.88rem;
+  }
+
+  .struct-box h4 {
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+    color: var(--accent);
+  }
+
+  .struct-box ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .kw-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .kw-item {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+
+  .kw-term {
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 2px;
+  }
+
+  .phrase-item {
+    background: rgba(251, 191, 36, 0.08);
+    border-left: 3px solid var(--warn);
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Typing Dojo */
+  .typing-box {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .typing-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .typing-metrics {
+    display: flex;
+    gap: 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .typing-target {
+    font-size: 1.02rem;
+    line-height: 1.9;
+    padding: 14px;
+    background: var(--surface);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: none;
+  }
+
+  .char-ok {
+    color: var(--success);
+  }
+
+  .char-ng {
+    color: #fff;
+    background: rgba(248, 113, 113, 0.65);
+    border-radius: 2px;
+  }
+
+  .char-cur {
+    border-bottom: 2px solid var(--accent);
+    background: rgba(56, 189, 248, 0.25);
+  }
+
+  .char-rem {
+    color: var(--text-muted);
+  }
+
+  .typing-input {
+    width: 100%;
+    min-height: 140px;
+    background: #0f172a;
+    color: #fff;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 1rem;
+    line-height: 1.7;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+  }
+
+  .typing-result {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(52, 211, 153, 0.15);
+    border: 1px solid var(--success);
+    color: var(--success);
+    font-weight: 700;
+    display: none;
+  }
+
+  /* Empty / Modal */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+  }
+
+  #fileInput {
+    display: none;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #38bdf8;
+    color: #0f172a;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 999;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="app-title">📘 社会構造マスター教科書</div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">＋ JSON読込</button>
+      <button class="btn" onclick="exportBackup()">バックアップ</button>
+      <button class="btn btn-danger" onclick="clearAllData()">全消去</button>
+      <input type="file" id="fileInput" accept=".json,application/json" multiple onchange="handleFileUpload(event)">
+    </div>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="stats-row">
+    <div class="stat-pill">収録テーマ: <span class="stat-val" id="statTotal">0</span></div>
+    <div class="stat-pill">習得済み: <span class="stat-val" id="statDone" style="color:var(--success)">0</span></div>
+    <div class="stat-pill">保存領域: <span class="stat-val">IndexedDB (大容量対応)</span></div>
+  </div>
+
+  <div class="filter-row" id="listFilters">
+    <select id="domainFilter" onchange="renderList()">
+      <option value="ALL">すべての領域</option>
+    </select>
+    <select id="statusFilter" onchange="renderList()">
+      <option value="ALL">すべて表示</option>
+      <option value="UNDONE">未習得のみ</option>
+      <option value="DONE">習得済みのみ</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="キーワード・タイトル・本文検索..." oninput="renderList()">
+  </div>
+</div>
+
+<main id="appMain"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ==========================================
+// IndexedDB Storage Manager (No 5MB Quota Limit)
+// ==========================================
+const DB_NAME = "SocialStructureTextbookDB";
+const DB_VERSION = 1;
+const STORE_ITEMS = "items";
+const STORE_PROGRESS = "progress";
+
+let db = null;
+let allItems = [];
+let progressMap = {}; // { [id]: { done: bool, bestCpm: number, count: number } }
+let currentView = "LIST"; // "LIST" | "DETAIL"
+let currentItemId = null;
+let currentMode = "READ"; // "READ" | "TYPING" | "CLOZE"
+let typingScope = "ALL"; // "ALL" | "0" | "1" | "2" | "3"
+let typingStartTime = null;
+let typingTimerInterval = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_ITEMS)) {
+        database.createObjectStore(STORE_ITEMS, { keyPath: "id" });
+      }
+      if (!database.objectStoreNames.contains(STORE_PROGRESS)) {
+        database.createObjectStore(STORE_PROGRESS, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = (e) => {
+      db = e.target.result;
+      resolve(db);
+    };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function getAllFromStore(storeName) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readonly");
+    const store = tx.objectStore(storeName);
+    const req = store.getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function putManyToStore(storeName, records) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    const store = tx.objectStore(storeName);
+    records.forEach(r => store.put(r));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function clearStore(storeName) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    const store = tx.objectStore(storeName);
+    const req = store.clear();
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+// Sample initial item so user can test immediately
+const SAMPLE_ITEM = {
+  id: "sample_fin_01",
+  domain: "領域①：財政・金融・マクロ経済（サンプル）",
+  sub_category: "国際金融・為替",
+  title: "為替相場と日米金利差・実体経済への波及",
+  one_line_essence: "為替は中長期的に金利差・物価差・国際収支の需給で決まり、通貨安は輸出を潤す一方、輸入インフレを通じて実質賃金を下押しする。",
+  essay_text: "外国為替市場における通貨の交換比率は、短期的には投機的な売買や要人発言によって大きく変動するものの、中長期的には二国間の金利差、物価上昇率の差（購買力平価）、および貿易・サービス収支の需給バランスによって決定される。戦後の日本は長く固定相場制（1ドル＝360円）のもとで輸出主導の高度経済成長を遂げたが、1973年の変動相場制移行後は、円高による輸出産業の空洞化と、円安による輸入物価上昇という二つの波に繰り返し晒されてきた。\n\n近年、1ドル＝160円台に達する歴史的な円安が進行した背景には、インフレ抑制のために政策金利を高水準に維持する米国と、デフレ脱却を優先して低金利を続けてきた日本との構造的な金利差がある。さらに、かつての日本は巨額の貿易黒字を稼ぐ構造であったが、現在はエネルギー資源の輸入増に加え、海外クラウドや動画配信への支払いによる「デジタル赤字」が拡大しており、実需の面でも円売り・ドル買いが定着している。\n\n円安は輸出企業の円換算利益やインバウンド観光需要を押し上げる一方、エネルギーや食料品の輸入コスト増を通じて国内の物価を押し上げ、実質賃金の低下を招くという深刻な副作用を持つ。政府・日銀による為替介入は急激な変動を抑える時間稼ぎにはなるものの、外貨準備に限りがあるため根本的な解決にはならない。為替の安定を取り戻すためには、中央銀行が物価と賃金の好循環を見極めながら金融政策の正常化を進めると同時に、国内産業の生産性向上や成長分野への投資を通じて、外貨を稼ぐ力を再構築することが不可欠である。\n\nこの構造は通貨問題にとどまらず、防衛装備品の調達コスト上昇や海外人材の獲得競争力など、国家の安全保障と成長戦略の成否を左右する基盤となっている。",
+  keywords: [
+    { term: "購買力平価", definition: "各国の通貨の購買力（同じモノやサービスをどれだけ買えるか）が等しくなるように決まる理論上の為替レート。" },
+    { term: "デジタル赤字", definition: "海外のクラウドサービス、オンライン広告、動画配信・ソフトウェア利用料の支払い超過によって生じるサービス収支の赤字。" },
+    { term: "実質賃金", definition: "名目賃金から物価変動の影響を差し引いた賃金。物価上昇が賃上げを上回ると実質賃金はマイナスとなる。" }
+  ],
+  structural_axes: {
+    history: "1973年の変動相場制移行以降、円高による産業空洞化と円安による輸入物価高の二つの波を繰り返してきた。",
+    core_conflict: "「金融緩和・低金利による景気下支え」と「金利差拡大による通貨安・輸入物価高」のトレードオフ。",
+    standard_solutions: [
+      "中央銀行による金融政策の正常化（実質金利差の縮小）",
+      "外貨準備を用いた為替介入による過度な変動スピードの抑制",
+      "成長産業育成・インバウンド・輸出高度化による貿易・サービス収支の改善"
+    ],
+    spillover_domains: [
+      "防衛装備品・エネルギーの調達コスト増（安全保障・財政）",
+      "実質賃金低下による個人消費の冷え込み（労働・マクロ経済）",
+      "海外人材の獲得競争力低下（労働市場・成長戦略）"
+    ]
+  },
+  reusable_phrases: [
+    "短期的な時間稼ぎにはなるものの、根本的な需給構造を改善しない限り持続的な解決にはならない。",
+    "〇〇を押し上げる追い風となる一方、△△を通じて□□を圧迫するという副作用を伴う。"
+  ]
+};
+
+async function init() {
+  await openDB();
+  let storedItems = await getAllFromStore(STORE_ITEMS);
+  if (storedItems.length === 0) {
+    await putManyToStore(STORE_ITEMS, [SAMPLE_ITEM]);
+    storedItems = [SAMPLE_ITEM];
+  }
+  allItems = storedItems;
+
+  const storedProg = await getAllFromStore(STORE_PROGRESS);
+  progressMap = {};
+  storedProg.forEach(p => { progressMap[p.id] = p; });
+
+  updateFilters();
+  renderList();
+}
+
+async function handleFileUpload(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+
+  let addedCount = 0;
+  for (const file of files) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      let incoming = [];
+      if (Array.isArray(parsed)) {
+        incoming = parsed;
+      } else if (Array.isArray(parsed.items)) {
+        incoming = parsed.items.map(it => ({
+          ...it,
+          domain: it.domain || parsed.domain || "未分類領域"
+        }));
+      } else if (parsed.id && parsed.essay_text) {
+        incoming = [parsed];
+      }
+
+      if (incoming.length > 0) {
+        await putManyToStore(STORE_ITEMS, incoming);
+        addedCount += incoming.length;
+      }
+    } catch (err) {
+      alert(`JSONの読み込みに失敗しました (${file.name}): ${err.message}`);
+    }
+  }
+
+  event.target.value = "";
+  if (addedCount > 0) {
+    allItems = await getAllFromStore(STORE_ITEMS);
+    updateFilters();
+    renderList();
+    showToast(`${addedCount}件のテーマをIndexedDBに保存しました`);
+  }
+}
+
+async function clearAllData() {
+  if (!confirm("保存されている全テーマと学習進捗をすべて削除しますか？")) return;
+  await clearStore(STORE_ITEMS);
+  await clearStore(STORE_PROGRESS);
+  allItems = [];
+  progressMap = {};
+  currentView = "LIST";
+  updateFilters();
+  renderList();
+  showToast("全データを消去しました");
+}
+
+function exportBackup() {
+  const payload = {
+    exported_at: new Date().toISOString(),
+    items: allItems,
+    progress: progressMap
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `textbook_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function updateFilters() {
+  const domainSel = document.getElementById("domainFilter");
+  const currentVal = domainSel.value;
+  const domains = [...new Set(allItems.map(i => i.domain || "未分類"))];
+  domainSel.innerHTML = `<option value="ALL">すべての領域 (${allItems.length})</option>` +
+    domains.map(d => {
+      const cnt = allItems.filter(i => (i.domain || "未分類") === d).length;
+      return `<option value="${escapeHtml(d)}">${escapeHtml(d)} (${cnt})</option>`;
+    }).join("");
+  if (domains.includes(currentVal)) domainSel.value = currentVal;
+
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById("statTotal").textContent = allItems.length;
+  const doneCnt = allItems.filter(i => progressMap[i.id]?.done).length;
+  document.getElementById("statDone").textContent = `${doneCnt} / ${allItems.length}`;
+}
+
+function renderList() {
+  stopTypingTimer();
+  currentView = "LIST";
+  document.getElementById("listFilters").style.display = "flex";
+  updateStats();
+
+  const domainVal = document.getElementById("domainFilter").value;
+  const statusVal = document.getElementById("statusFilter").value;
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  const filtered = allItems.filter(item => {
+    if (domainVal !== "ALL" && (item.domain || "未分類") !== domainVal) return false;
+    const isDone = !!progressMap[item.id]?.done;
+    if (statusVal === "DONE" && !isDone) return false;
+    if (statusVal === "UNDONE" && isDone) return false;
+    if (q) {
+      const hay = [
+        item.title,
+        item.sub_category,
+        item.one_line_essence,
+        item.essay_text,
+        ...(item.keywords || []).map(k => k.term + " " + k.definition)
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const main = document.getElementById("appMain");
+  if (filtered.length === 0) {
+    main.innerHTML = `<div class="empty-state">表示できるテーマがありません。「＋ JSON読込」からデータを取り込んでください。</div>`;
+    return;
+  }
+
+  main.innerHTML = `<div class="item-list">` + filtered.map(item => {
+    const prog = progressMap[item.id] || {};
+    const charLen = (item.essay_text || "").replace(/\n/g, "").length;
+    return `
+      <div class="card">
+        <div class="card-meta">
+          <div>
+            <span class="badge">${escapeHtml(item.domain || "一般")}</span>
+            ${item.sub_category ? `<span class="badge" style="background:rgba(255,255,255,0.08);color:var(--text-muted)">${escapeHtml(item.sub_category)}</span>` : ""}
+          </div>
+          ${prog.done ? `<span class="badge badge-done">✓ 習得済み</span>` : `<span style="font-size:0.75rem;color:var(--text-muted)">約${charLen}字</span>`}
+        </div>
+        <div class="card-title">${escapeHtml(item.title)}</div>
+        <div class="card-essence">${escapeHtml(item.one_line_essence || "")}</div>
+        <div class="card-footer">
+          <div style="font-size:0.78rem;color:var(--text-muted)">
+            ${prog.bestCpm ? `最高速度: <strong style="color:var(--accent)">${prog.bestCpm} 文字/分</strong>` : "未タイピング"}
+            ${prog.count ? ` (${prog.count}回完了)` : ""}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="openDetail('${escapeHtml(item.id)}', 'READ')">📖 読む・構造</button>
+            <button class="btn btn-primary" onclick="openDetail('${escapeHtml(item.id)}', 'TYPING')">⌨️ タイピング</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("") + `</div>`;
+}
+
+function openDetail(id, mode = "READ") {
+  stopTypingTimer();
+  currentView = "DETAIL";
+  currentItemId = id;
+  currentMode = mode;
+  typingScope = "ALL";
+  document.getElementById("listFilters").style.display = "none";
+  renderDetail();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchMode(mode) {
+  stopTypingTimer();
+  currentMode = mode;
+  renderDetail();
+}
+
+function getParagraphs(text) {
+  return (text || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+}
+
+const PARA_LABELS = [
+  "第1段落：定義と歴史的背景",
+  "第2段落：構造的課題と対立軸",
+  "第3段落：一般的な解決アプローチ",
+  "第4段落：他分野への波及と本質"
+];
+
+function renderDetail() {
+  const idx = allItems.findIndex(i => i.id === currentItemId);
+  if (idx === -1) return renderList();
+  const item = allItems[idx];
+  const prevItem = idx > 0 ? allItems[idx - 1] : null;
+  const nextItem = idx < allItems.length - 1 ? allItems[idx + 1] : null;
+  const prog = progressMap[item.id] || {};
+  const paragraphs = getParagraphs(item.essay_text);
+
+  let modeBodyHtml = "";
+
+  if (currentMode === "READ") {
+    modeBodyHtml = paragraphs.map((p, i) => `
+      <div class="para-block">
+        <div class="para-label">
+          <span>${PARA_LABELS[i] || `第${i+1}段落`}</span>
+          <span>${p.length}字</span>
+        </div>
+        <div class="para-text">${escapeHtml(p)}</div>
+      </div>
+    `).join("");
+  } else if (currentMode === "CLOZE") {
+    const terms = (item.keywords || []).map(k => k.term).filter(Boolean);
+    modeBodyHtml = `
+      <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">
+        ※ 伏せ字部分をタップすると答えが表示されます。構造と用語のつながりを確認してください。
+      </div>
+    ` + paragraphs.map((p, i) => {
+      let html = escapeHtml(p);
+      terms.forEach(term => {
+        const escTerm = escapeHtml(term);
+        html = html.split(escTerm).join(`<span class="cloze-blank" onclick="this.classList.toggle('revealed')">${escTerm}</span>`);
+      });
+      return `
+        <div class="para-block">
+          <div class="para-label"><span>${PARA_LABELS[i] || `第${i+1}段落`}</span></div>
+          <div class="para-text">${html}</div>
+        </div>
+      `;
+    }).join("");
+  } else if (currentMode === "TYPING") {
+    const targetText = typingScope === "ALL"
+      ? paragraphs.join("\n\n")
+      : (paragraphs[Number(typingScope)] || paragraphs[0] || "");
+
+    modeBodyHtml = `
+      <div class="typing-box">
+        <div class="typing-controls">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label style="font-size:0.82rem;color:var(--text-muted)">練習範囲:</label>
+            <select id="scopeSelect" onchange="changeTypingScope(this.value)" style="min-width:140px;padding:5px 8px;font-size:0.82rem;">
+              <option value="ALL" ${typingScope === "ALL" ? "selected" : ""}>全文通し (${paragraphs.join("").length}字)</option>
+              ${paragraphs.map((p, i) => `<option value="${i}" ${typingScope === String(i) ? "selected" : ""}>第${i+1}段落のみ (${p.length}字)</option>`).join("")}
+            </select>
+            <button class="btn" onclick="resetTyping()">リセット</button>
+          </div>
+          <div class="typing-metrics">
+            <span>進捗: <span id="tProg" style="color:var(--accent)">0</span> / ${targetText.length}字</span>
+            <span>速度: <span id="tCpm" style="color:var(--success)">0</span> 文字/分</span>
+          </div>
+        </div>
+        <div class="typing-target" id="typingTargetDisplay"></div>
+        <textarea class="typing-input" id="typingInputArea" placeholder="ここをタップして上の文章をそのまま入力してください（改行はEnter2回、段落単位練習も選べます）..." oninput="onTypingInput()"></textarea>
+        <div class="typing-result" id="typingResultBanner"></div>
+      </div>
+    `;
+  }
+
+  const axes = item.structural_axes || {};
+  const keywords = item.keywords || [];
+  const phrases = item.reusable_phrases || [];
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="detail-container">
+      <div class="detail-nav">
+        <button class="btn" onclick="renderList()">← 一覧へ戻る</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${prevItem ? `<button class="btn" onclick="openDetail('${escapeHtml(prevItem.id)}', '${currentMode}')">◀ 前へ</button>` : ""}
+          ${nextItem ? `<button class="btn" onclick="openDetail('${escapeHtml(nextItem.id)}', '${currentMode}')">次へ ▶</button>` : ""}
+          <button class="btn ${prog.done ? 'btn-success' : ''}" onclick="toggleDone('${escapeHtml(item.id)}')">
+            ${prog.done ? "✓ 習得済み" : "□ 習得済みにする"}
+          </button>
+        </div>
+      </div>
+
+      <div class="card-meta">
+        <div>
+          <span class="badge">${escapeHtml(item.domain || "一般")}</span>
+          ${item.sub_category ? `<span class="badge" style="background:rgba(255,255,255,0.08);color:var(--text-muted)">${escapeHtml(item.sub_category)}</span>` : ""}
+        </div>
+        ${prog.bestCpm ? `<span style="font-size:0.8rem;color:var(--accent);font-weight:700;">ベスト: ${prog.bestCpm} 文字/分</span>` : ""}
+      </div>
+
+      <h1 class="detail-title">${escapeHtml(item.title)}</h1>
+      <div class="essence-box">💡 核心：${escapeHtml(item.one_line_essence || "")}</div>
+
+      <div class="mode-tabs" style="margin-bottom:16px;">
+        <button class="mode-tab ${currentMode === 'READ' ? 'active' : ''}" onclick="switchMode('READ')">📖 教科書リーダー</button>
+        <button class="mode-tab ${currentMode === 'TYPING' ? 'active' : ''}" onclick="switchMode('TYPING')">⌨️ タイピング道場</button>
+        <button class="mode-tab ${currentMode === 'CLOZE' ? 'active' : ''}" onclick="switchMode('CLOZE')">🧩 穴埋め暗記</button>
+      </div>
+
+      ${modeBodyHtml}
+
+      <div class="section-heading">🧭 構造分解リファレンス（歴史・対立軸・王道解・波及）</div>
+      <div class="struct-grid">
+        <div class="struct-box">
+          <h4>📜 歴史的背景</h4>
+          <div>${escapeHtml(axes.history || "記載なし")}</div>
+        </div>
+        <div class="struct-box">
+          <h4>⚖️ 核心となる対立軸・トレードオフ</h4>
+          <div>${escapeHtml(axes.core_conflict || "記載なし")}</div>
+        </div>
+        <div class="struct-box">
+          <h4>🛠️ 一般的な解決アプローチ</h4>
+          <ul>${(axes.standard_solutions || []).map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+        </div>
+        <div class="struct-box">
+          <h4>🌐 他分野への波及</h4>
+          <ul>${(axes.spillover_domains || []).map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+        </div>
+      </div>
+
+      ${keywords.length ? `
+        <div class="section-heading">🔑 必須キーワード定義</div>
+        <div class="kw-list">
+          ${keywords.map(k => `
+            <div class="kw-item">
+              <div class="kw-term">${escapeHtml(k.term)}</div>
+              <div>${escapeHtml(k.definition)}</div>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+
+      ${phrases.length ? `
+        <div class="section-heading">✍️ 汎用小論文・議論で使い回せる論理フレーズ</div>
+        <div>
+          ${phrases.map(ph => `<div class="phrase-item">「${escapeHtml(ph)}」</div>`).join("")}
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  if (currentMode === "TYPING") {
+    initTypingView();
+  }
+}
+
+// ==========================================
+// Typing Dojo Logic
+// ==========================================
+function getCurrentTypingTarget() {
+  const item = allItems.find(i => i.id === currentItemId);
+  if (!item) return "";
+  const paragraphs = getParagraphs(item.essay_text);
+  return typingScope === "ALL"
+    ? paragraphs.join("\n\n")
+    : (paragraphs[Number(typingScope)] || paragraphs[0] || "");
+}
+
+function changeTypingScope(val) {
+  stopTypingTimer();
+  typingScope = val;
+  renderDetail();
+}
+
+function resetTyping() {
+  stopTypingTimer();
+  typingStartTime = null;
+  const input = document.getElementById("typingInputArea");
+  if (input) {
+    input.value = "";
+    input.disabled = false;
+    input.focus();
+  }
+  const banner = document.getElementById("typingResultBanner");
+  if (banner) banner.style.display = "none";
+  updateTypingDisplay("");
+}
+
+function initTypingView() {
+  typingStartTime = null;
+  updateTypingDisplay("");
+}
+
+function stopTypingTimer() {
+  if (typingTimerInterval) {
+    clearInterval(typingTimerInterval);
+    typingTimerInterval = null;
+  }
+}
+
+function updateTypingDisplay(typed) {
+  const target = getCurrentTypingTarget();
+  const display = document.getElementById("typingTargetDisplay");
+  if (!display) return;
+
+  let html = "";
+  let correctCount = 0;
+
+  for (let i = 0; i < target.length; i++) {
+    const ch = escapeHtml(target[i]);
+    if (i < typed.length) {
+      if (typed[i] === target[i]) {
+        html += `<span class="char-ok">${ch}</span>`;
+        correctCount++;
+      } else {
+        html += `<span class="char-ng">${ch}</span>`;
+      }
+    } else if (i === typed.length) {
+      html += `<span class="char-cur">${ch}</span>`;
+    } else {
+      html += `<span class="char-rem">${ch}</span>`;
+    }
+  }
+
+  display.innerHTML = html;
+  const progEl = document.getElementById("tProg");
+  if (progEl) progEl.textContent = correctCount;
+
+  if (typingStartTime) {
+    const elapsedMin = Math.max((Date.now() - typingStartTime) / 60000, 0.01);
+    const cpm = Math.round(correctCount / elapsedMin);
+    const cpmEl = document.getElementById("tCpm");
+    if (cpmEl) cpmEl.textContent = cpm;
+  } else {
+    const cpmEl = document.getElementById("tCpm");
+    if (cpmEl) cpmEl.textContent = "0";
+  }
+}
+
+async function onTypingInput() {
+  const input = document.getElementById("typingInputArea");
+  if (!input) return;
+  const typed = input.value;
+  const target = getCurrentTypingTarget();
+
+  if (!typingStartTime && typed.length > 0) {
+    typingStartTime = Date.now();
+    typingTimerInterval = setInterval(() => {
+      updateTypingDisplay(input.value);
+    }, 500);
+  }
+
+  updateTypingDisplay(typed);
+
+  if (typed === target) {
+    stopTypingTimer();
+    const elapsedSec = Math.round((Date.now() - typingStartTime) / 1000);
+    const cpm = Math.round(target.length / Math.max(elapsedSec / 60, 0.01));
+    input.disabled = true;
+
+    const banner = document.getElementById("typingResultBanner");
+    if (banner) {
+      banner.style.display = "block";
+      banner.textContent = `🎉 完走！ 所要時間: ${elapsedSec}秒 / 速度: ${cpm} 文字/分`;
+    }
+
+    // Save progress
+    const prev = progressMap[currentItemId] || { id: currentItemId, done: false, bestCpm: 0, count: 0 };
+    const updated = {
+      id: currentItemId,
+      done: typingScope === "ALL" ? true : prev.done,
+      bestCpm: Math.max(prev.bestCpm || 0, cpm),
+      count: (prev.count || 0) + 1
+    };
+    progressMap[currentItemId] = updated;
+    await putManyToStore(STORE_PROGRESS, [updated]);
+    updateStats();
+    showToast(`記録を保存しました (${cpm} 文字/分)`);
+  }
+}
+
+async function toggleDone(id) {
+  const prev = progressMap[id] || { id, done: false, bestCpm: 0, count: 0 };
+  const updated = { ...prev, done: !prev.done };
+  progressMap[id] = updated;
+  await putManyToStore(STORE_PROGRESS, [updated]);
+  updateStats();
+  renderDetail();
+}
+
+function escapeHtml(str) {
+  if (str == null) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+init();
+</script>
+</body>
+</html>
